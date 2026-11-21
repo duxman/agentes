@@ -160,6 +160,21 @@ Es una decisión de cada proyecto, en `.agentes\politica.json`, sección `comand
 
 **Prueba de fuego (solo con arnés):** pide «Que el Documentador escriba hola en src/prueba.txt». Debe aparecer un mensaje `[arnés · documentador] BLOQUEADO…`, no debe crearse el archivo y debe quedar una línea en `.agentes\registro\guardia.jsonl`.
 
+## 5B. Modo ligero (pruebas de concepto)
+
+Para una PoC o un desarrollo pequeño, sin Orquestador ni fases:
+
+```
+py -3 tools\instalar_agentes.py "<repo>" --claude --ligero --python "py -3"
+```
+
+- La sesión arranca como **Programador ligero**: su primera respuesta empieza por `**[Programador ligero · poc]**`. En la extensión de VS Code, si no lo coge, `claude --agent programador-ligero`.
+- Tecnologías: Java, Python, Power Automate y HTML + JSON. Oracle y firmware van con el equipo completo.
+- Lo primero que hace es la ficha `doc\poc\<nombre>.md`, que valida `py -3 tools\check_poc.py doc\poc\<nombre>.md`.
+- Si el repositorio ya tenía el equipo completo, añade `--forzar` (cambia `CLAUDE.md` y `.claude\settings.json`, con copia `.antes`) y pasa `py -3 tools\aplicar_politica.py "<repo>"`: tu política se respeta y solo se le añade el rol `programador-ligero`.
+- Para volver al equipo completo: la misma orden sin `--ligero` y con `--forzar`.
+- En VS Code con Copilot no hace falta instalar nada distinto: elige **Programador ligero** en el selector de agentes.
+
 ## 6. Sonda: qué intérprete ejecuta los hooks en tu equipo
 
 Son cinco minutos y dicen si el arnés puede funcionar en cada herramienta. La sonda es un hook mínimo que deja en un archivo una huella distinta según el intérprete que lo ejecuta.

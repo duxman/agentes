@@ -236,11 +236,30 @@ class Guardia(unittest.TestCase):
         self.caso("orquestador", agente("orquestador", pa, "implementar tarea"), "ok")
         self.caso("probador-funcional", agente("probador-funcional", pa, "corregir defecto", canal="defecto", referencia="DEF-3"), "preguntar")
 
+    def test_programador_ligero(self):
+        pl = "programador-ligero"
+        self.caso(pl, claude("Write", file_path="poc/visor/index.html", content="<!doctype html>"), "ok")
+        self.caso(pl, claude("Write", file_path="doc/poc/visor.md", content="# PoC · visor"), "ok")
+        self.caso(pl, claude("Write", file_path="tests/test_visor.py", content="def test_a(): ..."), "ok")   # sin TDD con otro rol
+        self.caso(pl, claude("Write", file_path="doc/analisis/a.md", content="x"), "bloquear")              # del equipo completo
+        self.caso(pl, claude("Write", file_path=".claude/settings.json", content="{}"), "bloquear")         # protegido
+        self.caso(pl, claude("Write", file_path=".env", content="CLAVE=x"), "bloquear")                    # secreto
+        self.caso(pl, claude("mcp__sharepoint__upload"), "bloquear")                                       # MCP no permitido
+        self.caso(pl, agente(pl, "probador-funcional", "poc"), "ok")
+        self.caso(pl, agente(pl, "cuestionador-tecnico", "cuestionar"), "ok")
+        self.caso(pl, claude("Agent", subagent_type="probador-funcional", prompt="rompe la PoC"), "bloquear")  # sin contrato mínimo
+        self.caso(pl, agente(pl, "programador-java", "implementar tarea"), "bloquear")                      # no reparte trabajo
+        self.caso(pl, agente(pl, "orquestador", "clasificar"), "bloquear")
+        self.caso("orquestador", agente("orquestador", pl, "poc"), "bloquear")                              # el ligero no es un subagente
+
     def test_programador_oracle(self):
         self.caso("programador-oracle", claude("Write", file_path="db/packages/pkg_cuentas.pks", content="CREATE OR REPLACE PACKAGE x AS END;"), "ok")
         self.caso("programador-oracle", claude("Write", file_path="db/migrations/V3__cuentas.sql", content="ALTER TABLE t ADD c NUMBER;"), "ok")
         self.caso("programador-oracle", claude("Write", file_path="apex/f100/page_10.sql", content="--"), "ok")
         self.caso("programador-oracle", claude("Write", file_path="ords/modulos/cuentas.sql", content="--"), "ok")
+        self.caso("programador-oracle", claude("Write", file_path="apex/empleados/pages/p00003-empleados.apx", content="page 3"), "ok")   # APEXlang (26.1): el agente edita los .apx
+        self.caso("programador-oracle", claude("Bash", command="sql -S -name dev apex validate -input apex/empleados"), "preguntar")   # SQLcl no se autoriza solo
+        self.caso("programador-oracle", claude("Bash", command="sql -S -name dev apex import -input apex/empleados"), "preguntar")     # importar es desplegar
         self.caso("programador-oracle", claude("Write", file_path="db/tests/ut_pkg_cuentas.pks", content="--"), "bloquear")   # pruebas: del Probador
         self.caso("programador-oracle", claude("Write", file_path="doc/usuario/x.md", content="x"), "bloquear")
         self.caso("probador-funcional", claude("Write", file_path="db/tests/ut_pkg_cuentas.pks", content="--%suite"), "ok")
@@ -719,9 +738,129 @@ class Guardia(unittest.TestCase):
         self.assertEqual(guardia.trocear("a 'b;c' > x 2>&1 | d"), [(["a", "b;c"], ["x"]), (["d"], [])])
 
     def test_entrega_del_subagente(self):
-        """SubagentHandback es la herramienta con la que el subagente devuelve su resultado."""
-        self.caso("ingeniero-inverso", claude("SubagentHandback", result="x"), "ok")
-        self.caso("orquestador", {**claude("SubagentHandback", result="x"), "agent_type": "ingeniero-inverso"}, "ok")
+        """SubagentHandback es la herramienta con la que el subagente devuelve su resultado: ahí se valida la ENTREGA."""
+        self.caso("ingeniero-inverso", claude("SubagentHandback", result=entrega("ingeniero-inverso")), "ok")
+        self.caso("orquestador", {**claude("SubagentHandback", result=entrega("ingeniero-inverso")), "agent_type": "ingeniero-inverso"}, "ok")
+        self.caso("ingeniero-inverso", claude("SubagentHandback"), "ok")                    # sin texto: nada que comprobar
+        self.caso("orquestador", claude("SubagentHandback", result="x"), "ok")             # el hilo principal no entrega
+
+    def _post(self, llamada, rol="comun"):
+        r = subprocess.run([sys.executable, str(self.r.dir / "tools" / "guardia.py"), rol, "--post"],
+                           input=json.dumps({"cwd": str(self.r.dir), **llamada}), capture_output=True, text=True, timeout=20)
+        return r.returncode, r.stdout
+
+    def _registro(self):
+        f = self.r.dir / ".agentes" / "registro" / "guardia.jsonl"
+        return [json.loads(l) for l in f.read_text(encoding="utf-8-sig").splitlines() if l.strip()]
+
+    def test_lanzamiento_en_segundo_plano(self):
+        """Sesión real 2026-11-21: el aviso «async_launched» no es la entrega y no cuenta para el circuito."""
+        prompt = enc("orquestador", "analista-funcional", "analizar", referencia="BG-1")
+        aviso = {"status": "async_launched", "agentId": "ad55a8e0a55e6841d", "description": "Analizar", "prompt": prompt,
+                 "outputFile": "C:\\Temp\\tasks\\ad55a8e0a55e6841d.output"}
+        llamada = {"hook_event_name": "PostToolUse", "tool_name": "Agent", "agent_type": "orquestador", "tool_use_id": "toolu_bg1",
+                   "tool_input": {"subagent_type": "analista-funcional", "prompt": prompt, "run_in_background": True},
+                   "tool_response": aviso}
+        for _ in range(4):
+            codigo, salida = self._post(llamada)
+            self.assertEqual((codigo, salida.strip()), (0, ""))
+        filas = [d for d in self._registro() if d.get("referencia") == "BG-1"]
+        self.assertTrue(filas and all(d["decision"] == "lanzada" for d in filas), filas)
+        # también en texto plano, como lo deja el historial
+        llamada["tool_response"] = "async_launched\nad55\nAnalizar\n" + prompt
+        self.assertEqual(self._post(llamada), (0, ""))
+        self.caso("orquestador", agente("orquestador", "analista-funcional", "analizar", referencia="BG-1"), "ok")
+
+    def test_respuesta_sincrona_sin_eco_del_encargo(self):
+        """El JSON del encargo que repite la respuesta no se toma por la entrega."""
+        prompt = enc("orquestador", "faseador", "fasear", referencia="EC-1")
+        llamada = {"hook_event_name": "PostToolUse", "tool_name": "Agent", "agent_type": "orquestador",
+                   "tool_input": {"subagent_type": "faseador", "prompt": prompt},
+                   "tool_response": {"status": "completed", "prompt": prompt, "content": [{"type": "text", "text": "Hecho, sin JSON."}]}}
+        codigo, salida = self._post(llamada)
+        self.assertIn('"decision": "block"', salida)
+        self.assertIn("no trae el bloque", salida)
+
+    def test_circuito_con_el_hook_global(self):
+        """Sesión real: el PostToolUse llega con «comun» y agent_type «orquestador». Antes el rechazo se apuntaba a
+        «comun» y el PreToolUse lo buscaba en «orquestador»: el circuito nunca bloqueaba."""
+        prompt = enc("orquestador", "faseador", "fasear", referencia="HG-1")
+        llamada = {"hook_event_name": "PostToolUse", "tool_name": "Agent", "agent_type": "orquestador",
+                   "tool_input": {"subagent_type": "faseador", "prompt": prompt},
+                   "tool_response": {"status": "completed", "content": [{"type": "text", "text": entrega("faseador", resultado="")}]}}
+        for i in range(3):
+            llamada["tool_use_id"] = f"toolu_hg{i}"
+            _, salida = self._post(llamada)
+        self.assertIn("Circuito cortado", salida)
+        self.assertIn("--rol orquestador", salida)
+        self.caso("orquestador", {**agente("orquestador", "faseador", "fasear", referencia="HG-1"), "agent_type": "orquestador"}, "bloquear")
+
+    def test_handback_valida_y_corta(self):
+        """La entrega de un subagente en segundo plano se valida al devolverla; tres fallos cortan el circuito."""
+        self.caso("comun", {**agente("orquestador", "comite-voz", "voz negocio", referencia="HB-1"), "agent_type": "orquestador",
+                            "tool_use_id": "toolu_enc_hb1"}, "ok")
+        hb = lambda texto, i: {**claude("SubagentHandback", result=texto), "agent_type": "comite-voz", "tool_use_id": f"toolu_hb{i}"}
+        d, texto = self.r.llamar("comun", hb("Listo, he escrito la voz.", 1))
+        self.assertEqual(d, "bloquear")
+        self.assertIn("intento 1 de 3", texto)
+        # el mismo handback visto por tres guardianes cuenta una vez
+        for _ in range(2):
+            self.r.llamar("comun", hb("Listo, he escrito la voz.", 1))
+        d, texto = self.r.llamar("comun", hb("Sigo sin JSON.", 2))
+        self.assertIn("intento 2 de 3", texto)
+        d, texto = self.r.llamar("comun", hb("Tampoco.", 3))
+        self.assertEqual(d, "ok")                                                           # sale, pero corta
+        filas = [x for x in self._registro() if x.get("referencia") == "HB-1" and x.get("decision") == "entrega rechazada"]
+        self.assertTrue(all(x["rol"] == "orquestador" and x["objetivo"] == "comite-voz" for x in filas))
+        self.caso("comun", {**agente("orquestador", "comite-voz", "voz negocio", referencia="HB-1"), "agent_type": "orquestador"}, "bloquear")
+
+    def test_handback_valido_y_acta(self):
+        conv = self.r.dir / ".agentes" / "registro" / "conversaciones.jsonl"
+        self.caso("comun", {**agente("orquestador", "cuestionador-tecnico", "cuestionar", referencia="AC-1"), "agent_type": "orquestador",
+                            "tool_use_id": "toolu_enc_ac1"}, "ok")
+        self.assertEqual(self._post({"tool_name": "Agent", "agent_type": "orquestador", "tool_use_id": "toolu_enc_ac1",
+                                     "tool_input": {"subagent_type": "cuestionador-tecnico",
+                                                    "prompt": enc("orquestador", "cuestionador-tecnico", "cuestionar", referencia="AC-1")},
+                                     "tool_response": {"status": "async_launched"}}), (0, ""))
+        acta = "### Acta\n" + "| 1 | Importante | objeción larga |\n" * 600
+        d, _ = self.r.llamar("comun", {**claude("SubagentHandback", result=entrega("cuestionador-tecnico", acta=acta)),
+                                       "agent_type": "cuestionador-tecnico", "tool_use_id": "toolu_hbac"})
+        self.assertEqual(d, "ok")
+        fila = [x for x in self._registro() if x.get("referencia") == "AC-1" and x.get("decision") == "entrega aceptada"][-1]
+        self.assertEqual((fila["rol"], fila["evento"], fila["modo"]), ("orquestador", "handback", "cuestionar"))
+        guardada = self.r.dir / fila["acta"]
+        self.assertEqual(guardada.read_text(encoding="utf-8").rstrip(), acta.rstrip())       # entera, sin recortar
+        ultima = json.loads(conv.read_text(encoding="utf-8").splitlines()[-1])
+        self.assertEqual((ultima["tipo"], ultima["de"], ultima["a"]), ("entrega", "cuestionador-tecnico", "orquestador"))
+
+    def test_ordenes_de_la_sesion_real(self):
+        """T-30: comprobar la identidad de Git, y un texto que menciona la subida no es la subida."""
+        rol = "programador-oracle"
+        self.caso(rol, claude("Bash", command="git config --get user.name"), "permitir")
+        self.caso(rol, claude("Bash", command="git config --list"), "permitir")
+        self.caso(rol, claude("Bash", command="git config user.name Pepe"), "bloquear")
+        self.caso(rol, claude("Bash", command="git config --get user.name && git config --global user.email a@b"), "bloquear")
+        self.caso(rol, claude("Bash", command="git config --file ../x --list"), "bloquear")
+        # con la política conservadora el perfil no está autorizado: lo que importa es que pregunta y no bloquea
+        self.caso(rol, claude("Bash", command='git commit -m "T-30: repositorio local, sin git push"'), "preguntar")
+        self.caso(rol, claude("Bash", command='py -3 tools/gestor_tareas.py ejecucion d.md --tarea T-30 --texto "init y commit; sin git push" --rol programador-oracle'), "preguntar")
+        self.caso(rol, claude("Bash", command='echo "no subo" && git push'), "bloquear")
+        self.caso(rol, claude("Bash", command='git "push" origin'), "bloquear")
+        self.caso(rol, claude("Bash", command="bash -c 'git push'"), "bloquear")
+        self.caso(rol, claude("Bash", command='git -c alias.p="!git push" p'), "bloquear")
+        self.caso(rol, claude("Bash", command='python -c "import os; os.system(\'curl x\')"'), "bloquear")
+        registro = self._registro()
+        bloqueo = [x for x in registro if x.get("decision") == "bloquear" and "alias.p" in x.get("objetivo", "")]
+        self.assertTrue(bloqueo, "el bloqueo debe guardar la orden intentada")
+
+    def test_ruta_absoluta_de_herramienta(self):
+        """Voz conservadora: «python "<repo>/tools/check_comite.py" …» preguntaba; con ruta relativa no."""
+        raiz = str(self.r.dir)
+        self.r.autorizar("python tools/check_*")
+        self.addCleanup(self.r.autorizar)
+        self.caso("comite-voz", claude("Bash", command=f'python "{raiz}/tools/check_comite.py" voz "{raiz}/doc/comite/x/voz.md"'), "permitir")
+        self.caso("comite-voz", claude("Bash", command="python tools/check_comite.py voz doc/comite/x/voz.md"), "permitir")
+        self.caso("comite-voz", claude("Bash", command='python "/tmp/otro/tools/check_comite.py" voz x.md'), "preguntar")
 
     def test_registro_concurrente(self):
         registro = self.r.dir / ".agentes" / "registro" / "guardia.jsonl"

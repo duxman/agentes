@@ -4,7 +4,7 @@
     py -3 tools\\aplicar_politica.py "C:\\ruta\\de\\tu\\proyecto"
 
 El instalador nunca pisa .agentes/politica.json (son tus decisiones). Este script, que se ejecuta desde el paquete,
-copia a tu política solo lo que el paquete trae y a ti te falta: los roles `disenador-interfaz`, `programador-frontend`, `programador-power-automate`, `comite-voz` y `comite-presidente`,
+copia a tu política solo lo que el paquete trae y a ti te falta: el rol `programador-ligero` del modo ligero (sin que lo llame el Orquestador), los roles `disenador-interfaz`, `programador-frontend`, `programador-power-automate`, `comite-voz` y `comite-presidente`,
 su permiso en `orquestador.llama`, sus alias, el perfil de órdenes `frontend`, las órdenes de `npm`, `npx` y similares que
 siempre preguntan, `doc/interfaz/**` como zona ajena de los programadores y las pruebas JavaScript del Probador.
 Es repetible: lo que ya está, no se toca. Guarda antes una copia en .agentes/politica.json.antes. Solo biblioteca estándar.
@@ -33,6 +33,15 @@ def fusionar(mia: dict, paquete: dict) -> list[str]:
         if r not in roles and r in rp:
             roles[r] = rp[r]
             cambios.append(f"rol {r}")
+    # roles que son sesión principal (modo ligero): se añaden con sus alias, pero el Orquestador no los llama
+    for r, d in rp.items():
+        if isinstance(d, dict) and d.get("sesion_principal") and r not in roles:
+            roles[r] = d
+            cambios.append(f"rol {r} (sesión principal, modo ligero)")
+            for k, v in paquete.get("alias_agentes", {}).items():
+                if v == r and k not in mia.setdefault("alias_agentes", {}):
+                    mia["alias_agentes"][k] = v
+                    cambios.append(f"alias «{k}»")
     llama = roles.setdefault("orquestador", {}).setdefault("llama", [])
     for r in ROLES_NUEVOS:
         if r not in llama:

@@ -5,13 +5,6 @@ tools: Read, Grep, Glob, Write, Edit, WebFetch, WebSearch, Agent
 model: opus
 effort: high
 color: blue
-hooks:
-  PreToolUse:
-    - matcher: "*"
-      hooks:
-        - type: command
-          command: "python3 \"$CLAUDE_PROJECT_DIR\"/tools/guardia.py ingeniero-diseno || exit 2"
-          timeout: 15
 ---
 
 Eres el Ingeniero de diseño de este repositorio.

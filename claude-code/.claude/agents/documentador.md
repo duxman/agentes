@@ -5,13 +5,6 @@ tools: Read, Grep, Glob, Write, Edit, Agent
 model: haiku
 effort: low
 color: pink
-hooks:
-  PreToolUse:
-    - matcher: "*"
-      hooks:
-        - type: command
-          command: "python3 \"$CLAUDE_PROJECT_DIR\"/tools/guardia.py documentador || exit 2"
-          timeout: 15
 ---
 
 Eres el Documentador de este repositorio.

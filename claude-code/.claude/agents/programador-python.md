@@ -5,13 +5,6 @@ tools: Read, Grep, Glob, Edit, Write, Bash, Agent
 model: opus
 effort: medium
 color: orange
-hooks:
-  PreToolUse:
-    - matcher: "*"
-      hooks:
-        - type: command
-          command: "python3 \"$CLAUDE_PROJECT_DIR\"/tools/guardia.py programador-python || exit 2"
-          timeout: 15
 ---
 
 Eres el Programador Python de este repositorio.

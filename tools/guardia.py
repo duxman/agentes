@@ -69,6 +69,9 @@ CAMPOS_AGENTE = ("subagent_type", "agentName", "agent_type", "agent")  # por pri
 # Agente que hace la llamada, según el propio harness (primer nivel de la carga del hook, no tool_input).
 CAMPOS_ROL_REAL = ("agent_type", "agentType", "subagent_type", "subagentType")
 CAMPOS_ENCARGO = ("prompt", "description", "task", "message", "input", "query")
+CAMPOS_ECO = {"prompt", "description"}  # lo que la respuesta de una delegación repite del encargo
+CAMPOS_USO = ("tool_use_id", "toolUseId", "tool_call_id", "toolCallId")  # identificador de la llamada, si el harness lo da
+ESTADOS_LANZADA = {"async_launched", "launched", "running", "started", "in_progress", "background"}
 ENCADENA = re.compile(r"(;|&&|\|\||\||`|\$\(|\n|>|<)")
 SECRETOS_TEXTO = [
     r"AKIA[0-9A-Z]{16}", r"-----BEGIN (RSA |EC |OPENSSH |DSA |ENCRYPTED )?PRIVATE KEY-----",
@@ -469,6 +472,7 @@ def comprobar_campos(rol: str, modo: str, rel: str, nombre: str, entrada: dict) 
 LECTURA_DEFECTO = ["cd", "pwd", "echo", "true", "ls", "cat", "head", "tail", "wc", "du", "stat", "file", "diff", "cmp",
                    "sha256sum", "md5sum", "grep", "find", "sort", "uniq", "cut", "tr", "sed", "git"]
 GIT_LECTURA = {"status", "log", "diff", "show", "ls-files", "rev-parse"}
+GIT_CONFIG_LECTURA = {"--get", "--get-all", "--get-regexp", "--list", "-l"}
 FIND_PROHIBIDO = {"-exec", "-execdir", "-ok", "-okdir", "-delete", "-fprint", "-fprint0", "-fprintf", "-fls"}
 NULOS = {"/dev/null", "nul", "NUL"}
 
@@ -610,6 +614,10 @@ def es_lectura(args: list[str], base: Path, permitidas: set) -> bool:
     if nombre in {"echo", "true", "pwd"}:
         return True
     if nombre == "git":
+        if resto and resto[0] == "config":
+            # solo consultar: «git config --get user.name», «git config --list»; nunca escribir ni leer otro archivo
+            return len(resto) >= 2 and resto[1] in GIT_CONFIG_LECTURA and \
+                not any(a in {"-f", "--file", "--blob"} or a.startswith(("--file=", "--blob=")) for a in resto[1:])
         if not resto or resto[0] not in GIT_LECTURA or any(a.startswith(("--output", "-o", "--ext-diff", "-c")) for a in resto[1:]):
             return False
         resto = [a for a in resto[1:] if a != "--"]
@@ -642,6 +650,23 @@ def es_lectura(args: list[str], base: Path, permitidas: set) -> bool:
     return True
 
 
+def relativa_al_repo(arg: str) -> str:
+    """Una ruta absoluta que cae dentro del repositorio se escribe relativa y con «/», para compararla con lo autorizado:
+    «python "c:\\repo\\tools\\check_comite.py"» vale lo mismo que «python tools/check_comite.py». Lo demás no cambia."""
+    if not arg or arg.startswith("-") or any(c in arg for c in "$~`*?"):
+        return arg
+    p = ruta_shell(arg)
+    if not (os.path.isabs(p) or re.match(r"^[A-Za-z]:[\\/]", p)):
+        return arg
+    try:
+        if not _dentro(p, RAIZ):
+            return arg
+        rel = os.path.relpath(os.path.realpath(p), os.path.realpath(str(RAIZ)))
+    except (OSError, ValueError):
+        return arg
+    return arg if rel.startswith("..") else rel.replace("\\", "/")
+
+
 def orden_compuesta_autorizada(orden: str, autorizados: list[str], cfg: dict) -> bool:
     trozos = trocear(orden)
     if not trozos:
@@ -657,7 +682,7 @@ def orden_compuesta_autorizada(orden: str, autorizados: list[str], cfg: dict) ->
                 p = Path(ruta_shell(args[1]))
                 base = p if p.is_absolute() else base / p
             continue
-        texto = " ".join(args)
+        texto = " ".join(relativa_al_repo(x) for x in args)
         for a in (x.strip() for x in autorizados if x.strip()):
             prefijo = a.rstrip("*").rstrip()
             if texto == a or (a.endswith("*") and texto.startswith(prefijo)):
@@ -665,6 +690,23 @@ def orden_compuesta_autorizada(orden: str, autorizados: list[str], cfg: dict) ->
         else:
             return False
     return True
+
+
+INTERPRETE = re.compile(r"(?i)\b(?:sh|bash|zsh|dash|cmd(?:\.exe)?|pwsh|powershell(?:\.exe)?|python3?|py|node|perl|ruby|wsl)\b"
+                        r"[^;&|]*?\s(?:-c|/c|/k|-e|-command|-encodedcommand)\b|\bgit\s+-c\b|\bxargs\b|\balias\b")
+
+
+def sin_textos(orden: str) -> str:
+    """La orden con el texto entre comillas que lleva espacios cambiado por «texto»: un mensaje de commit o un echo que
+    diga «sin git push» no es la orden prohibida. Una palabra entre comillas («git "push"») se queda, sin comillas.
+    Si la orden pasa texto a un intérprete (bash -c, python -c, cmd /c…), se juzga entera."""
+    if INTERPRETE.search(orden):
+        return orden
+
+    def cambiar(m):
+        dentro = m.group(0)[1:-1]
+        return "«texto»" if re.search(r"\s", dentro) else dentro
+    return re.sub(r"'[^']*'|\"(?:[^\"\\]|\\.)*\"", cambiar, orden)
 
 
 def comprobar_orden(rol: str, entrada: dict, politica: dict) -> str:
@@ -680,8 +722,9 @@ def comprobar_orden(rol: str, entrada: dict, politica: dict) -> str:
     if re.search(r"(?i)\b(sql|sqlplus|sqlcl|utplsql|exp|imp|expdp|impdp|rman)\b.*?(?:\s|^|\")[\w$#]+/[^\s@/\"]+@", orden):
         raise Bloqueo("la orden lleva usuario y contraseña de base de datos (usuario/clave@base). "
                       "Usa una conexión guardada (sql -name), una cartera o variables de entorno")
+    juzgada = sin_textos(orden)
     for patron in politica["comandos_prohibidos"]:
-        if re.search(patron, orden, re.I):
+        if re.search(patron, juzgada, re.I):
             raise Bloqueo(f"orden prohibida por el arnés (coincide con «{patron}»). Si hace falta, la ejecuta el usuario")
     sin_descriptores = re.sub(r"\d?>>?\s*(/dev/null|nul)\b|\d?>&\d", " ", orden, flags=re.I)
     escribe = re.search(r"((?<![-=<])>(?!=)|\btee\b|\bsed\s+-i|\bmv\b|\bcp\b|\brm\b|\bchmod\b|\btruncate\b|\btouch\b|Set-Content|Out-File|Remove-Item|Move-Item|Copy-Item)", sin_descriptores)
@@ -812,20 +855,145 @@ def comprobar_agente(rol: str, entrada: dict, politica: dict):
 
 
 def texto_respuesta(valor) -> str:
-    """Todo el texto de la respuesta de una herramienta, sea cual sea su forma."""
+    """Todo el texto de la respuesta de una herramienta, sea cual sea su forma. Sin el «prompt»: Claude Code repite el
+    encargo en la respuesta y su bloque JSON no es la entrega."""
     partes: list[str] = []
 
     def recorrer(v):
         if isinstance(v, str):
             partes.append(v)
         elif isinstance(v, dict):
-            for x in v.values():
-                recorrer(x)
+            for k, x in v.items():
+                if k not in CAMPOS_ECO:
+                    recorrer(x)
         elif isinstance(v, list):
             for x in v:
                 recorrer(x)
     recorrer(valor)
     return "\n".join(partes)
+
+
+def uso_de(llamada: dict) -> str:
+    """Identificador de la llamada (el mismo en PreToolUse y PostToolUse). Sin él, cadena vacía."""
+    return next((str(llamada[k]) for k in CAMPOS_USO if isinstance(llamada.get(k), (str, int)) and str(llamada[k]).strip()), "")
+
+
+def es_lanzamiento(llamada: dict) -> bool:
+    """La respuesta de la delegación es el aviso de que el subagente arranca en segundo plano, no su entrega."""
+    resp = llamada.get("tool_response", llamada.get("tool_output", llamada.get("toolResult")))
+    if isinstance(resp, dict):
+        estado = str(resp.get("status") or resp.get("state") or "").strip().lower()
+        if estado in ESTADOS_LANZADA:
+            return True
+        if estado:
+            return False
+    texto = texto_respuesta(resp).lstrip()
+    return texto.split("\n", 1)[0].strip().lower() in ESTADOS_LANZADA
+
+
+def guardar_acta(obj, destino: str, referencia: str) -> str:
+    """El acta de una entrega se guarda entera en .agentes/registro/actas/: el historial la recorta y el Cuestionador no escribe."""
+    acta = obj.get("acta") if isinstance(obj, dict) else None
+    if not isinstance(acta, str) or not acta.strip():
+        return ""
+    try:
+        carpeta = REGISTRO.parent / "actas"
+        carpeta.mkdir(parents=True, exist_ok=True)
+        marca = dt.datetime.now().strftime("%Y-%m-%d-%H%M%S")
+        ruta = carpeta / f"{marca}-{slug(destino) or 'agente'}{'-' + slug(referencia) if referencia not in {'', '-'} else ''}.md"
+        ruta.write_text(acta.rstrip() + "\n", encoding="utf-8")
+        return ruta.relative_to(REGISTRO.parent.parent.parent).as_posix() if REGISTRO.parent.parent.parent in ruta.parents else str(ruta)
+    except OSError:
+        return ""
+
+
+def lineas_registro() -> list[dict]:
+    try:
+        crudas = REGISTRO.read_text(encoding="utf-8-sig").splitlines()
+    except OSError:
+        return []
+    salida = []
+    for linea in crudas:
+        try:
+            d = json.loads(linea)
+        except ValueError:
+            continue
+        if isinstance(d, dict):
+            salida.append(d)
+    return salida
+
+
+def encargo_pendiente(destino: str, modo: str = "") -> dict:
+    """La delegación a «destino» que aún no tiene entrega aceptada (la más reciente de las últimas 12 horas; con el mismo
+    modo si la entrega lo dice).
+    Sirve para saber, al devolver el subagente su resultado, quién lo encargó y con qué referencia."""
+    encargos: dict[str, dict] = {}
+    hechos: set[str] = set()
+    lanzados: set[str] = set()
+    for d in lineas_registro():
+        if d.get("decision") in {"sin_objecion", "preguntar"} and d.get("objetivo") == destino and d.get("encargo"):
+            clave = d.get("uso") or f"{d.get('fecha')}|{d.get('rol')}|{d.get('modo')}"
+            encargos.setdefault(clave, d)
+        elif d.get("decision") == "entrega aceptada" and d.get("objetivo") == destino:
+            if d.get("encargo_uso"):
+                hechos.add(d["encargo_uso"])
+            elif d.get("uso"):
+                hechos.add(d["uso"])
+        elif d.get("decision") == "lanzada" and d.get("objetivo") == destino and d.get("uso"):
+            lanzados.add(d["uso"])
+    limite = (dt.datetime.now() - dt.timedelta(hours=12)).isoformat(timespec="seconds")
+    abiertos = [(k, v) for k, v in encargos.items() if k not in hechos and str(v.get("fecha", "")) >= limite]
+    if modo:
+        mismos = [kv for kv in abiertos if kv[1].get("modo") == modo]
+        abiertos = mismos or abiertos
+    if not abiertos:
+        return {}
+    clave, d = abiertos[-1]  # el más reciente: un encargo viejo sin entrega (subagente colgado) no se lleva la de otro
+    return {**d, "_clave": clave, "_segundo_plano": clave in lanzados}
+
+
+def revisar_handback(rol: str, entrada: dict, politica: dict, uso: str) -> tuple[str, str]:
+    """SubagentHandback: el subagente devuelve su resultado. Aquí se valida la ENTREGA, también la de los subagentes
+    en segundo plano, que no pasan por el PostToolUse de la delegación. Si no cumple, se bloquea y el propio subagente
+    la rehace con el error exacto. Configurable en «contratos»: «handback»: «bloquear» (defecto), «avisar» o «no»."""
+    cfg = politica.get("contratos") or {}
+    modo_cfg = str(cfg.get("handback", "bloquear")).lower()
+    if modo_cfg == "no" or rol in {"orquestador", "comun"}:
+        return "sin_objecion", "herramienta neutra"
+    texto = texto_respuesta(entrada)
+    if not texto.strip():
+        return "sin_objecion", "entrega sin texto que comprobar"
+    try:
+        obj = contratos.extraer_json(texto)
+        errores = ["no trae el bloque ```json con el contrato ENTREGA"] if obj is None else contratos.validar_entrega(obj, de=rol)
+    except ValueError as e:
+        obj, errores = None, [f"el JSON no es válido ({e})"]
+    enc = encargo_pendiente(rol, str(obj.get("modo") or "") if isinstance(obj, dict) else "")
+    llamante = enc.get("rol") or "?"
+    referencia = enc.get("referencia") or "-"
+    clave = {"evento": "handback", "rol": llamante, "objetivo": rol, "referencia": referencia,
+             "encargo_uso": enc.get("_clave", ""), **({"uso": uso} if uso else {})}
+    base = {"fecha": dt.datetime.now().isoformat(timespec="seconds")}
+    if not errores:
+        acta = guardar_acta(obj, rol, referencia)
+        registrar({**base, "decision": "entrega aceptada", **clave, "modo": enc.get("modo", ""), "tarea": enc.get("tarea", ""),
+                   "objeciones": len(obj.get("objeciones") or []) if isinstance(obj, dict) else 0, **({"acta": acta} if acta else {})})
+        if enc.get("_segundo_plano") or not enc:
+            anotar_conversacion(rol, llamante, "entrega", texto, estado=str(obj.get("estado", "")), referencia=referencia,
+                                tarea=enc.get("tarea", ""), **({"acta": acta} if acta else {}))
+        return "sin_objecion", "entrega conforme al contrato"
+    motivo = "la ENTREGA no cumple el contrato: " + "; ".join(errores[:12]) + ". Lo único obligatorio es «estado» y «resultado»"
+    if modo_cfg == "avisar":
+        registrar({**base, "decision": "aviso contrato", **clave, "motivo": motivo})
+        return "sin_objecion", "entrega con avisos de contrato"
+    maximo = int(cfg.get("max_reintentos", 2))
+    previos = rechazos_seguidos(llamante, rol, referencia)
+    registrar({**base, "decision": "entrega rechazada", **clave, "motivo": motivo})
+    if previos >= maximo:
+        # se deja salir para que el subagente termine; el circuito queda cortado y la próxima delegación se bloquea
+        return "sin_objecion", f"entrega fuera de contrato por {previos + 1}.ª vez: circuito cortado para «{rol}»"
+    raise Bloqueo(f"entrega rechazada (intento {previos + 1} de {maximo + 1}): {motivo}. Rehaz solo el bloque ```json de la "
+                  "ENTREGA con «estado» y «resultado» y vuelve a entregar")
 
 
 def revisar_entrega(rol: str, llamada: dict) -> str | None:
@@ -925,7 +1093,8 @@ def anotar_conversacion(de: str, a: str, tipo: str, texto: str, **extra) -> None
         texto = re.sub(r"(?i)\b(password|passwd|pwd|secret|api[_-]?key|token|clave|contraseña)(\\?\"?\s*[:=]\s*\\?[\"']?)[^\s\"',}\\]{6,}",
                        r"\1\2«oculto»", texto)
         registrar({"fecha": dt.datetime.now().isoformat(timespec="seconds"), "de": de, "a": a, "tipo": tipo,
-                   "texto": texto[:int(cfg.get("max_caracteres", 8000))], **extra}, CONVERSACIONES)
+                   "texto": texto[:int(cfg.get("max_caracteres_entrega", 40000) if tipo.startswith("entrega")
+                                       else cfg.get("max_caracteres", 8000))], **extra}, CONVERSACIONES)
     except Exception:  # noqa: BLE001 - el historial no puede impedir trabajar
         pass
 
@@ -989,6 +1158,9 @@ def decidir(rol: str, llamada: dict) -> tuple[str, str, str]:
                           f"{maximo_c + 1} veces seguidas. No vuelvas a delegar en él: pregunta al usuario si inspecciona y corrige "
                           "a mano o reintenta con una sugerencia. Solo el usuario lo reabre (tools/reabrir_circuito.py)")
         resultado = comprobar_agente(rol, entrada, politica)
+        _, ref_e, tarea_e, modo_e = clave_entrega({"tool_name": nombre, "tool_input": entrada}, politica)
+        EXTRA.update({"encargo": True, "referencia": ref_e, **({"modo": modo_e} if modo_e else {}),
+                      **({"tarea": tarea_e} if tarea_e else {})})
         if isinstance(resultado, str):
             return "sin_objecion", "delegación permitida", resultado
         destino, c = resultado
@@ -996,6 +1168,9 @@ def decidir(rol: str, llamada: dict) -> tuple[str, str, str]:
         motivo = f"canal directo «{c['canal']}» · {c['referencia']} · ronda {c['ronda']} de {c['max']}"
         return ("preguntar" if c["confirmar"] else "sin_objecion"), motivo, destino
     if clase == "neutra":
+        if normal(nombre) == "subagenthandback":
+            decision, motivo = revisar_handback(rol, entrada, politica, uso_de(llamada))
+            return decision, motivo, ""
         return "sin_objecion", "herramienta neutra", ""
     if clase == "mcp":
         if normal(nombre) in {normal(x) for x in politica.get("mcp_permitidos", [])} or \
@@ -1030,18 +1205,15 @@ def clave_entrega(llamada: dict, politica: dict) -> tuple[str, str, str, str]:
 def rechazos_seguidos(rol: str, destino: str, referencia: str) -> int:
     """Rechazos consecutivos de la entrega de este destino y referencia, desde la última aceptada."""
     n = 0
-    try:
-        lineas = REGISTRO.read_text(encoding="utf-8").splitlines()
-    except OSError:
-        return 0
-    for linea in lineas:
-        try:
-            d = json.loads(linea)
-        except ValueError:
-            continue
+    vistos: set[str] = set()
+    for d in lineas_registro():
         if (d.get("rol"), d.get("objetivo"), d.get("referencia")) != (rol, destino, referencia):
             continue
         if d.get("decision") == "entrega rechazada":
+            if d.get("uso"):  # varios guardianes sobre la misma llamada cuentan una vez
+                if d["uso"] in vistos:
+                    continue
+                vistos.add(d["uso"])
             n += 1
         elif d.get("decision") in {"entrega aceptada", "circuito reabierto"}:
             n = 0
@@ -1068,9 +1240,21 @@ def main_post(rol: str) -> int:
     texto_entrega, estado_entrega = "", ""
     try:
         llamada = json.loads(sys.stdin.read() or "{}")
+        if isinstance(llamada, dict):
+            rol, _ = rol_efectivo(rol, llamada)
+            base["rol"] = rol
+        politica_p = cargar(POLITICA) if isinstance(llamada, dict) else {}
+        if isinstance(llamada, dict) and clase_de(llamada.get("tool_name") or llamada.get("toolName") or "", politica_p) == "agente" \
+                and es_lanzamiento(llamada):
+            # el subagente arranca en segundo plano: su entrega llegará por SubagentHandback, que es donde se valida
+            destino, referencia, _, modo = clave_entrega(llamada, politica_p)
+            uso = uso_de(llamada)
+            registrar({**base, "decision": "lanzada", "objetivo": destino, "referencia": referencia,
+                       **({"modo": modo} if modo else {}), **({"uso": uso} if uso else {})})
+            return 0
         motivo = revisar_entrega(rol, llamada) if isinstance(llamada, dict) else None
         if isinstance(llamada, dict):
-            politica = cargar(POLITICA)
+            politica = politica_p
             if clase_de(llamada.get("tool_name") or llamada.get("toolName") or "", politica) == "agente":
                 destino, referencia, tarea, modo = clave_entrega(llamada, politica)
                 try:
@@ -1084,12 +1268,18 @@ def main_post(rol: str) -> int:
                     pass
     except Exception as e:  # noqa: BLE001 - tras la herramienta no se puede deshacer nada: se avisa
         motivo = f"no se pudo comprobar la entrega ({type(e).__name__})"
-    clave = {"objetivo": destino, "referencia": referencia}
+    uso = uso_de(llamada) if isinstance(llamada, dict) else ""
+    clave = {"objetivo": destino, "referencia": referencia, **({"uso": uso} if uso else {})}
     if not motivo:
         if destino:  # toda entrega aceptada queda registrada: tools/tdd.py comprueba así la revisión previa de las pruebas
+            try:
+                acta = guardar_acta(contratos.extraer_json(texto_entrega), destino, referencia)
+            except ValueError:
+                acta = ""
             registrar({**base, "decision": "entrega aceptada", **clave, "modo": modo, "tarea": tarea, "objeciones": objeciones,
-                       **({"avisos": avisos} if avisos else {})})
-            anotar_conversacion(destino, rol, "entrega", texto_entrega, estado=estado_entrega, referencia=referencia, tarea=tarea)
+                       **({"avisos": avisos} if avisos else {}), **({"acta": acta} if acta else {})})
+            anotar_conversacion(destino, rol, "entrega", texto_entrega, estado=estado_entrega, referencia=referencia, tarea=tarea,
+                                **({"acta": acta} if acta else {}))
         return 0
     cfg = cargar(POLITICA).get("contratos") or {}
     maximo = int(cfg.get("max_reintentos", 2))
@@ -1115,12 +1305,29 @@ def main_post(rol: str) -> int:
     return 0
 
 
+def objetivo_de(llamada: dict) -> str:
+    """Qué se intentó (la orden, las rutas o el agente), recortado y sin secretos, para el registro de un bloqueo."""
+    try:
+        entrada = llamada.get("tool_input") if isinstance(llamada.get("tool_input"), dict) else {}
+        ordenes: list[str] = []
+        recoger(entrada, set(CAMPOS_ORDEN), ordenes)
+        if ordenes:
+            return ocultar(" ".join(ordenes).strip())
+        rutas = rutas_de(entrada)
+        if rutas:
+            return ocultar(", ".join(rutas[:5]))
+        return ocultar(next((str(entrada[k]) for k in CAMPOS_AGENTE if isinstance(entrada.get(k), str)), ""))
+    except Exception:  # noqa: BLE001 - el registro nunca impide trabajar
+        return ""
+
+
 def main() -> int:
     utf8_es()
     rol = slug(sys.argv[1]) if len(sys.argv) > 1 else ""
     if "--post" in sys.argv[2:]:
         return main_post(rol)
     base = {"fecha": dt.datetime.now().isoformat(timespec="seconds"), "rol": rol}
+    llamada: dict = {}
     try:
         crudo = sys.stdin.read()
         llamada = json.loads(crudo) if crudo.strip() else {}
@@ -1138,7 +1345,9 @@ def main() -> int:
             base["hook"] = rol_hook
         decision, motivo, objetivo = decidir(rol, llamada)
     except Bloqueo as e:
-        registrar({**base, "decision": "bloquear", "motivo": str(e)})
+        llamada = llamada if isinstance(llamada, dict) else {}
+        registrar({**base, "decision": "bloquear", "motivo": str(e), "objetivo": objetivo_de(llamada),
+                   **({"uso": uso_de(llamada)} if uso_de(llamada) else {})})
         print(f"[arnés · {rol or '?'}] BLOQUEADO: {e}. No busques otra vía: dilo en tu entrega.", file=sys.stderr)
         return 2
     except Exception as e:  # noqa: BLE001 - falla cerrado
@@ -1146,7 +1355,8 @@ def main() -> int:
         print(f"[arnés · {rol or '?'}] BLOQUEADO por error interno del guardián ({type(e).__name__}). "
               "Avisa al usuario.", file=sys.stderr)
         return 2
-    registrar({**base, "decision": decision, "motivo": motivo, "objetivo": objetivo, **EXTRA})
+    uso = uso_de(llamada)
+    registrar({**base, "decision": decision, "motivo": motivo, "objetivo": objetivo, **EXTRA, **({"uso": uso} if uso else {})})
     if decision in {"preguntar", "permitir"}:
         valor = "ask" if decision == "preguntar" else "allow"
         razon = f"[arnés · {rol}] {motivo}: {objetivo}"

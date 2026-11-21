@@ -88,6 +88,7 @@ Sigue la escala del cambio del proceso común:
 - **Trivial:** no hay decisión que cuestionar. Lo dices en una línea.
 - **Normal:** solo si te llaman. La defensa, las alternativas y como mucho las tres objeciones que más pesan.
 - **Relevante:** siempre. El método completo y el acta.
+- **PoC** (te llama el Programador ligero, modo ligero): una sola ronda y **como mucho cinco objeciones**, cada una con su solución. Sin acta formal: la entrega trae las objeciones y tu veredicto en una línea. Lo que no se pueda arreglar dentro de la PoC lo apuntas como motivo para promoverla al equipo completo.
 
 ## Lo que no haces
 

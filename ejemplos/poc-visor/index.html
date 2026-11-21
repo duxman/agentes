@@ -1,0 +1,39 @@
+<!doctype html>
+<!--
+  Versión: 0.1.0
+  Fecha: 2026-11-21 18:00 +01:00
+  Función: página del visor de pedidos; trae los datos embebidos como JSON y carga la lógica desde visor.js.
+  PoC: visor-pedidos
+-->
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'">
+  <title>Visor de pedidos · PoC</title>
+</head>
+<body>
+  <main>
+    <h1>Pedidos</h1>
+    <label for="filtro">Filtrar por cliente</label>
+    <input id="filtro" type="search" autocomplete="off">
+    <table id="tabla">
+      <caption>Pedidos del periodo (datos ficticios)</caption>
+      <thead>
+        <tr><th scope="col">Pedido</th><th scope="col">Cliente</th><th scope="col">Importe</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <p id="resumen" aria-live="polite"></p>
+  </main>
+  <!-- Datos: el navegador no ejecuta este bloque. Al generarlo, «</» va escapado como «<\/». -->
+  <script type="application/json" id="datos">
+  {"pedidos": [
+    {"id": "P-001", "cliente": "Cliente Uno", "importe": 120.5},
+    {"id": "P-002", "cliente": "Cliente Dos", "importe": 89.0},
+    {"id": "P-003", "cliente": "Cliente Uno", "importe": 300.0},
+    {"id": "P-004", "cliente": "Nota con <\/script> dentro", "importe": 1.0}
+  ]}
+  </script>
+  <script src="visor.js"></script>
+</body>
+</html>

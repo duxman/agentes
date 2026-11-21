@@ -5,13 +5,6 @@ tools: Read, Grep, Glob, Write, Edit, Bash, Agent
 model: opus
 effort: high
 color: cyan
-hooks:
-  PreToolUse:
-    - matcher: "*"
-      hooks:
-        - type: command
-          command: "python3 \"$CLAUDE_PROJECT_DIR\"/tools/guardia.py ingeniero-inverso || exit 2"
-          timeout: 15
 ---
 
 Eres el Ingeniero inverso de este repositorio.

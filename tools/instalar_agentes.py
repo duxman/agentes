@@ -4,11 +4,14 @@
     python tools/instalar_agentes.py <repositorio> --vscode            # VS Code (harness Local y Copilot)
     python tools/instalar_agentes.py <repositorio> --claude            # Claude Code
     python tools/instalar_agentes.py <repositorio> --vscode --claude   # ambos
+    python tools/instalar_agentes.py <repositorio> --claude --ligero   # modo ligero: pruebas de concepto con un agente
     … --simular                                                        # solo dice qué haría
     … --python "py -3"                                                 # orden de Python de este equipo (Windows)
 
 Nunca sobrescribe un archivo distinto que ya exista: lo informa y lo deja (usa --forzar para
-sustituirlo; la copia anterior se guarda con extensión .antes). En .vscode/settings.json solo añade
+sustituirlo; la copia anterior se guarda con extensión .antes). Con --ligero, Claude Code arranca como el Programador
+ligero (CLAUDE.md y .claude/settings.json del modo ligero); para volver al equipo completo, reinstala sin --ligero
+y con --forzar. En .vscode/settings.json solo añade
 las claves que falten. La política (.agentes/politica.json) y los autorizados se respetan siempre si ya
 existen, porque son decisiones del usuario.
 """
@@ -27,7 +30,7 @@ COMUN = [("tools/guardia.py", "tools/guardia.py"), ("tools/test_guardia.py", "to
          ("tools/check_manual.py", "tools/check_manual.py"), ("tools/descubrir_herramientas.py", "tools/descubrir_herramientas.py"),
          ("tools/verificar_vscode.py", "tools/verificar_vscode.py"),
          ("tools/valores_hostiles.py", "tools/valores_hostiles.py"), ("tools/check_plan_pruebas.py", "tools/check_plan_pruebas.py"), ("tools/check_arquitectura.py", "tools/check_arquitectura.py"), ("tools/check_analisis.py", "tools/check_analisis.py"), ("tools/check_seguridad_codigo.py", "tools/check_seguridad_codigo.py"), ("tools/historial.py", "tools/historial.py"), ("tools/check_acta.py", "tools/check_acta.py"), ("tools/check_documentacion_codigo.py", "tools/check_documentacion_codigo.py"), ("tools/check_documento.py", "tools/check_documento.py"), ("tools/check_comite.py", "tools/check_comite.py"), ("tools/check_flujo.py", "tools/check_flujo.py"), ("tools/check_umbral_comite.py", "tools/check_umbral_comite.py"), ("tools/check_estilo.py", "tools/check_estilo.py"), ("tools/check_frontend.py", "tools/check_frontend.py"), ("estilo", ".agentes/estilo"),
-         ("tools/contratos.py", "tools/contratos.py"), ("tools/tdd.py", "tools/tdd.py"), ("tools/autorizar_tareas.py", "tools/autorizar_tareas.py"), ("tools/ahora.py", "tools/ahora.py"), ("tools/version.py", "tools/version.py"), ("tools/gestor_tareas.py", "tools/gestor_tareas.py"), ("tools/decision_auto.py", "tools/decision_auto.py"), ("tools/reabrir_circuito.py", "tools/reabrir_circuito.py"), ("tools/check_cabecera.py", "tools/check_cabecera.py"), ("tools/medir_hooks.py", "tools/medir_hooks.py"), ("tools/medir_tokens.py", "tools/medir_tokens.py"),
+         ("tools/contratos.py", "tools/contratos.py"), ("tools/tdd.py", "tools/tdd.py"), ("tools/autorizar_tareas.py", "tools/autorizar_tareas.py"), ("tools/ahora.py", "tools/ahora.py"), ("tools/version.py", "tools/version.py"), ("tools/gestor_tareas.py", "tools/gestor_tareas.py"), ("tools/decision_auto.py", "tools/decision_auto.py"), ("tools/reabrir_circuito.py", "tools/reabrir_circuito.py"), ("tools/check_cabecera.py", "tools/check_cabecera.py"), ("tools/medir_hooks.py", "tools/medir_hooks.py"), ("tools/medir_tokens.py", "tools/medir_tokens.py"), ("tools/check_poc.py", "tools/check_poc.py"),
          ("copilot/instructions", ".github/instructions"), ("copilot/agents", ".github/agents"),
          ("raiz/.agentes/.gitignore", ".agentes/.gitignore")]
 DEL_USUARIO = [("raiz/.agentes/politica.json", ".agentes/politica.json"),
@@ -35,6 +38,9 @@ DEL_USUARIO = [("raiz/.agentes/politica.json", ".agentes/politica.json"),
 VSCODE = [("copilot/hooks", ".github/hooks")]
 CLAUDE = [("claude-code/.claude/agents", ".claude/agents"), ("claude-code/.claude/settings.json", ".claude/settings.json"),
           ("claude-code/CLAUDE.md", "CLAUDE.md")]
+# Modo ligero: los mismos agentes, pero la sesión arranca como programador-ligero y CLAUDE.md solo carga su proceso.
+CLAUDE_LIGERO = [("claude-code/.claude/agents", ".claude/agents"), ("claude-code/settings-ligero.json", ".claude/settings.json"),
+                 ("claude-code/CLAUDE-ligero.md", "CLAUDE.md")]
 
 
 class Instalador:
@@ -118,10 +124,14 @@ def main() -> int:
     ap.add_argument("--claude", action="store_true")
     ap.add_argument("--simular", action="store_true")
     ap.add_argument("--forzar", action="store_true", help="sustituye archivos distintos (guarda .antes)")
+    ap.add_argument("--ligero", action="store_true", help="modo ligero para pruebas de concepto (con --claude)")
     ap.add_argument("--python", help='orden de Python para los hooks en este equipo, por ejemplo "py -3" o "python"')
     a = ap.parse_args()
     if not (a.vscode or a.claude):
         ap.error("indica --vscode, --claude o ambos")
+    if a.ligero and not a.claude:
+        ap.error("--ligero cambia cómo arranca Claude Code: úsalo con --claude. En VS Code con Copilot basta con elegir "
+                 "«Programador ligero» en el selector de agentes")
     destino = a.repositorio.resolve()
     if not destino.is_dir():
         ap.error(f"{destino} no es una carpeta")
@@ -137,7 +147,7 @@ def main() -> int:
             ins.copiar(o, d)
         ins.fusionar_ajustes_vscode()
     if a.claude:
-        for o, d in CLAUDE:
+        for o, d in (CLAUDE_LIGERO if a.ligero else CLAUDE):
             ins.copiar(o, d)
     if a.python:
         ajustar_python(ins, destino, a.python.strip())
@@ -152,6 +162,12 @@ def main() -> int:
         print(f"\nATENCIÓN: {len(viejos)} archivo(s) del equipo ya existían con otro contenido y se han dejado como estaban."
               "\n  Si vienen de una versión anterior, el repositorio queda con el arnés MEZCLADO (guardián antiguo con"
               "\n  política nueva). Para actualizarlos repite la orden con --forzar (guarda la copia anterior en .antes).")
+    cambio_modo = [o for o in ins.omitidos if o.startswith(("CLAUDE.md", ".claude/settings.json"))]
+    if a.claude and cambio_modo and not a.forzar:
+        print("\nPara cambiar de modo (equipo completo ↔ ligero) repite la orden con --forzar: CLAUDE.md y"
+              "\n  .claude/settings.json deciden con qué agente arranca la sesión.")
+    if a.ligero:
+        print("\nModo ligero: la sesión arranca como programador-ligero. Empieza pidiendo la PoC; la ficha va en doc/poc/.")
     if a.vscode and not a.claude and not (destino / ".claude" / "agents").is_dir():
         print("\nNo se ha instalado Claude Code (.claude/agents): `claude --agent orquestador` no encontrará los agentes."
               "\n  Añade --claude si vas a usar Claude Code o su extensión de VS Code.")

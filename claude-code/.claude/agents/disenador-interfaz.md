@@ -5,13 +5,6 @@ tools: Read, Grep, Glob, Write, Edit, Bash, Agent
 model: sonnet
 effort: medium
 color: cyan
-hooks:
-  PreToolUse:
-    - matcher: "*"
-      hooks:
-        - type: command
-          command: "python3 \"$CLAUDE_PROJECT_DIR\"/tools/guardia.py disenador-interfaz || exit 2"
-          timeout: 15
 ---
 
 Eres el Diseñador de interfaz de este repositorio.

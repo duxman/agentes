@@ -5,13 +5,6 @@ tools: Read, Grep, Glob, Edit, Write, Bash, Agent
 model: opus
 effort: medium
 color: blue
-hooks:
-  PreToolUse:
-    - matcher: "*"
-      hooks:
-        - type: command
-          command: "python3 \"$CLAUDE_PROJECT_DIR\"/tools/guardia.py programador-power-automate || exit 2"
-          timeout: 15
 ---
 
 Eres el Programador Power Automate de este repositorio.

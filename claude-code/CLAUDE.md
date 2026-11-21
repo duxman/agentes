@@ -26,6 +26,8 @@ Las reglas no se escriben aquí: se importan de su fuente única, compartida con
 - Tareas con «Pruebas: tdd»: primero `probador-funcional` en modo *pruebas unitarias* (rojo), después el programador (verde). Las pruebas son zona del Probador.
 - Tras dos rondas sin acuerdo con el Cuestionador, se aplica la escalera de desacuerdos: solo te llega lo bloqueante sobre algo irreversible o relevante.
 
+- Para pruebas de concepto hay un **modo ligero** (`programador-ligero`, `modo-ligero.instructions.md`). No lo llama el Orquestador: se instala con `--ligero` y es otra forma de arrancar la sesión. Si el usuario pide una PoC pequeña, propónselo.
+
 ## Gasto de contexto
 
 - Cada agente usa el modelo de su cabecera (`model:` y `effort:` en `.claude/agents/`); mide el gasto real con `python3 tools/medir_tokens.py`.

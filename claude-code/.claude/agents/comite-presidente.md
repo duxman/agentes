@@ -5,13 +5,6 @@ tools: Read, Grep, Glob, Edit, Write, Bash
 model: sonnet
 effort: medium
 color: yellow
-hooks:
-  PreToolUse:
-    - matcher: "*"
-      hooks:
-        - type: command
-          command: "python3 \"$CLAUDE_PROJECT_DIR\"/tools/guardia.py comite-presidente || exit 2"
-          timeout: 15
 ---
 
 Eres el presidente del comité de decisión de este repositorio.

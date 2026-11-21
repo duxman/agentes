@@ -44,7 +44,7 @@
     "\\bgit\\s+push\\b",
     "\\bgit\\s+reset\\s+--hard\\b",
     "\\bgit\\s+clean\\s+-[a-z]*f",
-    "\\bgit\\s+config\\b",
+    "\\bgit\\s+config\\b(?!\\s+(--get(-all|-regexp)?|--list|-l)\\b)",
     "\\bgit\\s+remote\\s+(add|set-url)\\b",
     "\\bgit\\s+(checkout|restore)\\s+--?\\s*\\.",
     "\\brm\\s+-[a-z]*r[a-z]*f?\\s+(/|~|\\*|\\.\\s*$|\\.\\.)",
@@ -371,6 +371,34 @@
         "herramientas"
       ]
     },
+    "programador-ligero": {
+      "_leeme": "Modo ligero (modo-ligero.instructions.md): agente principal de la sesión cuando se instala con --ligero. Escribe código, pruebas y su ficha de PoC; solo llama a los dos ayudantes y solo si el usuario lo pide. No lo llama el Orquestador.",
+      "sesion_principal": true,
+      "escribe": [
+        "**"
+      ],
+      "ejecuta": "con_autorizacion",
+      "web": true,
+      "llama": [
+        "probador-funcional",
+        "cuestionador-tecnico"
+      ],
+      "no_escribe": [
+        "doc/analisis/**",
+        "doc/arquitectura/**",
+        "doc/diseno/**",
+        "doc/tareas/**",
+        "doc/usuario/**",
+        "doc/comite/**"
+      ],
+      "perfil": [
+        "java",
+        "python",
+        "frontend",
+        "herramientas",
+        "git-local"
+      ]
+    },
     "programador-frontend": {
       "escribe": [
         "**"
@@ -430,7 +458,9 @@
     "programador power automate": "programador-power-automate",
     "voz del comite": "comite-voz",
     "presidente del comite": "comite-presidente",
-    "programador de flujos": "programador-power-automate"
+    "programador de flujos": "programador-power-automate",
+    "programador ligero": "programador-ligero",
+    "modo ligero": "programador-ligero"
   },
   "herramientas_extra": {
     "_leeme": "Si tu versión de Claude Code o VS Code usa un nombre de herramienta que el arnés no conoce, añádelo aquí a su clase (lectura, escritura, ejecucion, web, agente, neutra). En modo estricto, lo desconocido se bloquea.",
@@ -726,7 +756,7 @@
       "\\bpnpm\\s+(add|install|i|update|remove|dlx|exec)\\b",
       "\\bbun\\s+(add|install|x)\\b"
     ],
-    "_oracle": "Con APEX 24 y sin MCP: ninguna orden de SQLcl se autoriza sola, salvo consultar la versión. Todo lo que despliega, libera, exporta, importa o ejecuta scripts pregunta siempre y solo contra conexiones de desarrollo.",
+    "_oracle": "Con APEX 26.1 (APEXlang) y sin MCP: ninguna orden de SQLcl se autoriza sola, salvo consultar la versión. Todo lo que despliega, libera, exporta, valida o importa APEXlang, o ejecuta scripts, pregunta siempre y solo contra conexiones de desarrollo.",
     "autorizar_todo": false,
     "_todo": "«autorizar_todo»: true ejecuta sin preguntar toda orden que no sea prohibida (red, git push, sudo, volcado de entorno…) ni coincida con «siempre_preguntar_todo». Con él activo, «siempre_preguntar_todo» sustituye a «siempre_preguntar»: borrar, commit, subir firmware y desplegar. Los secretos, las zonas protegidas y salir del repositorio siguen bloqueados. El análisis es por texto: no frena una orden ofuscada a propósito. Por defecto, false.",
     "siempre_preguntar_todo": [

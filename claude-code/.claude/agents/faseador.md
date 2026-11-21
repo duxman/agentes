@@ -5,13 +5,6 @@ tools: Read, Grep, Glob, Write, Edit, Agent
 model: sonnet
 effort: medium
 color: blue
-hooks:
-  PreToolUse:
-    - matcher: "*"
-      hooks:
-        - type: command
-          command: "python3 \"$CLAUDE_PROJECT_DIR\"/tools/guardia.py faseador || exit 2"
-          timeout: 15
 ---
 
 Eres el Faseador (diseñador de tareas) de este repositorio.

@@ -5,13 +5,6 @@ tools: Agent(analista-funcional, disenador-interfaz, ingeniero-diseno, faseador,
 model: sonnet
 effort: medium
 color: purple
-hooks:
-  PreToolUse:
-    - matcher: "*"
-      hooks:
-        - type: command
-          command: "python3 \"$CLAUDE_PROJECT_DIR\"/tools/guardia.py orquestador || exit 2"
-          timeout: 15
 ---
 
 Eres el Orquestador de este repositorio. La sesión arranca contigo (`.claude/settings.json`, campo `agent`).

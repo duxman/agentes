@@ -28,8 +28,8 @@ El proceso de trabajo está en [proceso-comun.instructions.md](proceso-comun.ins
   Un `DROP` o un `TRUNCATE` es un borrado: se avisa antes (`proceso-comun` §3).
 - **Todo cambio de esquema es un script versionado y repetible**, nunca una sentencia suelta lanzada a mano ([oracle-proyecto.instructions.md](oracle-proyecto.instructions.md)).
 - **Sin credenciales en órdenes ni en archivos**: la conexión es una conexión guardada, una cartera (*wallet*) o variables de entorno. El arnés bloquea las contraseñas en el texto.
-- **Entorno:** APEX 24.x (sin APEXlang ni utilidades de la 26.x) y **sin MCP**: ninguna herramienta `mcp__*`. Las órdenes de SQLcl que cambian estado no se autorizan solas ([oracle-proyecto.instructions.md](oracle-proyecto.instructions.md)).
-- **Las herramientas del proyecto mandan**: SQLcl, Liquibase o Flyway, utPLSQL, la exportación de APEX que ya use.
+- **Entorno:** APEX 26.1 con APEXlang (la aplicación se guarda y se edita como archivos `.apx` y se valida con `apex validate`; ver [oracle-apex.instructions.md](oracle-apex.instructions.md)) y **sin MCP**: ninguna herramienta `mcp__*`. Las órdenes de SQLcl que cambian estado no se autorizan solas ([oracle-proyecto.instructions.md](oracle-proyecto.instructions.md)).
+- **Las herramientas del proyecto mandan**: SQLcl (26.1 o posterior para APEXlang), SQL Developer para VS Code, Liquibase o Flyway y utPLSQL.
 - **Convenciones**: las del código existente. Si no hay, las de [oracle-plsql.instructions.md](oracle-plsql.instructions.md).
 
 ## Instrucciones de Oracle
@@ -37,7 +37,7 @@ El proceso de trabajo está en [proceso-comun.instructions.md](proceso-comun.ins
 | Archivo | Qué manda |
 |---|---|
 | [oracle-plsql.instructions.md](oracle-plsql.instructions.md) | Paquetes, tipos, errores, SQL dinámico seguro, transacciones y bloqueos, rendimiento por conjuntos. |
-| [oracle-apex.instructions.md](oracle-apex.instructions.md) | APEX delgado, seguridad de la aplicación, errores al usuario. |
+| [oracle-apex.instructions.md](oracle-apex.instructions.md) | APEX 26.1 con APEXlang, APEX delgado, funciones de IA con decisión escrita, seguridad de la aplicación, errores al usuario. |
 | [oracle-ords.instructions.md](oracle-ords.instructions.md) | Servicios REST con ORDS. |
 | [oracle-pruebas.instructions.md](oracle-pruebas.instructions.md) | Pruebas con utPLSQL. |
 | [oracle-proyecto.instructions.md](oracle-proyecto.instructions.md) | Estructura del repositorio, migraciones, versiones, conexión. |
@@ -50,6 +50,7 @@ El proceso de trabajo está en [proceso-comun.instructions.md](proceso-comun.ins
 | 2026-11-13 | Programador Oracle (PL/SQL, APEX, ORDS) con la metodología declarada del equipo, a partir del manual aportado por el usuario. | Este archivo y los `oracle-*` |
 | 2026-11-14 | Crítica y correcciones del Programador Oracle: APEX 24 sin MCP, perfil de órdenes sin SQLcl automático, `dist/releases` protegido, contrato de interfaz para el rojo, puertas `USER_ERRORS`/`PLSQL_WARNINGS`/CODESCAN, integridad declarativa. | `oracle-*`, `politica.json` |
 | 2026-11-13 | Se extienden a Oracle las prácticas generales del equipo: documentar, avisar antes de borrar, fases atómicas, autorización ante riesgo, cabecera de auditoría, CHANGELOG, registro de decisiones y TDD. | Premisas y `proceso-comun` |
+| 2026-11-21 | Cambio de versión decidido por el usuario: APEX 26.1 con APEXlang (sustituye a «APEX 24 sin APEXlang»). El agente edita los `.apx`, valida con `apex validate` e importar cuenta como desplegar; las funciones de IA de APEX, solo con decisión escrita. Sigue sin MCP. | [oracle-apex.instructions.md](oracle-apex.instructions.md), `seguridad-minimos`, `politica.json` |
 | 2026-11-18 | Estándar de documentación en el código (PLDoc, `COMMENT ON`, comentarios internos que explican qué hace y para qué sirve), en lenguaje humano. | [documentacion-codigo.instructions.md](documentacion-codigo.instructions.md) |
 
 ## Fuentes de referencia

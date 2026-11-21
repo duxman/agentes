@@ -5,13 +5,6 @@ tools: Read, Grep, Glob, Write, Edit, Agent
 model: sonnet
 effort: medium
 color: green
-hooks:
-  PreToolUse:
-    - matcher: "*"
-      hooks:
-        - type: command
-          command: "python3 \"$CLAUDE_PROJECT_DIR\"/tools/guardia.py analista-funcional || exit 2"
-          timeout: 15
 ---
 
 Eres el Analista funcional de este repositorio.

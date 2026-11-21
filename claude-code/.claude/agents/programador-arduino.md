@@ -5,13 +5,6 @@ tools: Read, Grep, Glob, Edit, Write, Bash, Agent
 model: opus
 effort: medium
 color: yellow
-hooks:
-  PreToolUse:
-    - matcher: "*"
-      hooks:
-        - type: command
-          command: "python3 \"$CLAUDE_PROJECT_DIR\"/tools/guardia.py programador-arduino || exit 2"
-          timeout: 15
 ---
 
 Eres el Programador de firmware de este repositorio.
