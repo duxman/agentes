@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "hooks": {
+    "PreToolUse": [
+      {
+        "type": "command",
+        "command": "python3 tools/guardia.py comun || exit 2",
+        "windows": "python tools\\guardia.py comun",
+        "bash": "python3 tools/guardia.py comun || exit 2",
+        "powershell": "python tools\\guardia.py comun; if ($LASTEXITCODE -ne 0) { exit 2 }",
+        "timeout": 15
+      }
+    ],
+    "PostToolUse": [
+      {
+        "type": "command",
+        "command": "python3 tools/guardia.py comun --post",
+        "windows": "python tools\\guardia.py comun --post",
+        "bash": "python3 tools/guardia.py comun --post",
+        "powershell": "python tools\\guardia.py comun --post",
+        "timeout": 15
+      }
+    ]
+  }
+}

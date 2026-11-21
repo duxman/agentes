@@ -1,0 +1,5 @@
+{
+  "_leeme": "Órdenes que el usuario autoriza sin que se le pregunte cada vez. «ordenes»: para siempre. «por_documento»: las que autorizó al aprobar un documento de tareas (tools/autorizar_tareas.py); se revocan al cerrarlo. Solo las edita el usuario.",
+  "ordenes": [],
+  "por_documento": {}
+}

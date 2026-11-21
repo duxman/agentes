@@ -1,0 +1,120 @@
+#!/usr/bin/env python3
+"""Añade a la política de TU proyecto lo que falta de los roles nuevos, sin tocar nada más.
+
+    py -3 tools\\aplicar_politica.py "C:\\ruta\\de\\tu\\proyecto"
+
+El instalador nunca pisa .agentes/politica.json (son tus decisiones). Este script, que se ejecuta desde el paquete,
+copia a tu política solo lo que el paquete trae y a ti te falta: los roles `disenador-interfaz`, `programador-frontend`, `programador-power-automate`, `comite-voz` y `comite-presidente`,
+su permiso en `orquestador.llama`, sus alias, el perfil de órdenes `frontend`, las órdenes de `npm`, `npx` y similares que
+siempre preguntan, `doc/interfaz/**` como zona ajena de los programadores y las pruebas JavaScript del Probador.
+Es repetible: lo que ya está, no se toca. Guarda antes una copia en .agentes/politica.json.antes. Solo biblioteca estándar.
+"""
+from __future__ import annotations
+
+import json
+import shutil
+import sys
+from pathlib import Path
+
+PAQUETE = Path(__file__).resolve().parents[1]
+ROLES_NUEVOS = ("disenador-interfaz", "programador-frontend", "programador-power-automate", "comite-voz", "comite-presidente")
+PROGRAMADORES = ("programador-java", "programador-python", "programador-arduino", "programador-oracle", "programador-frontend", "programador-power-automate")
+PALABRAS_NPM = ("npm", "npx", "yarn", "pnpm", "bun")
+
+
+def cargar(ruta: Path) -> dict:
+    return json.loads(ruta.read_text(encoding="utf-8-sig"))
+
+
+def fusionar(mia: dict, paquete: dict) -> list[str]:
+    cambios: list[str] = []
+    roles, rp = mia["roles"], paquete["roles"]
+    for r in ROLES_NUEVOS:
+        if r not in roles and r in rp:
+            roles[r] = rp[r]
+            cambios.append(f"rol {r}")
+    llama = roles.setdefault("orquestador", {}).setdefault("llama", [])
+    for r in ROLES_NUEVOS:
+        if r not in llama:
+            llama.append(r)
+            cambios.append(f"el orquestador puede llamar a {r}")
+    alias = mia.setdefault("alias_agentes", {})
+    for k, v in paquete.get("alias_agentes", {}).items():
+        if v in ROLES_NUEVOS and k not in alias:
+            alias[k] = v
+            cambios.append(f"alias «{k}»")
+    # canales y edición de tareas: donde el paquete da de alta a un rol nuevo, se lo damos a tu política
+    for nombre, canal in paquete.get("canales", {}).items():
+        if not isinstance(canal, dict):
+            continue
+        suyo = mia.setdefault("canales", {}).setdefault(nombre, {})
+        for lado, lista in canal.items():
+            if isinstance(lista, list) and isinstance(suyo.get(lado), list):
+                for r in ROLES_NUEVOS:
+                    if r in lista and r not in suyo[lado]:
+                        suyo[lado].append(r)
+                        cambios.append(f"canal {nombre}/{lado}: {r}")
+    for doc, reparto in paquete.get("edicion_por_campos", {}).items():
+        if isinstance(reparto, dict) and isinstance(mia.get("edicion_por_campos", {}).get(doc), dict):
+            for r in ROLES_NUEVOS:
+                if r in reparto and r not in mia["edicion_por_campos"][doc]:
+                    mia["edicion_por_campos"][doc][r] = reparto[r]
+                    cambios.append(f"edición por campos de {doc}: {r}")
+    perfiles = mia.setdefault("comandos", {}).setdefault("perfil", {})
+    nuevos = [o for o in paquete["comandos"]["perfil"].get("frontend", []) if o not in perfiles.get("frontend", [])]
+    if nuevos:
+        perfiles.setdefault("frontend", []).extend(nuevos)
+        cambios.append(f"perfil de órdenes frontend (+{len(nuevos)})")
+    sp = mia["comandos"].setdefault("siempre_preguntar", [])
+    faltan = [x for x in paquete["comandos"].get("siempre_preguntar", []) if x not in sp and any(p in x for p in PALABRAS_NPM)]
+    if faltan:
+        sp.extend(faltan)
+        cambios.append(f"órdenes que siempre preguntan: npm, npx, yarn, pnpm (+{len(faltan)})")
+    for r in PROGRAMADORES:
+        nb = roles.get(r, {}).get("no_escribe")
+        if nb is not None and "doc/interfaz/**" not in nb:
+            nb.append("doc/interfaz/**")
+            cambios.append(f"{r}: doc/interfaz/** es zona ajena")
+    pf = roles.get("probador-funcional")
+    if pf is not None and "probador-funcional" in rp:
+        extra = [g for g in rp["probador-funcional"]["escribe"] if g not in pf.get("escribe", [])]
+        if extra:
+            pf.setdefault("escribe", []).extend(extra)
+            cambios.append(f"probador-funcional: pruebas JavaScript (+{len(extra)})")
+        if "frontend" not in pf.get("perfil", []):
+            pf.setdefault("perfil", []).insert(0, "frontend")
+            cambios.append("probador-funcional: perfil frontend")
+    return cambios
+
+
+def main() -> int:
+    if len(sys.argv) != 2:
+        print(__doc__)
+        return 2
+    ruta = Path(sys.argv[1]) / ".agentes" / "politica.json"
+    origen = PAQUETE / "raiz" / ".agentes" / "politica.json"
+    if not ruta.is_file() or not origen.is_file():
+        print(f"No existe {ruta if not ruta.is_file() else origen}. Indica la carpeta de tu proyecto (donde está .agentes) "
+              "y ejecuta el script desde el paquete.", file=sys.stderr)
+        return 2
+    try:
+        mia, paquete = cargar(ruta), cargar(origen)
+        mia["roles"]
+        paquete["roles"]
+    except (ValueError, KeyError) as e:
+        print(f"Política no válida: {e}", file=sys.stderr)
+        return 2
+    cambios = fusionar(mia, paquete)
+    if not cambios:
+        print("La política ya tiene todo lo del paquete. Nada que hacer.")
+        return 0
+    shutil.copy2(ruta, ruta.with_name(ruta.name + ".antes"))
+    ruta.write_text(json.dumps(mia, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print("Política actualizada (copia anterior en politica.json.antes):")
+    for c in cambios:
+        print("  + " + c)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

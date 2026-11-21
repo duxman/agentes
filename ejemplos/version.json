@@ -1,0 +1,20 @@
+{
+  "_leeme": "Ejemplo genérico de .agentes/version.json. Cada expresión tiene dos grupos: lo que precede (se conserva) y el valor (se sustituye).",
+  "changelog": "CHANGELOG.md",
+  "sitios": [
+    {
+      "archivo": "build.cfg",
+      "version": "(^version\\s*=\\s*)(\\S+)",
+      "fecha": "(^build_date\\s*=\\s*)(\\d{4}-\\d{2}-\\d{2})"
+    },
+    {
+      "archivo": "config/release-info.json",
+      "version": "(\"version\"\\s*:\\s*\")([^\"]+)",
+      "fecha": "(\"buildDate\"\\s*:\\s*\")(\\d{4}-\\d{2}-\\d{2})"
+    },
+    {
+      "archivo": "README.md",
+      "version": "(Versión actual:\\s*)(\\S+)"
+    }
+  ]
+}

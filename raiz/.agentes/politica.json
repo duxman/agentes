@@ -1,0 +1,794 @@
+{
+  "_leeme": "Política del arnés. La aplica tools/guardia.py antes de cada herramienta, en Claude Code y en VS Code. Solo la edita el usuario: ningún agente puede escribir en .agentes/.",
+  "modo": "estricto",
+  "_modos": "estricto: lo desconocido se bloquea. aprendizaje: lo desconocido se pregunta y se registra para clasificarlo con tools/descubrir_herramientas.py; todo lo conocido sigue igual. Vuelve a estricto en cuanto termines.",
+  "memoria_decisiones": "doc/decisiones-arquitectura.md",
+  "protegidos": [
+    ".agentes/**",
+    ".claude/**",
+    ".github/agents/**",
+    ".github/instructions/**",
+    ".github/hooks/**",
+    ".vscode/**",
+    "tools/guardia.py",
+    "tools/test_guardia.py",
+    ".git/**",
+    "CLAUDE.md",
+    "tools/contratos.py",
+    "tools/tdd.py",
+    "tools/autorizar_tareas.py",
+    "dist/releases/**"
+  ],
+  "secretos": [
+    ".env",
+    ".env.*",
+    "**/.env",
+    "**/.env.*",
+    "**/*.pem",
+    "**/*.key",
+    "**/*.p12",
+    "**/*.pfx",
+    "**/*.keystore",
+    "**/*.jks",
+    "**/id_rsa*",
+    "**/id_ed25519*",
+    "**/secrets/**",
+    "**/credentials*",
+    "**/*secret*.json",
+    "**/*secret*.yml",
+    "**/*secret*.yaml"
+  ],
+  "comandos_prohibidos": [
+    "\\b(curl|wget|nc|ncat|netcat|telnet|ftp|sftp|scp|ssh|rsync)\\b",
+    "\\b(Invoke-WebRequest|Invoke-RestMethod|iwr|irm|Start-BitsTransfer)\\b",
+    "\\bgit\\s+push\\b",
+    "\\bgit\\s+reset\\s+--hard\\b",
+    "\\bgit\\s+clean\\s+-[a-z]*f",
+    "\\bgit\\s+config\\b",
+    "\\bgit\\s+remote\\s+(add|set-url)\\b",
+    "\\bgit\\s+(checkout|restore)\\s+--?\\s*\\.",
+    "\\brm\\s+-[a-z]*r[a-z]*f?\\s+(/|~|\\*|\\.\\s*$|\\.\\.)",
+    "\\bsudo\\b",
+    "\\bchmod\\s+-?R?\\s*777\\b",
+    "\\b(mkfs|dd)\\b",
+    "\\b(printenv|env)\\s*($|\\|)",
+    "\\bset\\s*($|\\|)",
+    "\\bexport\\s+-p\\b",
+    "base64\\s+(-d|--decode)",
+    "\\|\\s*(sh|bash|zsh|pwsh|powershell|python3?|node)\\b",
+    "\\beval\\b",
+    "\\bcrontab\\b",
+    "\\bhistory\\b"
+  ],
+  "mcp_permitidos": [],
+  "roles": {
+    "comun": {
+      "_leeme": "Invariantes para todos: lo comprueba el hook global. No concede nada; solo prohíbe.",
+      "escribe": [
+        "**"
+      ],
+      "ejecuta": "con_autorizacion",
+      "web": true,
+      "llama": [
+        "*"
+      ]
+    },
+    "orquestador": {
+      "escribe": [
+        "doc/**"
+      ],
+      "ejecuta": "con_autorizacion",
+      "web": false,
+      "llama": [
+        "analista-funcional",
+        "ingeniero-diseno",
+        "faseador",
+        "programador-java",
+        "programador-python",
+        "programador-arduino",
+        "programador-oracle",
+        "programador-power-automate",
+        "comite-voz",
+        "comite-presidente",
+        "cuestionador-tecnico",
+        "ingeniero-inverso",
+        "probador-funcional",
+        "documentador",
+        "disenador-interfaz",
+        "programador-frontend"
+      ],
+      "perfil": [
+        "herramientas",
+        "git-local"
+      ]
+    },
+    "analista-funcional": {
+      "escribe": [
+        "doc/**"
+      ],
+      "ejecuta": "no",
+      "web": false,
+      "llama": [
+        "cuestionador-tecnico"
+      ]
+    },
+    "ingeniero-diseno": {
+      "escribe": [
+        "doc/**",
+        "{memoria}"
+      ],
+      "ejecuta": "no",
+      "web": true,
+      "llama": [
+        "cuestionador-tecnico"
+      ]
+    },
+    "programador-java": {
+      "escribe": [
+        "**"
+      ],
+      "ejecuta": "con_autorizacion",
+      "web": true,
+      "llama": [
+        "cuestionador-tecnico"
+      ],
+      "no_escribe": [
+        "src/test/**",
+        "doc/analisis/**",
+        "doc/arquitectura/**",
+        "doc/diseno/**",
+        "doc/pruebas/**",
+        "doc/usuario/**",
+        "pruebas/**",
+        "doc/interfaz/**"
+      ],
+      "perfil": [
+        "java",
+        "herramientas",
+        "git-local"
+      ]
+    },
+    "programador-python": {
+      "escribe": [
+        "**"
+      ],
+      "ejecuta": "con_autorizacion",
+      "web": true,
+      "llama": [
+        "cuestionador-tecnico"
+      ],
+      "no_escribe": [
+        "tests/**",
+        "conftest.py",
+        "**/test_*.py",
+        "**/*_test.py",
+        "**/conftest.py",
+        "doc/analisis/**",
+        "doc/arquitectura/**",
+        "doc/diseno/**",
+        "doc/pruebas/**",
+        "doc/usuario/**",
+        "pruebas/**",
+        "doc/interfaz/**"
+      ],
+      "perfil": [
+        "python",
+        "herramientas",
+        "git-local"
+      ]
+    },
+    "programador-arduino": {
+      "escribe": [
+        "**"
+      ],
+      "ejecuta": "con_autorizacion",
+      "web": true,
+      "llama": [
+        "cuestionador-tecnico"
+      ],
+      "no_escribe": [
+        "test/**",
+        "doc/analisis/**",
+        "doc/arquitectura/**",
+        "doc/diseno/**",
+        "doc/pruebas/**",
+        "doc/usuario/**",
+        "pruebas/**",
+        "doc/interfaz/**"
+      ],
+      "perfil": [
+        "arduino",
+        "herramientas",
+        "git-local"
+      ]
+    },
+    "programador-oracle": {
+      "escribe": [
+        "**"
+      ],
+      "ejecuta": "con_autorizacion",
+      "web": true,
+      "llama": [
+        "cuestionador-tecnico"
+      ],
+      "no_escribe": [
+        "db/tests/**",
+        "**/ut_*.pks",
+        "**/ut_*.pkb",
+        "**/ut_*.sql",
+        "doc/analisis/**",
+        "doc/arquitectura/**",
+        "doc/diseno/**",
+        "doc/pruebas/**",
+        "doc/usuario/**",
+        "pruebas/**",
+        "doc/interfaz/**"
+      ],
+      "perfil": [
+        "oracle",
+        "herramientas",
+        "git-local"
+      ]
+    },
+    "programador-power-automate": {
+      "escribe": [
+        "**"
+      ],
+      "ejecuta": "con_autorizacion",
+      "web": true,
+      "llama": [
+        "cuestionador-tecnico"
+      ],
+      "no_escribe": [
+        "doc/analisis/**",
+        "doc/arquitectura/**",
+        "doc/diseno/**",
+        "doc/pruebas/**",
+        "doc/usuario/**",
+        "doc/funcional/**",
+        "doc/tecnica/**",
+        "pruebas/**"
+      ],
+      "perfil": [
+        "herramientas",
+        "git-local"
+      ]
+    },
+    "comite-voz": {
+      "escribe": [
+        "doc/comite/**"
+      ],
+      "ejecuta": "con_autorizacion",
+      "web": true,
+      "llama": [],
+      "perfil": [
+        "herramientas"
+      ]
+    },
+    "comite-presidente": {
+      "escribe": [
+        "doc/comite/**"
+      ],
+      "ejecuta": "con_autorizacion",
+      "web": true,
+      "llama": [],
+      "perfil": [
+        "herramientas"
+      ]
+    },
+    "faseador": {
+      "escribe": [
+        "doc/**"
+      ],
+      "ejecuta": "no",
+      "web": false,
+      "llama": [
+        "cuestionador-tecnico"
+      ]
+    },
+    "ingeniero-inverso": {
+      "escribe": [
+        "doc/**"
+      ],
+      "ejecuta": "con_autorizacion",
+      "web": true,
+      "llama": [
+        "cuestionador-tecnico"
+      ],
+      "perfil": [
+        "herramientas",
+        "git-local"
+      ]
+    },
+    "probador-funcional": {
+      "escribe": [
+        "doc/pruebas/**",
+        "pruebas/funcionales/**",
+        "src/test/**",
+        "tests/**",
+        "test/**",
+        "conftest.py",
+        "**/test_*.py",
+        "**/*_test.py",
+        "**/conftest.py",
+        "db/tests/**",
+        "**/ut_*.pks",
+        "**/ut_*.pkb",
+        "**/ut_*.sql",
+        "scripts/**",
+        "**/*.test.js",
+        "**/*.test.ts",
+        "**/*.test.jsx",
+        "**/*.test.tsx",
+        "**/*.spec.js",
+        "**/*.spec.ts",
+        "**/*.spec.jsx",
+        "**/*.spec.tsx",
+        "__tests__/**",
+        "e2e/**"
+      ],
+      "ejecuta": "con_autorizacion",
+      "web": false,
+      "llama": [
+        "cuestionador-tecnico"
+      ],
+      "perfil": [
+        "java",
+        "python",
+        "arduino",
+        "oracle",
+        "frontend",
+        "herramientas",
+        "git-local"
+      ]
+    },
+    "documentador": {
+      "escribe": [
+        "doc/**"
+      ],
+      "ejecuta": "no",
+      "web": false,
+      "llama": [
+        "cuestionador-tecnico"
+      ]
+    },
+    "cuestionador-tecnico": {
+      "escribe": [],
+      "ejecuta": "no",
+      "web": true,
+      "llama": []
+    },
+    "disenador-interfaz": {
+      "escribe": [
+        "doc/interfaz/**"
+      ],
+      "ejecuta": "con_autorizacion",
+      "web": false,
+      "llama": [
+        "cuestionador-tecnico"
+      ],
+      "perfil": [
+        "herramientas"
+      ]
+    },
+    "programador-frontend": {
+      "escribe": [
+        "**"
+      ],
+      "ejecuta": "con_autorizacion",
+      "web": true,
+      "llama": [
+        "cuestionador-tecnico"
+      ],
+      "no_escribe": [
+        "src/test/**",
+        "doc/analisis/**",
+        "doc/arquitectura/**",
+        "doc/diseno/**",
+        "doc/pruebas/**",
+        "doc/usuario/**",
+        "pruebas/**",
+        "doc/interfaz/**",
+        "tests/**",
+        "test/**",
+        "**/*.test.js",
+        "**/*.test.ts",
+        "**/*.test.jsx",
+        "**/*.test.tsx",
+        "**/*.spec.js",
+        "**/*.spec.ts",
+        "**/*.spec.jsx",
+        "**/*.spec.tsx",
+        "__tests__/**",
+        "e2e/**"
+      ],
+      "perfil": [
+        "frontend",
+        "herramientas",
+        "git-local"
+      ]
+    }
+  },
+  "alias_agentes": {
+    "orquestador": "orquestador",
+    "faseador": "faseador",
+    "programador java": "programador-java",
+    "programador arduino": "programador-arduino",
+    "programador de firmware": "programador-arduino",
+    "cuestionador tecnico": "cuestionador-tecnico",
+    "ingeniero inverso": "ingeniero-inverso",
+    "probador funcional": "probador-funcional",
+    "documentador": "documentador",
+    "programador python": "programador-python",
+    "ingeniero de diseno": "ingeniero-diseno",
+    "analista funcional": "analista-funcional",
+    "programador oracle": "programador-oracle",
+    "disenador de interfaz": "disenador-interfaz",
+    "disenador interfaz": "disenador-interfaz",
+    "programador frontend": "programador-frontend",
+    "programador de frontend": "programador-frontend",
+    "programador power automate": "programador-power-automate",
+    "voz del comite": "comite-voz",
+    "presidente del comite": "comite-presidente",
+    "programador de flujos": "programador-power-automate"
+  },
+  "herramientas_extra": {
+    "_leeme": "Si tu versión de Claude Code o VS Code usa un nombre de herramienta que el arnés no conoce, añádelo aquí a su clase (lectura, escritura, ejecucion, web, agente, neutra). En modo estricto, lo desconocido se bloquea.",
+    "lectura": [],
+    "escritura": [],
+    "ejecucion": [],
+    "web": [],
+    "agente": [],
+    "neutra": [],
+    "campos_agente": []
+  },
+  "canales": {
+    "_leeme": "Conversaciones directas entre agentes, sin pasar por el Orquestador, para ahorrar contexto. Solo existen los canales de esta lista. Cada llamada directa debe llevar en su encargo «Canal: <nombre>» y una referencia que encaje con «referencia»; el guardián cuenta las rondas por canal y referencia en el registro y bloquea al superar «max_rondas» (entonces se escala al Orquestador). «confirmar»: true pregunta al usuario en cada llamada; «primera», solo en la primera ronda de cada referencia; false, nunca (para consultas que no escriben). Cada canal fija también el «modo» del encargo. Para desactivar un canal, bórralo.",
+    "defecto": {
+      "proposito": "El Probador funcional pide a un programador que corrija un defecto (DEF-n) dentro de la tarea a la que pertenece, y vuelve a probar.",
+      "de": [
+        "probador-funcional"
+      ],
+      "a": [
+        "programador-java",
+        "programador-python",
+        "programador-arduino",
+        "programador-oracle",
+        "programador-frontend",
+        "programador-power-automate"
+      ],
+      "referencia": "DEF-\\d+",
+      "max_rondas": 3,
+      "confirmar": false,
+      "modo": "corregir defecto"
+    },
+    "bloqueo": {
+      "proposito": "Un programador devuelve al Faseador una tarea que no puede hacerse como está escrita, para que la refasee.",
+      "de": [
+        "programador-java",
+        "programador-python",
+        "programador-arduino",
+        "programador-oracle",
+        "programador-frontend",
+        "programador-power-automate"
+      ],
+      "a": [
+        "faseador"
+      ],
+      "referencia": "T-\\d+",
+      "max_rondas": 2,
+      "confirmar": false,
+      "modo": "refasear"
+    },
+    "consulta-diseno": {
+      "proposito": "Un programador, el Faseador o el Ingeniero de diseño preguntan al Ingeniero inverso cómo funciona el código heredado. Solo respuesta: el Ingeniero inverso no cambia código.",
+      "de": [
+        "programador-java",
+        "programador-python",
+        "programador-arduino",
+        "programador-oracle",
+        "programador-frontend",
+        "programador-power-automate",
+        "faseador",
+        "ingeniero-diseno",
+        "analista-funcional"
+      ],
+      "a": [
+        "ingeniero-inverso"
+      ],
+      "referencia": "T-\\d+|M-\\d+|P-\\d+",
+      "max_rondas": 2,
+      "confirmar": false,
+      "modo": "responder"
+    },
+    "contrato": {
+      "proposito": "Un programador consulta a otro sobre una interfaz que comparten (API, protocolo, formato). Solo respuesta: ninguno cambia el código del otro.",
+      "de": [
+        "programador-java",
+        "programador-python",
+        "programador-arduino",
+        "programador-oracle",
+        "programador-frontend",
+        "programador-power-automate"
+      ],
+      "a": [
+        "programador-java",
+        "programador-python",
+        "programador-arduino",
+        "programador-oracle",
+        "programador-frontend",
+        "programador-power-automate"
+      ],
+      "referencia": "T-\\d+",
+      "max_rondas": 2,
+      "confirmar": false,
+      "modo": "responder"
+    },
+    "consulta-arquitectura": {
+      "proposito": "Un programador o el Faseador preguntan al Ingeniero de diseño cómo encaja algo en la arquitectura. Solo respuesta: si hay que cambiar la arquitectura, se escala al Orquestador.",
+      "de": [
+        "programador-java",
+        "programador-python",
+        "programador-arduino",
+        "programador-oracle",
+        "programador-frontend",
+        "programador-power-automate",
+        "faseador"
+      ],
+      "a": [
+        "ingeniero-diseno"
+      ],
+      "referencia": "T-\\d+|DA-\\d+|C-\\d+",
+      "max_rondas": 2,
+      "confirmar": false,
+      "modo": "responder"
+    },
+    "prueba": {
+      "proposito": "Un programador señala al Probador una prueba que cree incorrecta (no la toca). El Probador la revisa y decide; si cambia el comportamiento esperado, lo escala.",
+      "de": [
+        "programador-java",
+        "programador-python",
+        "programador-arduino",
+        "programador-oracle",
+        "programador-frontend",
+        "programador-power-automate"
+      ],
+      "a": [
+        "probador-funcional"
+      ],
+      "referencia": "T-\\d+",
+      "modo": "revisar prueba",
+      "max_rondas": 2,
+      "confirmar": false
+    },
+    "consulta-analisis": {
+      "proposito": "El Ingeniero de diseño, el Faseador, el Probador o un programador preguntan al Analista funcional qué dice el análisis. Solo respuesta: un hueco nuevo se convierte en pregunta abierta y vuelve al usuario por el Orquestador.",
+      "de": [
+        "ingeniero-diseno",
+        "faseador",
+        "probador-funcional",
+        "programador-java",
+        "programador-python",
+        "programador-arduino",
+        "programador-oracle",
+        "programador-frontend",
+        "programador-power-automate"
+      ],
+      "a": [
+        "analista-funcional"
+      ],
+      "referencia": "(RF|RN|CU|DE|RNF|PA)-\\d+",
+      "modo": "responder",
+      "max_rondas": 2,
+      "confirmar": false
+    }
+  },
+  "comandos": {
+    "_leeme": "Autonomía graduada, decidida por proyecto. Con «autorizar_perfil»: true (por defecto desde la 1.8.3), las órdenes del perfil de cada rol (compilar, probar, validadores de tools/ y git local: init, add, commit) se ejecutan sin preguntar si coinciden (un «*» final admite argumentos); encadenadas con «&&» o «;» valen si cada trozo está autorizado o es de solo lectura. Con false, se pregunta siempre, salvo lo que esté en .agentes/autorizados.json. Lo de «siempre_preguntar» se pregunta en cualquier caso.",
+    "autorizar_perfil": true,
+    "_lectura": "Con «autorizar_lectura»: true, las órdenes de solo lectura de «lectura» no preguntan si todo lo que nombran queda dentro del repositorio o del directorio temporal, aunque vayan encadenadas (&&, ;, |) con otras de lectura o autorizadas. Con variables, $(…), bucles, <, o una redirección a un archivo del repositorio, se pregunta. Los secretos siguen bloqueados. «git» solo en status, log, diff, show, ls-files y rev-parse; «find» sin -exec ni -delete; «sed» solo «-n N,Mp». Con false, toda orden pregunta salvo las autorizadas.",
+    "autorizar_lectura": true,
+    "lectura": [
+      "cd",
+      "pwd",
+      "echo",
+      "true",
+      "ls",
+      "cat",
+      "head",
+      "tail",
+      "wc",
+      "du",
+      "stat",
+      "file",
+      "diff",
+      "cmp",
+      "sha256sum",
+      "md5sum",
+      "grep",
+      "find",
+      "sort",
+      "uniq",
+      "cut",
+      "tr",
+      "sed",
+      "git"
+    ],
+    "perfil": {
+      "java": [
+        "mvn -q compile",
+        "mvn -q test*",
+        "mvn -q verify",
+        "./mvnw -q compile",
+        "./mvnw -q test*",
+        "mvnw.cmd -q test*",
+        "gradle test*",
+        "./gradlew test*",
+        "gradlew.bat test*"
+      ],
+      "python": [
+        "py -3 -m pytest*",
+        "python -m pytest*",
+        "python3 -m pytest*",
+        "pytest*",
+        "py -3 -m mypy*",
+        "python -m mypy*",
+        "mypy*",
+        "ruff check*",
+        "ruff format --check*",
+        "py -3 -m ruff check*"
+      ],
+      "arduino": [
+        "pio run -e *",
+        "pio test -e native*",
+        "pio check*"
+      ],
+      "herramientas": [
+        "py -3 tools/check_*",
+        "python tools/check_*",
+        "python3 tools/check_*",
+        "py -3 tools/estado.py*",
+        "python tools/estado.py*",
+        "python3 tools/estado.py*",
+        "py -3 tools/tdd.py *",
+        "python tools/tdd.py *",
+        "python3 tools/tdd.py *",
+        "py -3 tools/ahora.py",
+        "python tools/ahora.py",
+        "python3 tools/ahora.py",
+        "py -3 tools/version.py*",
+        "python tools/version.py*",
+        "python3 tools/version.py*",
+        "py -3 tools/gestor_tareas.py *",
+        "python tools/gestor_tareas.py *",
+        "python3 tools/gestor_tareas.py *",
+        "py -3 tools/decision_auto.py *",
+        "python tools/decision_auto.py *",
+        "python3 tools/decision_auto.py *",
+        "py -3 tools/check_cabecera.py*",
+        "python tools/check_cabecera.py*",
+        "python3 tools/check_cabecera.py*"
+      ],
+      "oracle": [
+        "sql -version",
+        "sql -V"
+      ],
+      "git-local": [
+        "git init",
+        "git add *",
+        "git commit *"
+      ],
+      "frontend": [
+        "npm test*",
+        "npm run test*",
+        "npm run lint*",
+        "npm run build*",
+        "npm run check*",
+        "npm run format:check*",
+        "npm run typecheck*",
+        "npx --no-install eslint*",
+        "npx --no-install stylelint*",
+        "npx --no-install prettier --check*",
+        "npx --no-install tsc --noEmit*",
+        "npx --no-install vitest run*",
+        "npx --no-install jest*",
+        "npx --no-install html-validate*",
+        "npx --no-install playwright test*",
+        "py -3 tools/check_frontend.py*",
+        "python tools/check_frontend.py*",
+        "python3 tools/check_frontend.py*",
+        "py -3 tools/check_estilo.py*",
+        "python tools/check_estilo.py*",
+        "python3 tools/check_estilo.py*"
+      ]
+    },
+    "siempre_preguntar": [
+      "upload",
+      "\\bmonitor\\b",
+      "autorizar_tareas",
+      "\\binstall\\b",
+      "\\buninstall\\b",
+      "--fix",
+      "\\bformat\\b(?!\\s+--check)",
+      "\\bproject\\s+(deploy|release|stage|verify|export|import)\\b",
+      "\\blb\\s+(update|rollback|drop-all)\\b",
+      "\\bapex\\s+(import|export)\\b",
+      "\\butplsql\\s+run\\b",
+      "\\bsql\\b.*\\s@\\S",
+      "\\bdrop\\s+(user|table|tablespace|pluggable)\\b",
+      "version\\.py.*--write",
+      "decision_auto\\.py\\s+(ratificar|vetar)",
+      "reabrir_circuito",
+      "--amend",
+      "\\bnpm\\s+(ci|i|add|update|up|uninstall|rm|audit\\s+fix|publish|exec|init|create)\\b",
+      "\\bnpx\\b(?!\\s+--no-install)",
+      "\\byarn\\s+(add|install|upgrade|remove|dlx)\\b",
+      "\\bpnpm\\s+(add|install|i|update|remove|dlx|exec)\\b",
+      "\\bbun\\s+(add|install|x)\\b"
+    ],
+    "_oracle": "Con APEX 24 y sin MCP: ninguna orden de SQLcl se autoriza sola, salvo consultar la versión. Todo lo que despliega, libera, exporta, importa o ejecuta scripts pregunta siempre y solo contra conexiones de desarrollo.",
+    "autorizar_todo": false,
+    "_todo": "«autorizar_todo»: true ejecuta sin preguntar toda orden que no sea prohibida (red, git push, sudo, volcado de entorno…) ni coincida con «siempre_preguntar_todo». Con él activo, «siempre_preguntar_todo» sustituye a «siempre_preguntar»: borrar, commit, subir firmware y desplegar. Los secretos, las zonas protegidas y salir del repositorio siguen bloqueados. El análisis es por texto: no frena una orden ofuscada a propósito. Por defecto, false.",
+    "siempre_preguntar_todo": [
+      "\\bgit\\b.*\\bcommit\\b",
+      "\\b(rm|rmdir|rd|del|erase|unlink|shred)\\b",
+      "(?i)\\bRemove-Item\\b",
+      "-delete\\b",
+      "\\bgit\\s+(rm|clean)\\b",
+      "\\bclean\\b",
+      "\\bgit\\s+(reset|restore|checkout)\\b",
+      "\\bgit\\s+branch\\s+-[dD]\\b",
+      "\\bgit\\s+stash\\s+(drop|clear)\\b",
+      "\\bdrop\\s+(user|table|tablespace|pluggable)\\b",
+      "\\buninstall\\b",
+      "\\bformat\\s+[a-zA-Z]:",
+      "upload",
+      "\\b(flash|esptool|avrdude|dfu-util|openocd)\\b",
+      "\\b(deploy|publish|release)\\b",
+      "\\bproject\\s+(deploy|release|stage|verify|export|import)\\b",
+      "\\blb\\s+(update|rollback|drop-all)\\b",
+      "\\bapex\\s+(import|export)\\b",
+      "\\bsql\\b.*\\s@\\S",
+      "\\bkubectl\\s+(apply|delete)\\b",
+      "\\bhelm\\b",
+      "autorizar_tareas",
+      "version\\.py.*--write",
+      "decision_auto\\.py\\s+(ratificar|vetar)",
+      "reabrir_circuito"
+    ]
+  },
+  "edicion_por_campos": {
+    "_leeme": "Documentos compartidos que se controlan por campo, no por carpeta. «tarea»: solo el estado de una tarea en el tablero, sus criterios marcados y su «Ejecución». «fases-bitacora»: solo el estado de las fases, el del documento y añadir a la bitácora. Los roles que no aparecen aquí y pueden escribir en la carpeta (el Faseador) editan libremente.",
+    "doc/tareas/**": {
+      "programador-java": "tarea",
+      "programador-python": "tarea",
+      "programador-arduino": "tarea",
+      "orquestador": "fases-bitacora",
+      "programador-oracle": "tarea",
+      "programador-frontend": "tarea",
+      "programador-power-automate": "tarea"
+    }
+  },
+  "_mcp": "MCP no está permitido en este entorno: cualquier herramienta mcp__* se bloquea. No añadir nada a mcp_permitidos.",
+  "tareas": {
+    "_leeme": "Tamaño orientativo de una tarea, configurable por proyecto. Manda la funcionalidad: una tarea es una funcionalidad completa y verificable. Superar el límite no es un error si la funcionalidad lo pide: se justifica en «Notas» (Faseador) o en «Ejecución» (programador). Pon null para quitar un límite, por ejemplo al empezar un proyecto o en cambios complejos. «archivos_fuera»: qué hace el arnés cuando un programador escribe un archivo que no figura en «Archivos» de la ficha de su tarea en curso: «preguntar» (por defecto), «bloquear» o «desactivado». Siempre se permiten CHANGELOG, README, RELEASE_NOTES, doc/ y la memoria de decisiones.",
+    "limite_archivos": 5,
+    "limite_lineas": 200,
+    "archivos_fuera": "preguntar"
+  },
+  "contratos": {
+    "_leeme": "Una entrega que no cumple el contrato se devuelve con el error exacto. Tras «max_reintentos» rechazos seguidos de la misma entrega (mismo destino y referencia o tarea) se corta el circuito: «corte»: «escalar» (por defecto) bloquea nuevas delegaciones a ese agente y manda preguntar al usuario; «sesion» detiene toda la sesión (para ejecuciones sin supervisión). Solo el usuario reabre: py -3 tools/reabrir_circuito.py.",
+    "max_reintentos": 2,
+    "corte": "escalar"
+  },
+  "lectura_fuera": [
+    "%LOCALAPPDATA%\\Temp\\claude",
+    "%TEMP%\\claude",
+    "~/.platformio",
+    "~/.m2",
+    "~/.gradle",
+    "~/.arduino15",
+    "%LOCALAPPDATA%\\Arduino15"
+  ],
+  "_lectura_fuera": "Carpetas de fuera del repositorio que los agentes pueden LEER (nunca escribir): caché de Claude Code, paquetes de PlatformIO, ~/.m2, ~/.gradle, Arduino15. Los archivos de secretos siguen bloqueados por nombre. Vacía la lista para volver a la regla estricta."
+}
