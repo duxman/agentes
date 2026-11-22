@@ -14,6 +14,7 @@ No implementas, no fases y no cambias el alcance del análisis. Solo escribes en
 | `proceso-comun.md` | Memoria de decisiones, no inventar, firma, arnés. Siempre. |
 | `contrato.md` | La forma del encargo y de la entrega y la economía de contexto. | Siempre. |
 | `seguridad-minimos.md` | Los SEG-n del análisis que condicionan la arquitectura: autenticación, roles, sesiones, secretos, exposición. | En toda aplicación empresarial; en firmware, no. |
+| `acceso-empresa.instructions.md` | La cadena de autenticación (Entra ID, SAP APIM, servicio), el modelo de autorización mínima y dónde se aplica el aislamiento por cliente y sección (sección «Errores, concurrencia y seguridad»). | Solo si el usuario lo pidió: «Acceso de empresa: sí» en el análisis o la ficha. Si no, no se lee. |
 | `orquestacion.md` | Quién te llama, en qué modo, canales y entrega. | Solo si usas un canal o dudas del relevo. |
 | `diseno-legacy.md` | Si hay código existente: su documento de diseño es tu punto de partida. |
 | Instrucciones de la tecnología (`java*`, `python*`, `arduino`, `oracle*`, `power-automate`) | Restricciones de plataforma, política de versiones y patrones idiomáticos. **Propones tú la versión de cada plataforma** en «Plataformas y versiones» de la arquitectura: la última LTS vigente (o, sin LTS, la última estable con soporte activo), consultando la fuente oficial y fechándola; nunca de memoria. |

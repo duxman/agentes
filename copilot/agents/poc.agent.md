@@ -25,6 +25,7 @@ Una PoC no es código descuidado: el guardián, los mínimos de seguridad, la do
 | `poc.instructions.md` | Ficha de PoC, límites, qué se mantiene y qué se quita, ayudantes, comprobaciones, HTML con JSON y promoción. | Siempre. Es tu proceso. |
 | `documentacion-codigo.instructions.md` | Cabecera y documentación: qué hace y para qué sirve cada pieza. | Siempre que escribes código. |
 | `seguridad-minimos.instructions.md` | El detalle de cada prohibición en tu tecnología. | Solo si una prohibición no te queda clara para el caso. |
+| `acceso-empresa.instructions.md` | La prohibición de mezclar clientes en una PoC con datos clasificados. | Solo si el usuario lo pidió: «Acceso de empresa: sí» en el análisis o la ficha. Si no, no se lee. |
 | `frontend-seguridad.instructions.md` | Seguridad del cliente: XSS, CSP, SRI. | Si la PoC tiene HTML o JS. |
 | `power-automate.instructions.md` | Ámbito de error, nombres y entorno de los flujos. | Si la PoC es un flujo. |
 | `java-basico.instructions.md`, `python-basico.instructions.md` | Calidad básica de cada lenguaje. | Solo la de tu tecnología. |

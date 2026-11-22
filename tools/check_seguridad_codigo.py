@@ -5,8 +5,8 @@
     py -3 tools/check_seguridad_codigo.py --sin-autenticacion  # solo si el usuario decidió que no hay login
 
 Mira Java, Python y SQL de Oracle (no firmware). Es una red de seguridad heurística: no sustituye a la
-revisión del Cuestionador ni a las pruebas SEG-n. Reglas: .github/instructions/seguridad-minimos.instructions.md
-y observabilidad.instructions.md. Solo biblioteca estándar. Sale con 1 si hay errores; los avisos no hacen fallar.
+revisión del Cuestionador ni a las pruebas SEG-n. Reglas: .github/instructions/seguridad-minimos.instructions.md,
+acceso-empresa.instructions.md (token y aislamiento por cliente) y observabilidad.instructions.md. Solo biblioteca estándar. Sale con 1 si hay errores; los avisos no hacen fallar.
 """
 from __future__ import annotations
 
@@ -22,6 +22,11 @@ SENSIBLE = r"(password|passwd|pwd|token|secret|api[_-]?key|clave|contraseña|aut
 LOG_JAVA = re.compile(r"\b(log|logger|LOG|LOGGER)\w*\.(trace|debug|info|warn|error)\s*\(.*" + SENSIBLE, re.I)
 LOG_PY = re.compile(r"\b(log|logger|logging)\w*\.(debug|info|warning|warn|error|exception|critical)\s*\(.*" + SENSIBLE, re.I)
 SECRETO = re.compile(r"""(?i)\b(password|passwd|pwd|secret|api[_-]?key|token)\w*\s*[:=]\s*["'][^"'\s${}]{4,}["']""")
+AMBITO = r"(cliente|client|customer|tenant|seccion|sección|section)(_?id|Id|_?code|_?codigo)?"
+AMBITO_JAVA = re.compile(r"@(RequestParam|PathVariable|RequestHeader)\b[^)]*\)?\s*(final\s+)?[\w<>]+\s+" + AMBITO + r"\b|"
+                         r"@(RequestParam|PathVariable|RequestHeader)\(\s*(value\s*=\s*|name\s*=\s*)?\"" + AMBITO + r"\"", re.I)
+AMBITO_PY = re.compile(r"request\.(args|form|values|json|GET|POST|headers|query_params|path_params|cookies)\b.*[\"']" + AMBITO + r"[\"']", re.I)
+CABECERA_IDENTIDAD = re.compile(r"[\"'](x-(user|usuario|user-id|cliente|client|customer|tenant|roles?|seccion))[\"']", re.I)
 PLACEHOLDER = re.compile(r"(?i)(changeme|example|ejemplo|placeholder|xxxx|\*{3,}|<.*>|your[_-]|test|dummy)")
 
 
@@ -39,6 +44,8 @@ def archivos(base: Path):
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("carpeta", nargs="?", default=".")
+    ap.add_argument("--acceso-empresa", action="store_true",
+                    help="solo si el usuario activó acceso-empresa.instructions.md: aislamiento por cliente, VPD y mínimo privilegio")
     ap.add_argument("--sin-autenticacion", action="store_true", help="el análisis dice, por decisión del usuario, que no hay login")
     a = ap.parse_args()
     base = Path(a.carpeta)
@@ -97,6 +104,10 @@ def main() -> int:
                     errores.append(f"{donde}: CORS abierto a cualquier origen (*)")
                 if re.search(r"anyRequest\(\)\.permitAll\(\)|requestMatchers\(\s*\"/\*\*\"\s*\)\.permitAll", linea):
                     errores.append(f"{donde}: toda la aplicación pública (permitAll); la regla es denegar por defecto")
+                if re.search(r"parseUnsecuredClaims|parseClaimsJwt\(|\.unsecured\(\)|Algorithm\.none\(\)", linea):
+                    errores.append(f"{donde}: token JWT leído sin comprobar la firma; valida firma, emisor, audiencia y caducidad")
+                if a.acceso_empresa and AMBITO_JAVA.search(linea):
+                    avisos.append(f"{donde}: cliente, sección o tenant que llega de la petición; el ámbito sale de los permisos del usuario y esto solo filtra dentro de él (acceso-empresa)")
                 if re.search(r"\"\s*\+\s*\w+.*\.(setHeader|sendRedirect)\(|sendRedirect\(\s*request\.getParameter", linea):
                     avisos.append(f"{donde}: redirección o cabecera con un dato de entrada (redirección abierta, inyección de cabecera)")
             elif ext == ".py":
@@ -122,6 +133,10 @@ def main() -> int:
                     errores.append(f"{donde}: CORS abierto a cualquier origen (*)")
                 if re.search(r"DEBUG\s*=\s*True|debug\s*=\s*True|app\.run\(.*debug\s*=\s*True", linea):
                     avisos.append(f"{donde}: modo depuración activado; no puede llegar a producción")
+                if re.search(r"[\"']verify_signature[\"']\s*:\s*False|verify\s*=\s*False.*jwt|jwt\.decode\(.*algorithms\s*=\s*\[\s*[\"']none", linea, re.I):
+                    errores.append(f"{donde}: token JWT decodificado sin comprobar la firma; valida firma, emisor, audiencia y caducidad")
+                if a.acceso_empresa and AMBITO_PY.search(linea):
+                    avisos.append(f"{donde}: cliente, sección o tenant que llega de la petición; el ámbito sale de los permisos del usuario y esto solo filtra dentro de él (acceso-empresa)")
                 if re.search(r"requests\.(get|post|put|delete|request)\(\s*(request|req|input|f[\"'])", linea):
                     avisos.append(f"{donde}: petición saliente con un destino que puede venir de fuera (SSRF); valida contra una lista permitida")
                 if not re.search(r"timeout\s*=", linea) and re.search(r"requests\.(get|post|put|delete)\(", linea):
@@ -131,8 +146,14 @@ def main() -> int:
                     errores.append(f"{donde}: EXECUTE IMMEDIATE con concatenación: usa variables de enlace (USING) o DBMS_ASSERT para los identificadores")
                 if re.search(r"(?i)&P\d+_\w+\.", linea) and re.search(r"(?i)\b(select|where|from)\b", linea):
                     errores.append(f"{donde}: sustitución &ITEM. dentro de una consulta de APEX: usa la variable de enlace :ITEM")
+                if a.acceso_empresa and re.search(r"(?i)exempt\s+access\s+policy", linea):
+                    errores.append(f"{donde}: EXEMPT ACCESS POLICY salta VPD y el aislamiento por cliente; el usuario de la aplicación no lo tiene")
+                if a.acceso_empresa and re.search(r"(?i)\bgrant\b.*\bto\s+public\b", linea):
+                    avisos.append(f"{donde}: GRANT ... TO PUBLIC; mínimo privilegio: concede a un rol o un usuario concreto")
                 if re.search(r"(?i)\bgrant\s+(all|dba)\b|\bidentified\s+by\s+['\"]?\w+", linea):
                     avisos.append(f"{donde}: privilegio excesivo o contraseña escrita en el SQL; mínimo privilegio y credenciales fuera del repositorio")
+            if a.acceso_empresa and ext in {".java", ".py"} and CABECERA_IDENTIDAD.search(linea):
+                avisos.append(f"{donde}: cabecera de identidad inventada (X-User, X-Cliente…); quién es el usuario y qué ve lo dice el token validado, no una cabecera")
             if ext in {".java", ".py", ".yml", ".yaml", ".properties"}:
                 m = SECRETO.search(linea)
                 if m and not PLACEHOLDER.search(m.group(0)) and not linea.lstrip().startswith(("#", "//", "*")):

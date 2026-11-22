@@ -4,6 +4,7 @@
 - **Estado:** aprobado
 - **Fecha:** 2026-11-18
 - **Nivel de seguridad:** L2
+- **Acceso de empresa:** sí
 
 ## Objetivo
 
@@ -64,6 +65,7 @@ Que el equipo comercial consulte el estado de los pedidos de sus clientes desde 
 | SEG-10 | Integraciones | Lee los pedidos de la base de datos de ventas con un usuario de solo lectura | Dado el usuario de conexión, cuando intenta escribir, entonces la base de datos lo rechaza. | usuario |
 | SEG-11 | Entornos y despliegue | Desarrollo, pruebas y producción separados; despliega el equipo de sistemas | Dada una cuenta de prueba, cuando se revisa producción, entonces no existe. | usuario |
 | SEG-12 | Límites y abuso | Máximo 100 peticiones por minuto y usuario, 20 intentos de acceso fallidos por hora y origen, cuerpo de petición de 1 MB como máximo y 50 filas por página | Dadas 101 peticiones en un minuto de un mismo usuario, cuando llega la 101, entonces recibe 429 y queda registrado. | usuario |
+| SEG-13 | Aislamiento de datos | Cada COMERCIAL ve solo los clientes y secciones que le asigna la tabla de permisos; sin filas, nada; un cambio tiene efecto en 15 minutos como máximo | Dado un COMERCIAL con el cliente X, cuando pide un pedido del cliente Z por su identificador, entonces recibe 404 y queda registrado. | usuario |
 
 ## Restricciones
 

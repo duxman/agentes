@@ -1,4 +1,4 @@
-# Equipo de agentes · paquete 2.6.0 (2026-11-22)
+# Equipo de agentes · paquete 2.7.0 (2026-11-22)
 
 Equipo de agentes de IA para desarrollar Java, Python y firmware Arduino de forma determinista, con un arnés que hace cumplir las reglas. Funciona en Claude Code y en VS Code (harness Local y harness Copilot). El equipo tiene diecisiete agentes (con el Analista funcional, el Diseñador de interfaz, los programadores de frontend y Power Automate y el comité de decisión). Para pedir algo nuevo, rellena `ejemplos/plantilla-peticion.md`.
 

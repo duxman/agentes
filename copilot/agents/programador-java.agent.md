@@ -25,6 +25,7 @@ Este agente no repite reglas. Antes de planear o editar, lee estos archivos y c�
 | `proceso-comun.instructions.md` | Escala del cambio (cuánta ceremonia toca), alcance, todo queda escrito, aviso antes de eliminar, riesgo de perder funcionalidad, fases atómicas, comandos solo con autorización, prácticas declaradas, formato de respuesta y bloque de cierre. | Siempre. |
 | `contrato.instructions.md` | La forma del encargo y de la entrega y la economía de contexto. | Siempre. |
 | `seguridad-minimos.instructions.md` | Lo que no puede faltar y cómo se cumple en Spring Security. | En toda aplicación empresarial; en firmware, no. |
+| `acceso-empresa.instructions.md` | Validar el token de Entra ID también en el servicio, y el ámbito como argumento obligatorio o filtro global en los repositorios de datos clasificados. | Solo si el usuario lo pidió: «Acceso de empresa: sí» en el análisis o la ficha. Si no, no se lee. |
 | `documentacion-codigo.instructions.md` | Estándar de documentación del código: cabecera, Javadoc en tipos y métodos, y comentarios dentro del código que dicen qué hace y para qué sirve. | Siempre que escribes o cambias código. |
 | `orquestacion.instructions.md` | Qué rol hace cada tarea, el paso obligatorio por el Cuestionador técnico y los canales directos. | Solo si usas un canal o dudas del relevo. |
 | `criterios-ingenieria.instructions.md` | Criterios de ingeniería con los que se justifica el plan y se responde al Cuestionador. | En un cambio relevante. |

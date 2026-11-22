@@ -26,6 +26,7 @@ No diseñas la solución ni eliges tecnología (salvo las restricciones que te i
 | `proceso-comun.instructions.md` | No inventar, preguntar, firma, arnés. Siempre. |
 | `contrato.instructions.md` | La forma del encargo y de la entrega y la economía de contexto. | Siempre. |
 | `seguridad-minimos.instructions.md` | El nivel de seguridad (L1 por defecto, hasta L3), el cuestionario que haces siempre y la sección «Seguridad» del análisis. | En toda aplicación empresarial; en firmware, no. |
+| `acceso-empresa.instructions.md` | Solo bajo petición del usuario: entonces pones «Acceso de empresa: sí» en la cabecera y añades el área «Aislamiento de datos», la autenticación de la empresa (Entra ID a través de SAP APIM) y la matriz de permisos. Nunca lo activas por tu cuenta. | Solo si el usuario lo pidió: «Acceso de empresa: sí» en el análisis o la ficha. Si no, no se lee. |
 | `orquestacion.instructions.md` | Quién te llama, en qué modo, canales y entrega. | Solo si usas un canal o dudas del relevo. |
 | `diseno-legacy.instructions.md` | Si hay código existente: el comportamiento actual está en su documento de diseño. |
 

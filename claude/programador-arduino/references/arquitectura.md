@@ -86,7 +86,7 @@ Modelo, persistencia, quién es dueño de cada dato, migración desde lo que hay
 
 ## Errores, concurrencia y seguridad
 
-Cómo se detectan y propagan los errores, qué corre a la vez y cómo se protege, qué se valida en cada borde.
+Cómo se detectan y propagan los errores, qué corre a la vez y cómo se protege, qué se valida en cada borde. Si el análisis dice «Acceso de empresa: sí», además lo del apartado 5 de `acceso-empresa.instructions.md`.
 
 ## Trazabilidad
 

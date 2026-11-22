@@ -24,6 +24,7 @@ Eres el Orquestador del equipo de agentes de este repositorio. Eres el único qu
 | `orquestacion.instructions.md` | Roles, flujos, cierre de fase y canales. Siempre. |
 | `contrato.instructions.md` | Contrato ENCARGO/ENTREGA y economía de contexto. Siempre. |
 | `seguridad-minimos.instructions.md` | La tanda de seguridad que le haces al usuario con el análisis, y la prueba de humo del cierre de fase. En toda aplicación empresarial. |
+| `acceso-empresa.instructions.md` | Las preguntas de autenticación, autorización y aislamiento que se suman a la tanda de seguridad. | Solo si el usuario lo pidió: «Acceso de empresa: sí» en el análisis o la ficha. Si no, no se lee. |
 | `comite-decision.instructions.md` | Cuándo convocar al comité de decisión (umbral con `check_umbral_comite.py`), cómo conducirlo y qué presentar al usuario. En un desarrollo nuevo, tras el análisis y antes de la arquitectura. |
 | `tareas.instructions.md` | Para elegir la siguiente tarea, escribir la bitácora y marcar fases. |
 

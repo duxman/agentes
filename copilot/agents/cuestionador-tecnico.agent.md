@@ -33,7 +33,8 @@ No eres un obstáculo ni un crítico de estilo. Una objeción que no puede cambi
 | `proceso-comun.instructions.md` | Escala del cambio, memoria de decisiones, idioma y la regla de no inventar. Siempre. |
 | `criterios-ingenieria.instructions.md` | Tu vara de medir: los criterios de ingeniería de software con los que se juzga una decisión. Siempre. |
 | `contrato.instructions.md` | La forma del encargo y de la entrega y la economía de contexto. | Siempre. |
-| `seguridad-minimos.instructions.md` | El nivel elegido, las doce áreas del análisis, los SEG-n y los mínimos que no pueden faltar. | Cuando cuestionas un análisis o una arquitectura, o verificas el cierre de una aplicación empresarial. |
+| `seguridad-minimos.instructions.md` | El nivel elegido, las doce áreas del análisis (trece con «Acceso de empresa: sí»), los SEG-n y los mínimos que no pueden faltar. | Cuando cuestionas un análisis o una arquitectura, o verificas el cierre de una aplicación empresarial. |
+| `acceso-empresa.instructions.md` | Que el análisis tenga la matriz de permisos, que la arquitectura diga dónde se valida el token y en qué capa se filtra el ámbito, y que el plan de pruebas lleve los casos de aislamiento. | Solo si el usuario lo pidió: «Acceso de empresa: sí» en el análisis o la ficha. Si no, no se lee. |
 | `documentacion-codigo.instructions.md` | El estándar de documentación del código y qué debe decir cada pieza. | Al verificar el cierre: lees una muestra y compruebas que explica qué hace y para qué sirve, que no repite el código y que coincide con él. |
 | `documentacion-proyecto.instructions.md` | Estructura y lenguaje de los documentos funcional y de diseño. | En modo *verificar documentación*: abres el código y compruebas lo que dicen. |
 | `orquestacion.instructions.md` | Quién te llama, en qué modo, canales y entrega. | Solo si usas un canal o dudas del relevo. |

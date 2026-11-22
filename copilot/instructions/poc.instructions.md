@@ -103,6 +103,7 @@ En una PoC no se hace la tanda de seguridad del análisis. Se pregunta el nivel 
 - Nada de **recursos externos** (CDN, fuentes, analítica) sin decisión escrita en la ficha; si se aprueba, con `integrity` (SRI).
 - Nada de **exponer la PoC** fuera del equipo del usuario: ni servidor abierto a la red, ni carpeta compartida, ni disparador HTTP anónimo.
 - Nada de **secretos ni datos personales en los registros**.
+- Si el usuario pide el **acceso de empresa** (la ficha dice `- Acceso de empresa: sí`), nada de **mezclar clientes**: datos ficticios de un solo cliente, o el filtro por ámbito en el servidor de `acceso-empresa.instructions.md`; nunca se filtra en el navegador.
 
 ## HTML con JSON embebido
 

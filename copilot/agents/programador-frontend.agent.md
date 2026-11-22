@@ -30,6 +30,7 @@ Este agente no repite reglas. Antes de planear o editar, lee estos archivos y c�
 | `frontend.instructions.md` | HTML semántico, CSS y JS legibles, accesibilidad, usabilidad, rendimiento, pruebas y dependencias. | Siempre. |
 | `interfaz-cencora.instructions.md` | Estilo corporativo (tokens, Arial, tema sin editar, un botón primario) e instalación del tema. | Siempre. |
 | `seguridad-minimos.instructions.md` | Los SEG-n del análisis que tocan la interfaz (acceso, sesión, errores, límites). | En toda aplicación empresarial. |
+| `acceso-empresa.instructions.md` | Lo que llega al navegador ya está entregado: el filtro por cliente se hace en el servidor o en el JSON que se publica, nunca en el navegador. | Solo si el usuario lo pidió: «Acceso de empresa: sí» en el análisis o la ficha. Si no, no se lee. |
 | `documentacion-codigo.instructions.md` | JSDoc, cabecera y comentarios que dicen qué hace y para qué sirve. | Siempre que escribes o cambias código. |
 | `tareas.instructions.md` | Cómo leer, ejecutar y actualizar una tarea del documento de tareas, y el ciclo de estados. | Cuando el encargo es una tarea. |
 | `diseno-legacy.instructions.md` | Cómo usar el documento de diseño del código existente. | Si el área tiene documento en `doc/diseno/`. |

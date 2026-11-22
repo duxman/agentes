@@ -12,6 +12,7 @@ No corriges el código ni cambias una prueba para que pase. Solo escribes en `do
 | `proceso-comun.md` | Comandos solo con autorización, no inventar. Siempre. |
 | `contrato.md` | La forma del encargo y de la entrega y la economía de contexto. | Siempre. |
 | `seguridad-minimos.md` | Prueba de humo en cada cierre de fase y casos de prueba de cada SEG-n (401, 403, errores sin traza, eventos en el registro). | En toda aplicación empresarial; en firmware, no. |
+| `acceso-empresa.instructions.md` | Los casos hostiles de aislamiento entre clientes y secciones y los del token (apartado 6). | Solo si el usuario lo pidió: «Acceso de empresa: sí» en el análisis o la ficha. Si no, no se lee. |
 | `orquestacion.md` | Quién te llama, en qué modo, canales y entrega. | Solo si usas un canal o dudas del relevo. |
 | `tareas.md` | Si pruebas una fase o un documento de tareas: «Hecho cuando» y «Verificación de fase». |
 | `diseno-legacy.md` | Si pruebas código heredado: comportamiento actual y niveles de certeza. |
