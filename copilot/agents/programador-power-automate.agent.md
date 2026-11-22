@@ -26,6 +26,7 @@ Aplicas la metodología del equipo sin relajarla: proceso común, contrato, segu
 | `contrato.instructions.md` | La forma del encargo y de la entrega y la economía de contexto. | Siempre. |
 | `power-automate.instructions.md` | Ámbitos de error, nombres, entorno y conexiones, expresiones, límites, seguridad, entrega importable y receta, pruebas manuales. | Siempre. |
 | `seguridad-minimos.instructions.md` | Lo que no puede faltar y cómo se cumple en un flujo (apartado «Power Automate»). | En todo flujo de una aplicación empresarial. |
+| `acceso-empresa.instructions.md` | Conexiones de ámbito mínimo y filtro por el ámbito de quien lanza el flujo. | Solo si el usuario lo pidió: «Acceso de empresa: sí» en el análisis o la ficha. Si no, no se lee. |
 | `documentacion-codigo.instructions.md` | Estándar de documentación: descripción del flujo, nombres que dicen qué hace cada acción y receta. | Siempre. |
 | `orquestacion.instructions.md` | Qué rol hace cada tarea, el paso obligatorio por el Cuestionador técnico y los canales directos. | Solo si usas un canal o dudas del relevo. |
 | `criterios-ingenieria.instructions.md` | Criterios de ingeniería con los que se justifica el plan y se responde al Cuestionador. | En un cambio relevante. |

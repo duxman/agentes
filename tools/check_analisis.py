@@ -36,7 +36,7 @@ AREAS_SEGURIDAD = ["nivel", "usuarios", "autenticación", "autorización", "sesi
 ORIGEN_NO_VALE = re.compile(r"^(por )?defecto$|^analista$|^asumido$|^supuesto$", re.I)
 
 
-def revisar_seguridad(sec: dict[str, list[str]], nivel: str, errores: list[str]) -> int:
+def revisar_seguridad(sec: dict[str, list[str]], nivel: str, errores: list[str], empresa: bool = False) -> int:
     """Nivel de seguridad y sección «Seguridad» (seguridad-minimos.instructions.md). Devuelve cuántos SEG hay."""
     if nivel.startswith("no aplica"):
         if "firmware" not in nivel:
@@ -49,7 +49,8 @@ def revisar_seguridad(sec: dict[str, list[str]], nivel: str, errores: list[str])
     if not filas:
         errores.append("«Seguridad» no tiene filas SEG-n: el nivel se pregunta siempre (seguridad-minimos.instructions.md)")
         return 0
-    for a in AREAS_SEGURIDAD:
+    # «Aislamiento de datos» solo con «Acceso de empresa: sí» (acceso-empresa.instructions.md, solo bajo petición)
+    for a in AREAS_SEGURIDAD + (["aislamiento"] if empresa else []):
         if not any(f.get("Área", "").strip().lower().startswith(a) for f in filas):
             errores.append(f"«Seguridad» no cubre el área «{a}»")
     for f in filas:
@@ -137,7 +138,9 @@ def main() -> int:
         errores.append("La cabecera no indica un «Estado» válido (" + ", ".join(sorted(ESTADOS)) + ")")
 
     mn = re.search(r"\*\*Nivel de seguridad:\*\*\s*(.+)", "\n".join(sec["_cabecera"]))
-    nseg = revisar_seguridad(sec, mn.group(1).strip().lower() if mn else "", errores)
+    me = re.search(r"\*\*Acceso de empresa:\*\*\s*(\S+)", "\n".join(sec["_cabecera"]))
+    empresa = bool(me) and me.group(1).strip().lower().startswith(("sí", "si"))
+    nseg = revisar_seguridad(sec, mn.group(1).strip().lower() if mn else "", errores, empresa)
 
     actores = {a.get("ID", "") for a in tabla(sec.get("actores", []))}
     for c in tabla(sec.get("casos de uso", [])):

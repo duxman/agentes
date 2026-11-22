@@ -67,6 +67,7 @@ Este documento resume todo lo que se hizo en el proyecto «Agentes» de claude.a
 | 2.4.0 | APEX: skills oficiales de Oracle en el paquete, `apex_validar.py` para Windows y estilo de la empresa con `cencora-apex.css` (fase 43). |
 | 2.5.0 | APEX entra en el modo ligero: PoC de APEX 26.1 con APEXlang, `--ligero --oracle` y `check_poc.py` admite «APEX» (fase 44). |
 | 2.6.0 | Modos con barra: `/orquestador` y `/poc`, los dos instalados a la vez; el Programador ligero pasa a ser el agente **PoC** (`poc`), con las mismas tecnologías que el equipo completo (también ORDS, PL/SQL y Arduino); hook `sesion` y `tools/modo.py` (fase 45). |
+| 2.7.0 | Acceso en la empresa (fase 46): Entra ID a través de SAP APIM, mínimo privilegio y aislamiento de datos por cliente y sección (`acceso-empresa.instructions.md`); solo bajo petición («Acceso de empresa: sí»); 13.ª área SEG y `check_seguridad_codigo.py --acceso-empresa`. |
 
 ---
 

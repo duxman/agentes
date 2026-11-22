@@ -14,6 +14,10 @@ Decidido por el usuario el 2026-11-18, tras una primera aplicación Java que sal
 - **No aplica a firmware** (ESP32 y similares): lo cubre `arduino.instructions.md`. El análisis lo declara con «Nivel de seguridad: no aplica (firmware)» y es lo único que justifica el «no aplica».
 - Referencia: **OWASP ASVS 5.0** (17 capítulos, tres niveles acumulativos L1, L2, L3) y **OWASP Top 10:2025**. Esta lista es un resumen propio, no sustituye al estándar. Cuando haga falta el detalle de un requisito, se consulta la fuente (asvs.dev, owasp.org); no se cita de memoria su número.
 
+## Acceso de empresa (solo bajo petición)
+
+Si el usuario pide expresamente las reglas de acceso de la empresa (SSO con Entra ID a través de SAP APIM, mínimo privilegio y aislamiento de datos por cliente y sección), el análisis lo deja escrito con `- **Acceso de empresa:** sí` y se aplica además `acceso-empresa.instructions.md`: una decimotercera área, «Aislamiento de datos», y sus casos hostiles. Sin esa petición no se activa ni se propone por defecto.
+
 ## Nivel
 
 - **L1 por defecto**: la línea base mínima para cualquier aplicación. **L2** si el usuario lo decide (por ejemplo, datos personales o confidenciales en volumen). **L3** también se puede elegir (finanzas, salud, infraestructuras críticas, o simplemente porque el usuario lo quiere). Los niveles son acumulativos: L2 incluye L1 y L3 incluye L2.

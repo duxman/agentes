@@ -30,6 +30,7 @@ Siempre estas secciones, en este orden y con estos nombres (las lee `tools/check
 - **Estado:** borrador | en revisión | cuestionado | aprobado
 - **Fecha:** AAAA-MM-DD
 - **Nivel de seguridad:** L1 | L2 | L3 | no aplica (firmware)
+- **Acceso de empresa:** sí   ← solo si el usuario lo pidió (`acceso-empresa.instructions.md`); si no, la línea no se pone
 
 ## Objetivo
 
@@ -82,7 +83,7 @@ Qué problema resuelve y para quién, y cómo se sabrá que lo ha resuelto.
 | SEG-1 | Nivel | L1 | La aplicación cumple los requisitos de ASVS 5.0 nivel 1. | usuario, PA-1 |
 | SEG-2 | Autenticación | Acceso corporativo (OIDC) | Dado un usuario sin sesión, cuando pide cualquier ruta no pública, entonces recibe 401 o la redirección al acceso. | usuario |
 
-Una fila por cada área de `seguridad-minimos.md`: Nivel, Usuarios y exposición, Autenticación, Autorización, Sesiones, Datos, Secretos y configuración, Registro y auditoría, Archivos, Integraciones, Límites y abuso, Entornos y despliegue. En firmware: «No aplica (firmware)» y nada más.
+Una fila por cada área de `seguridad-minimos.md`: Nivel, Usuarios y exposición, Autenticación, Autorización, Sesiones, Datos, Secretos y configuración, Registro y auditoría, Archivos, Integraciones, Límites y abuso, Entornos y despliegue. En firmware: «No aplica (firmware)» y nada más. Con «Acceso de empresa: sí», además el área «Aislamiento de datos» y la matriz de permisos (rol × acción × ámbito) de `acceso-empresa.instructions.md`.
 
 ## Restricciones
 

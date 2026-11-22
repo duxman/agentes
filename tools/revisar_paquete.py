@@ -201,7 +201,7 @@ def main() -> int:
            "solo la salida «Validation successful»; skills oficiales de Oracle (26.1, router, compile, deploy y licencia) presentes",
            codigos == (1, 0, 0, 0, 1, 2) and sk_ok, f"códigos {codigos} · skills {'sí' if sk_ok else 'faltan'}")
     r = correr([PY, "tools/check_analisis.py", "ejemplos/analisis-empresarial-seguridad.md"])
-    anotar("check_analisis.py: análisis empresarial con las 12 áreas de seguridad", r.returncode == 0 and "12 de seguridad" in r.stdout,
+    anotar("check_analisis.py: análisis empresarial con las 13 áreas de seguridad", r.returncode == 0 and "13 de seguridad" in r.stdout,
            r.stdout.strip().splitlines()[-1])
 
     # 8 ter. Seguridad: el nivel se pregunta siempre y se puede llegar a L3
@@ -224,6 +224,9 @@ def main() -> int:
                                                  "| SEG-3 | Autenticación | Acceso corporativo OIDC, sin contraseñas locales | Dado un usuario sin sesión, cuando pide cualquier ruta, entonces se le redirige al acceso corporativo. | defecto |")) == 1)
     anotar("check_analisis.py rechaza un área de seguridad que falta",
            variante("sin-area.md", "\n".join(l for l in base_a.splitlines() if not l.startswith("| SEG-9 |"))) == 1)
+    sin13 = "\n".join(l for l in base_a.splitlines() if not l.startswith("| SEG-13 |"))
+    anotar("check_analisis.py: «Aislamiento de datos» se exige solo con «Acceso de empresa: sí» (bajo petición)",
+           variante("sin-aislamiento.md", sin13) == 1 and variante("sin-empresa.md", sin13.replace("- **Acceso de empresa:** sí\n", "")) == 0)
     anotar("check_analisis.py rechaza «no aplica» fuera de firmware",
            variante("no-aplica.md", base_a.replace("**Nivel de seguridad:** L2", "**Nivel de seguridad:** no aplica")) == 1)
 
@@ -264,6 +267,28 @@ def main() -> int:
     r = correr([PY, "tools/check_seguridad_codigo.py", str(limpio)])
     anotar("check_seguridad_codigo.py no da falsos positivos con consultas parametrizadas, safe_load y subprocess con lista",
            r.returncode == 0 and "ERROR" not in r.stdout, r.stdout.strip().splitlines()[-1])
+    # Acceso en la empresa: token sin firma, VPD saltado, ámbito desde la petición y cabecera de identidad
+    amb = tmp / "codigo-ambito"
+    (amb / "src").mkdir(parents=True)
+    (amb / "src/C.java").write_text('class C { P a(@PathVariable Long clienteId, @RequestHeader("X-Cliente") String c) { '
+                                    'Jwts.parser().unsecured().build().parseUnsecuredClaims(t); return null; } }\n', encoding="utf-8")
+    (amb / "src/a.py").write_text('c = request.args.get("cliente_id")\nd = jwt.decode(t, options={"verify_signature": False})\n', encoding="utf-8")
+    (amb / "src/g.sql").write_text("GRANT SELECT ON pedidos TO PUBLIC;\nGRANT EXEMPT ACCESS POLICY TO app_user;\n", encoding="utf-8")
+    r0 = correr([PY, "tools/check_seguridad_codigo.py", str(amb), "--sin-autenticacion"]).stdout
+    r = correr([PY, "tools/check_seguridad_codigo.py", str(amb), "--sin-autenticacion", "--acceso-empresa"])
+    s = r.stdout
+    ok = r.returncode == 1 and s.count("sin comprobar la firma") == 2 and "EXEMPT ACCESS POLICY" in s and \
+        s.count("llega de la petición") == 2 and "cabecera de identidad" in s and "TO PUBLIC" in s and \
+        r0.count("sin comprobar la firma") == 2 and "EXEMPT" not in r0 and "llega de la petición" not in r0 and "TO PUBLIC" not in r0
+    anotar("check_seguridad_codigo.py: token sin firma siempre; EXEMPT ACCESS POLICY, ámbito desde la petición, cabecera de identidad y GRANT TO PUBLIC solo con --acceso-empresa",
+           ok, s.strip().splitlines()[-1])
+    ambok = tmp / "codigo-ambito-ok"
+    (ambok / "src").mkdir(parents=True)
+    (ambok / "src/ok.py").write_text('claims = jwt.decode(t, clave, algorithms=["RS256"], audience=aud, issuer=iss)\n'
+                                     'ambitos = permisos.ambitos(claims["oid"])\n', encoding="utf-8")
+    r = correr([PY, "tools/check_seguridad_codigo.py", str(ambok), "--sin-autenticacion", "--acceso-empresa"])
+    anotar("check_seguridad_codigo.py acepta un token validado y los ámbitos sacados de los permisos",
+           r.returncode == 0 and "AVISO" not in r.stdout, r.stdout.strip().splitlines()[-1])
     from importlib import util as _u
     sp = _u.spec_from_file_location("vh", RAIZ / "tools/valores_hostiles.py")
     vh = _u.module_from_spec(sp); sp.loader.exec_module(vh)

@@ -26,6 +26,7 @@ No implementas, no amplías ni recortas el alcance del análisis y no inventas r
 | `proceso-comun.instructions.md` | Escala del cambio (el nivel de cada tarea), memoria de decisiones, no inventar. Siempre. |
 | `contrato.instructions.md` | La forma del encargo y de la entrega y la economía de contexto. | Siempre. |
 | `seguridad-minimos.instructions.md` | Los SEG-n se copian a «Requisitos» como los RF y cada uno acaba en una tarea. | Si el análisis tiene sección «Seguridad». |
+| `acceso-empresa.instructions.md` | Que la resolución de ámbitos y el filtro en la capa de datos sean tareas propias, antes que las pantallas y las exportaciones que dependen de ellos. | Solo si el usuario lo pidió: «Acceso de empresa: sí» en el análisis o la ficha. Si no, no se lee. |
 | `orquestacion.instructions.md` | Quién te llama, en qué modo, canales y entrega. | Solo si usas un canal o dudas del relevo. |
 | `criterios-ingenieria.instructions.md` | Para justificar las decisiones técnicas del faseo. Siempre. |
 | `analisis.instructions.md` | El análisis aprobado: cada requisito acaba en al menos una tarea. Siempre. |
