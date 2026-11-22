@@ -4,9 +4,11 @@
     py -3 tools/check_estilo.py RUTA [RUTA…]            archivos o carpetas (css, scss, html, jsx, tsx, vue, jsp, ftl)
     py -3 tools/check_estilo.py --instalar DESTINO      copia cencora-theme.css a DESTINO (carpeta de estáticos)
     py -3 tools/check_estilo.py --instalar DESTINO --bootstrap    copia cencora-bootstrap.css (se carga DESPUÉS de bootstrap)
+    py -3 tools/check_estilo.py --instalar DESTINO --apex         copia cencora-apex.css (Oracle APEX 26.1, archivo estático de la aplicación)
 
 Errores (hacen fallar): colores fuera de los tokens (hex, rgb, hsl, nombres), fuentes distintas de Arial o fuentes remotas,
-esquinas de más de 12 px, página completa que no carga el tema o lo carga antes que Bootstrap, tema Cencora modificado.
+esquinas de más de 12 px, página completa que no carga el tema o lo carga antes que Bootstrap, tema Cencora modificado,
+aplicación APEX (application.apx de APEXlang) que no carga cencora-apex.css.
 Avisos: más de un botón primario, emojis, animaciones, `outline: none`, imágenes sin `alt`, sin `lang` ni `viewport`.
 
 Reglas y componentes: .github/instructions/interfaz-cencora.instructions.md y .agentes/estilo/CENCORA-STYLE-GUIDE.md
@@ -24,7 +26,8 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parents[1]
 EXT = {".css", ".scss", ".html", ".htm", ".jsx", ".tsx", ".vue", ".jsp", ".ftl", ".xhtml"}
 OMITIR_DIR = {"node_modules", "target", "build", "dist", ".git", ".gradle", "__pycache__", "vendor", "out", ".venv", "venv"}
-TEMAS = ("cencora-theme.css", "cencora-bootstrap.css")
+TEMAS = ("cencora-theme.css", "cencora-bootstrap.css", "cencora-apex.css")
+APEX_CSS = "#APP_FILES#css/cencora-apex.css"
 COLOR_NOMBRE = {"beige", "ivory", "cornsilk", "wheat", "bisque", "linen", "antiquewhite", "oldlace", "seashell", "tan", "khaki",
                 "red", "blue", "green", "black", "white", "orange", "yellow", "pink", "purple", "gray", "grey", "navy", "teal",
                 "lime", "maroon", "olive", "aqua", "fuchsia", "silver", "gold", "brown", "cream"}
@@ -57,7 +60,7 @@ def archivos(rutas: list[str]) -> list[Path]:
             out.append(p)
         elif p.is_dir():
             for f in sorted(p.rglob("*")):
-                if f.is_file() and f.suffix.lower() in EXT and not (set(f.parts) & OMITIR_DIR):
+                if f.is_file() and (f.suffix.lower() in EXT or f.name == "application.apx") and not (set(f.parts) & OMITIR_DIR):
                     out.append(f)
         else:
             print(f"No existe {r}", file=sys.stderr)
@@ -72,6 +75,16 @@ def revisar(f: Path, estilo: Path | None, err: list[str], avi: list[str]) -> Non
             err.append(f"{f}: el tema Cencora está modificado. No se edita: los ajustes de la aplicación van en un CSS propio con variables --cen-*")
         return
     if nombre.endswith(".min.css") or nombre.startswith("bootstrap"):
+        return
+    if nombre == "application.apx":
+        # APEXlang: la capa corporativa se carga a nivel de aplicación, después del tema (oracle-apex.instructions.md).
+        try:
+            texto = f.read_text(encoding="utf-8-sig")
+        except (UnicodeDecodeError, OSError):
+            avi.append(f"{f}: no se puede leer como UTF-8")
+            return
+        if "cencora-apex.css" not in texto:
+            err.append(f"{f}: la aplicación APEX no carga cencora-apex.css (css {{ fileUrls: {APEX_CSS} }} en application.apx)")
         return
     try:
         texto = f.read_text(encoding="utf-8-sig")
@@ -133,12 +146,12 @@ def revisar(f: Path, estilo: Path | None, err: list[str], avi: list[str]) -> Non
         avi.append(f"{f}: {primarios} botones primarios (uno por vista; el resto, secundarios)")
 
 
-def instalar(destino: str, bootstrap: bool) -> int:
+def instalar(destino: str, bootstrap: bool, apex: bool = False) -> int:
     estilo = carpeta_estilo()
     if not estilo:
         print("No encuentro .agentes/estilo/ (reinstala el equipo de agentes).", file=sys.stderr)
         return 2
-    nombre = "cencora-bootstrap.css" if bootstrap else "cencora-theme.css"
+    nombre = "cencora-apex.css" if apex else ("cencora-bootstrap.css" if bootstrap else "cencora-theme.css")
     dst = Path(destino) / nombre
     if dst.exists() and hash_de(dst) != hash_de(estilo / nombre):
         print(f"{dst} ya existe y es distinto: no se sobrescribe. Bórralo a mano si quieres restaurar el original.", file=sys.stderr)
@@ -147,6 +160,9 @@ def instalar(destino: str, bootstrap: bool) -> int:
     shutil.copy2(estilo / nombre, dst)
     carga = ('<link href="…/bootstrap.min.css" rel="stylesheet">\n<link href="…/cencora-bootstrap.css" rel="stylesheet">  <!-- después -->'
              if bootstrap else '<link href="…/cencora-theme.css" rel="stylesheet">')
+    if apex:
+        carga = ('shared-components/static-files.apx:  file "css/cencora-apex.css" ( mimeType: text/css  charSet: utf-8 )\n'
+                 f'application.apx (después del tema, estilo base Vita):  css {{ fileUrls: {APEX_CSS} }}')
     print(f"copiado {dst}\nCárgalo así:\n{carga}")
     return 0
 
@@ -156,9 +172,10 @@ def main() -> int:
     ap.add_argument("rutas", nargs="*")
     ap.add_argument("--instalar", metavar="DESTINO")
     ap.add_argument("--bootstrap", action="store_true")
+    ap.add_argument("--apex", action="store_true", help="con --instalar: cencora-apex.css para Oracle APEX 26.1")
     a = ap.parse_args()
     if a.instalar:
-        return instalar(a.instalar, a.bootstrap)
+        return instalar(a.instalar, a.bootstrap, a.apex)
     if not a.rutas:
         ap.error("indica archivos o carpetas, o --instalar DESTINO")
     estilo = carpeta_estilo()

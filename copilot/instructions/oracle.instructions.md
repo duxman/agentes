@@ -51,6 +51,7 @@ El proceso de trabajo está en [proceso-comun.instructions.md](proceso-comun.ins
 | 2026-11-14 | Crítica y correcciones del Programador Oracle: APEX 24 sin MCP, perfil de órdenes sin SQLcl automático, `dist/releases` protegido, contrato de interfaz para el rojo, puertas `USER_ERRORS`/`PLSQL_WARNINGS`/CODESCAN, integridad declarativa. | `oracle-*`, `politica.json` |
 | 2026-11-13 | Se extienden a Oracle las prácticas generales del equipo: documentar, avisar antes de borrar, fases atómicas, autorización ante riesgo, cabecera de auditoría, CHANGELOG, registro de decisiones y TDD. | Premisas y `proceso-comun` |
 | 2026-11-21 | Cambio de versión decidido por el usuario: APEX 26.1 con APEXlang (sustituye a «APEX 24 sin APEXlang»). El agente edita los `.apx`, valida con `apex validate` e importar cuenta como desplegar; las funciones de IA de APEX, solo con decisión escrita. Sigue sin MCP. | [oracle-apex.instructions.md](oracle-apex.instructions.md), `seguridad-minimos`, `politica.json` |
+| 2026-11-22 | APEX: skills oficiales de Oracle copiadas en el paquete (`--oracle`), inventario de la versión antes de escribir `.apx`, `tools/apex_validar.py` en el perfil y estilo de la empresa con `cencora-apex.css`. | `oracle-apex`, `interfaz-cencora`, `skills/oracle-apex/` |
 | 2026-11-18 | Estándar de documentación en el código (PLDoc, `COMMENT ON`, comentarios internos que explican qué hace y para qué sirve), en lenguaje humano. | [documentacion-codigo.instructions.md](documentacion-codigo.instructions.md) |
 
 ## Fuentes de referencia

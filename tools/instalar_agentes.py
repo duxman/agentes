@@ -29,7 +29,7 @@ COMUN = [("tools/guardia.py", "tools/guardia.py"), ("tools/test_guardia.py", "to
          ("tools/arnes_pruebas.py", "tools/arnes_pruebas.py"), ("tools/check_diseno.py", "tools/check_diseno.py"),
          ("tools/check_manual.py", "tools/check_manual.py"), ("tools/descubrir_herramientas.py", "tools/descubrir_herramientas.py"),
          ("tools/verificar_vscode.py", "tools/verificar_vscode.py"),
-         ("tools/valores_hostiles.py", "tools/valores_hostiles.py"), ("tools/check_plan_pruebas.py", "tools/check_plan_pruebas.py"), ("tools/check_arquitectura.py", "tools/check_arquitectura.py"), ("tools/check_analisis.py", "tools/check_analisis.py"), ("tools/check_seguridad_codigo.py", "tools/check_seguridad_codigo.py"), ("tools/historial.py", "tools/historial.py"), ("tools/check_acta.py", "tools/check_acta.py"), ("tools/check_documentacion_codigo.py", "tools/check_documentacion_codigo.py"), ("tools/check_documento.py", "tools/check_documento.py"), ("tools/check_comite.py", "tools/check_comite.py"), ("tools/check_flujo.py", "tools/check_flujo.py"), ("tools/check_umbral_comite.py", "tools/check_umbral_comite.py"), ("tools/check_estilo.py", "tools/check_estilo.py"), ("tools/check_frontend.py", "tools/check_frontend.py"), ("estilo", ".agentes/estilo"),
+         ("tools/valores_hostiles.py", "tools/valores_hostiles.py"), ("tools/check_plan_pruebas.py", "tools/check_plan_pruebas.py"), ("tools/check_arquitectura.py", "tools/check_arquitectura.py"), ("tools/check_analisis.py", "tools/check_analisis.py"), ("tools/check_seguridad_codigo.py", "tools/check_seguridad_codigo.py"), ("tools/historial.py", "tools/historial.py"), ("tools/check_acta.py", "tools/check_acta.py"), ("tools/check_documentacion_codigo.py", "tools/check_documentacion_codigo.py"), ("tools/check_documento.py", "tools/check_documento.py"), ("tools/check_comite.py", "tools/check_comite.py"), ("tools/check_flujo.py", "tools/check_flujo.py"), ("tools/check_umbral_comite.py", "tools/check_umbral_comite.py"), ("tools/check_estilo.py", "tools/check_estilo.py"), ("tools/apex_validar.py", "tools/apex_validar.py"), ("tools/check_frontend.py", "tools/check_frontend.py"), ("estilo", ".agentes/estilo"),
          ("tools/contratos.py", "tools/contratos.py"), ("tools/tdd.py", "tools/tdd.py"), ("tools/autorizar_tareas.py", "tools/autorizar_tareas.py"), ("tools/ahora.py", "tools/ahora.py"), ("tools/version.py", "tools/version.py"), ("tools/gestor_tareas.py", "tools/gestor_tareas.py"), ("tools/decision_auto.py", "tools/decision_auto.py"), ("tools/reabrir_circuito.py", "tools/reabrir_circuito.py"), ("tools/check_cabecera.py", "tools/check_cabecera.py"), ("tools/medir_hooks.py", "tools/medir_hooks.py"), ("tools/medir_tokens.py", "tools/medir_tokens.py"), ("tools/check_poc.py", "tools/check_poc.py"),
          ("copilot/instructions", ".github/instructions"), ("copilot/agents", ".github/agents"),
          ("raiz/.agentes/.gitignore", ".agentes/.gitignore")]
@@ -38,6 +38,9 @@ DEL_USUARIO = [("raiz/.agentes/politica.json", ".agentes/politica.json"),
 VSCODE = [("copilot/hooks", ".github/hooks")]
 CLAUDE = [("claude-code/.claude/agents", ".claude/agents"), ("claude-code/.claude/settings.json", ".claude/settings.json"),
           ("claude-code/CLAUDE.md", "CLAUDE.md")]
+# Oracle APEX 26.1 (APEXlang): skills oficiales de Oracle (github.com/oracle/skills, licencia UPL), solo con --oracle.
+# Van a .claude/skills/, que leen Claude Code y GitHub Copilot (VS Code); el router elige la versión por .apex/apexlang.json.
+ORACLE = [("skills/oracle-apex/apex", ".claude/skills/apex")]
 # Modo ligero: los mismos agentes, pero la sesión arranca como programador-ligero y CLAUDE.md solo carga su proceso.
 CLAUDE_LIGERO = [("claude-code/.claude/agents", ".claude/agents"), ("claude-code/settings-ligero.json", ".claude/settings.json"),
                  ("claude-code/CLAUDE-ligero.md", "CLAUDE.md")]
@@ -124,6 +127,7 @@ def main() -> int:
     ap.add_argument("--claude", action="store_true")
     ap.add_argument("--simular", action="store_true")
     ap.add_argument("--forzar", action="store_true", help="sustituye archivos distintos (guarda .antes)")
+    ap.add_argument("--oracle", action="store_true", help="instala las skills oficiales de Oracle APEX 26.1 (APEXlang) en .claude/skills/apex")
     ap.add_argument("--ligero", action="store_true", help="modo ligero para pruebas de concepto (con --claude)")
     ap.add_argument("--python", help='orden de Python para los hooks en este equipo, por ejemplo "py -3" o "python"')
     a = ap.parse_args()
@@ -148,6 +152,11 @@ def main() -> int:
         ins.fusionar_ajustes_vscode()
     if a.claude:
         for o, d in (CLAUDE_LIGERO if a.ligero else CLAUDE):
+            ins.copiar(o, d)
+    if a.oracle:
+        if a.ligero:
+            ap.error("--oracle no va con --ligero: el modo ligero no programa Oracle")
+        for o, d in ORACLE:
             ins.copiar(o, d)
     if a.python:
         ajustar_python(ins, destino, a.python.strip())

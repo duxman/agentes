@@ -1,0 +1,128 @@
+/* ==========================================================================
+   Cencora para Oracle APEX (Universal Theme 26.1) — capa corporativa
+   Versión 1.0.0 · 2026-11-22
+   Función: pone la paleta, la tipografía y las formas de Cencora sobre
+   Universal Theme cambiando sus variables CSS (--ut-*), sin editar el tema.
+
+   Uso (APEXlang):
+   1. Estilo de tema base: Vita (el que Oracle declara probado en accesibilidad).
+   2. Este archivo como archivo estático de la aplicación:
+        shared-components/static-files/css/cencora-apex.css
+      declarado en shared-components/static-files.apx:
+        file "css/cencora-apex.css" ( mimeType: text/css  charSet: utf-8 )
+   3. Cargado a nivel de aplicación, DESPUÉS del tema (application.apx):
+        css { fileUrls: #APP_FILES#css/cencora-apex.css }
+   Instalar sin pasar por el modelo:
+        py -3 tools/check_estilo.py --instalar apex/<alias>/shared-components/static-files/css --apex
+   No se edita: lo propio de la aplicación va en otro CSS con var(--cen-*).
+   ========================================================================== */
+
+:root {
+  /* --- Tokens Cencora (los mismos que cencora-theme.css) --- */
+  --cen-purple: #461e96;
+  --cen-purple-700: #371878;
+  --cen-purple-100: #ece6f7;
+  --cen-cyan: #00b4e6;
+  --cen-cyan-700: #0091ba;
+  --cen-magenta: #e6008c;
+  --cen-link: #0073be;
+  --cen-text: #3b3b3b;
+  --cen-text-on-light-accent: #00263a;
+  --cen-gray: #6e6e6e;
+  --cen-gray-300: #d4d4d8;
+  --cen-bg: #ffffff;
+  --cen-bg-alt: #f5f5f5;
+  --cen-white: #ffffff;
+  --cen-success: #00a86b;
+  --cen-warning: #b87400;
+  --cen-danger: #c4126b;
+  --cen-info: var(--cen-cyan-700);
+  --cen-font: Arial, "Helvetica Neue", Helvetica, sans-serif;
+  --cen-radius: 4px;
+  --cen-radius-lg: 8px;
+  --cen-focus-color: rgba(0, 180, 230, 0.6);
+}
+
+/* --- Universal Theme: variables documentadas en el propio tema ---
+   Referencia de la instancia: #APEX_FILES#themes/theme_42/<versión>/docs/Core.html
+   (y la aplicación de referencia oracleapex.com/ut). */
+:root,
+body {
+  /* Paleta */
+  --ut-palette-primary: var(--cen-purple);
+  --ut-palette-primary-contrast: var(--cen-white);
+  --ut-palette-primary-shade: var(--cen-purple-100);
+  --ut-palette-info: var(--cen-info);
+  --ut-palette-info-contrast: var(--cen-white);
+  --ut-palette-success: var(--cen-success);
+  --ut-palette-success-contrast: var(--cen-white);
+  --ut-palette-warning: var(--cen-warning);
+  --ut-palette-warning-contrast: var(--cen-white);
+  --ut-palette-danger: var(--cen-danger);
+  --ut-palette-danger-contrast: var(--cen-white);
+
+  /* Texto, enlaces y fondos (paleta fría; nunca beige ni crema) */
+  --ut-base-font-family: var(--cen-font);
+  --ut-link-text-color: var(--cen-link);
+  --ut-body-background-color: var(--cen-bg-alt);
+  --ut-body-title-background-color: var(--cen-bg);
+  --ut-body-title-text-color: var(--cen-purple);
+  --ut-component-background-color: var(--cen-bg);
+  --ut-component-border-color: var(--cen-gray-300);
+  --ut-component-text-default-color: var(--cen-text);
+  --ut-component-text-muted-color: var(--cen-gray);
+  --ut-component-highlight-background-color: var(--cen-purple-100);
+
+  /* Regiones: cabecera blanca con título violeta */
+  --ut-region-header-background-color: var(--cen-bg);
+  --ut-region-header-text-color: var(--cen-purple);
+
+  /* Formas sobrias: esquinas de 4 a 8 px */
+  --ut-border-radius: var(--cen-radius);
+  --ut-region-border-radius: var(--cen-radius-lg);
+
+  /* Foco visible (accesibilidad AA) */
+  --ut-focus-outline-color: var(--cen-focus-color);
+}
+
+/* --- Tipografía: Arial en todo, títulos violeta en peso regular --- */
+body,
+button,
+input,
+select,
+textarea {
+  font-family: var(--cen-font);
+}
+
+h1, h2,
+.t-Region-title,
+.t-Body-title h1 {
+  color: var(--cen-purple);
+  font-weight: 400;
+}
+
+h3 {
+  color: var(--cen-purple);
+  font-weight: 700;
+}
+
+/* --- Cabecera corporativa (violeta con texto blanco) ---
+   Clases de Universal Theme: comprobar en la aplicación de referencia de la
+   versión instalada al actualizar APEX. */
+.t-Header {
+  background-color: var(--cen-purple);
+  color: var(--cen-white);
+}
+
+.t-Header .t-Header-logo,
+.t-Header .t-Header-logo-link,
+.t-Header .t-Button--header {
+  color: var(--cen-white);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none;
+    transition: none;
+  }
+}

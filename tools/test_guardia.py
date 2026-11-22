@@ -600,6 +600,8 @@ class Guardia(unittest.TestCase):
             self.caso("programador-python", claude("Bash", command="py -3 -m pytest; rm -r src"), "preguntar")     # encadenada
             self.caso("programador-oracle", claude("Bash", command="sql -S -name dev @db/migrations/borrar_todo.sql"), "preguntar")  # ya no se autoriza sola
             self.caso("programador-oracle", claude("Bash", command="sql -version"), "permitir")
+            self.caso("programador-oracle", claude("Bash", command="py -3 tools/apex_validar.py apex/empleados"), "permitir")   # APEXlang sin conexión
+            self.caso("programador-oracle", claude("Bash", command="sql -S -name dev apex import -input apex/empleados"), "preguntar")   # importar sigue preguntando
             self.caso("programador-oracle", claude("Bash", command="sql -S -name dev project deploy"), "preguntar")
             self.caso("programador-oracle", claude("Bash", command="sql -S -name dev lb update -changelog-file x.xml"), "preguntar")
             self.caso("programador-java", claude("Bash", command="py -3 tools/ahora.py"), "permitir")   # hora para la cabecera

@@ -161,6 +161,33 @@ def main() -> int:
     r4 = correr([PY, "tools/check_estilo.py", str(es / "st")])
     anotar("check_estilo.py: rechaza color y fuente ajenos, acepta Cencora con Bootstrap, instala y detecta el tema tocado",
            (r1.returncode, r2.returncode, r3.returncode, r4.returncode) == (1, 0, 0, 1), f"códigos {r1.returncode}, {r2.returncode}, {r3.returncode}, {r4.returncode}")
+    # 8 quinquies. APEX 26.1: capa Cencora para Universal Theme y validación de APEXlang sin bash
+    ap_dir = tmp / "apexapp"
+    (ap_dir / "shared-components" / "static-files" / "css").mkdir(parents=True)
+    (ap_dir / "application.apx").write_text("app demo (\n    name: Demo\n)\n", encoding="utf-8")
+    a1 = correr([PY, "tools/check_estilo.py", str(ap_dir)])
+    (ap_dir / "application.apx").write_text("app demo (\n    name: Demo\n    css {\n        fileUrls: #APP_FILES#css/cencora-apex.css\n    }\n)\n", encoding="utf-8")
+    a2 = correr([PY, "tools/check_estilo.py", "--instalar", str(ap_dir / "shared-components" / "static-files" / "css"), "--apex"])
+    a3 = correr([PY, "tools/check_estilo.py", str(ap_dir)])
+    falso = tmp / ("sql.cmd" if os.name == "nt" else "sql")
+    if os.name == "nt":
+        falso.write_text("@echo off\r\nmore > nul\r\nif \"%FALLAR%\"==\"1\" (echo Error: page 3) else (echo Validation successful)\r\n", encoding="utf-8")
+    else:
+        falso.write_text('#!/bin/sh\ncat > /dev/null\nif [ "$FALLAR" = "1" ]; then echo "Error: page 3"; else echo "Validation successful"; fi\n', encoding="utf-8")
+        falso.chmod(0o755)
+    env_ok = dict(os.environ, SQLCL_BIN=str(falso), FALLAR="0")
+    env_mal = dict(os.environ, SQLCL_BIN=str(falso), FALLAR="1")
+    v1 = correr([PY, "tools/apex_validar.py", str(ap_dir)], env=env_ok)
+    v2 = correr([PY, "tools/apex_validar.py", str(ap_dir)], env=env_mal)
+    v3 = correr([PY, "tools/apex_validar.py", str(tmp / "no-existe")], env=env_ok)
+    skills = RAIZ / "skills" / "oracle-apex" / "apex"
+    sk_ok = all((skills / s / "SKILL.md").is_file() for s in ("apexlang-router", "apexlang-compile", "apexlang-deploy",
+                                                               "apexlang-26-1-inventory", "apexlang-26-1-example-applications"))
+    sk_ok = sk_ok and (skills / "SKILL.md").is_file() and (skills / "LICENSE.txt").is_file()
+    codigos = (a1.returncode, a2.returncode, a3.returncode, v1.returncode, v2.returncode, v3.returncode)
+    anotar("APEX 26.1: check_estilo exige cencora-apex.css en application.apx y lo instala con --apex; apex_validar.py da por buena "
+           "solo la salida «Validation successful»; skills oficiales de Oracle (26.1, router, compile, deploy y licencia) presentes",
+           codigos == (1, 0, 0, 0, 1, 2) and sk_ok, f"códigos {codigos} · skills {'sí' if sk_ok else 'faltan'}")
     r = correr([PY, "tools/check_analisis.py", "ejemplos/analisis-empresarial-seguridad.md"])
     anotar("check_analisis.py: análisis empresarial con las 12 áreas de seguridad", r.returncode == 0 and "12 de seguridad" in r.stdout,
            r.stdout.strip().splitlines()[-1])

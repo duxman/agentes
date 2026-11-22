@@ -701,7 +701,10 @@
       ],
       "oracle": [
         "sql -version",
-        "sql -V"
+        "sql -V",
+        "py -3 tools/apex_validar.py *",
+        "python tools/apex_validar.py *",
+        "python3 tools/apex_validar.py *"
       ],
       "git-local": [
         "git init",
@@ -756,7 +759,7 @@
       "\\bpnpm\\s+(add|install|i|update|remove|dlx|exec)\\b",
       "\\bbun\\s+(add|install|x)\\b"
     ],
-    "_oracle": "Con APEX 26.1 (APEXlang) y sin MCP: ninguna orden de SQLcl se autoriza sola, salvo consultar la versión. Todo lo que despliega, libera, exporta, valida o importa APEXlang, o ejecuta scripts, pregunta siempre y solo contra conexiones de desarrollo.",
+    "_oracle": "Con APEX 26.1 (APEXlang) y sin MCP: ninguna orden de SQLcl se autoriza sola, salvo consultar la versión y validar APEXlang con tools/apex_validar.py (SQLcl con /nolog: no conecta ni cambia nada). Todo lo que despliega, libera, exporta, valida o importa APEXlang, o ejecuta scripts, pregunta siempre y solo contra conexiones de desarrollo.",
     "autorizar_todo": false,
     "_todo": "«autorizar_todo»: true ejecuta sin preguntar toda orden que no sea prohibida (red, git push, sudo, volcado de entorno…) ni coincida con «siempre_preguntar_todo». Con él activo, «siempre_preguntar_todo» sustituye a «siempre_preguntar»: borrar, commit, subir firmware y desplegar. Los secretos, las zonas protegidas y salir del repositorio siguen bloqueados. El análisis es por texto: no frena una orden ofuscada a propósito. Por defecto, false.",
     "siempre_preguntar_todo": [
