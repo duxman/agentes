@@ -15,7 +15,8 @@ Es una red heurística: no sabe si el modelo es el adecuado para el negocio; eso
 Documento (ERROR hace fallar; AVISO no):
   ERROR  falta la cabecera (Estado, Almacén, Esquema, Versionado) o un valor no previsto · falta una sección obligatoria ·
          esquema existente o mixto sin «Esquema existente» · cambio en tablas existentes sin una DM-n que exista ·
-         migración de datos sin «Migración de datos:» o, si la hay, sin «Autorización:» ·
+         migración de datos sin «Migración de datos:» o, si la hay, sin «Autorización:» · base existente sin «Adoptar
+         versionado» o con línea base planeada sin «Adoptar versionado: sí (petición del usuario…)» ·
          sin diagrama erDiagram (relacional, documental, grafo) · sin patrones de acceso AC-n ·
          entidad relacional sin PK · relación N:M sin resolver en relacional · relación con una entidad que no existe ·
          índice que no cita un AC-n existente · importe o precio en coma flotante · modelo «aprobado» con preguntas
@@ -142,6 +143,14 @@ def revisar_documento(ruta: Path, inf: Informe) -> tuple[set[str], set[str]]:
     sec = secciones(texto)
     if esquema in ("existente", "mixto") and "Esquema existente" not in sec:
         inf.error(d, f"esquema {esquema} sin la sección «## Esquema existente» (qué ya existe y no se cambia)")
+    adoptar = (campo(texto, "Adoptar versionado") or "").strip().lower()
+    if esquema in ("existente", "mixto") and not re.match(r"(no|s[ií])\b", adoptar):
+        inf.error(d, "falta «**Adoptar versionado:** no | sí (petición del usuario, <fecha>)»: en una base existente, solo por petición expresa")
+    elif re.match(r"s[ií]\b", adoptar) and not re.search(r"(?i)petici[oó]n", adoptar):
+        inf.error(d, "«Adoptar versionado: sí» sin decir que es «petición del usuario» y cuándo")
+    planea_base = re.search(r"(?i)l[ií]nea[ -]base|linea_base\.py|changelog-sync|generate-changelog", sec.get("Migración", "") + sec.get("Decisiones", ""))
+    if esquema in ("existente", "mixto") and planea_base and not re.match(r"s[ií]\b", adoptar):
+        inf.error(d, "el plan incluye una línea base de Liquibase sin «Adoptar versionado: sí (petición del usuario…)»: no se versiona lo existente sin petición expresa")
     for s in SECCIONES:
         if s not in sec:
             inf.error(d, f"falta la sección «## {s}»")

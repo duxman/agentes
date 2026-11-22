@@ -6,7 +6,8 @@
 **Origen:** ejemplos/analisis-empresarial-seguridad.md · ejemplos/diseno-pedidos.md
 **Esquema:** mixto (cliente y pedido ya existen en el sistema de ventas; el resto es nuevo)
 **Convención de nombres:** la de §7 de datos-modelado para lo nuevo; lo existente conserva la suya (mayúsculas y plural: `CLIENTES`, `PEDIDOS`)
-**Versionado:** Liquibase, SQL formateado, `db/changelog/` (ejemplo en `ejemplos/datos-pedidos-liquibase/`)
+**Versionado:** Liquibase, SQL formateado, `db/changelog/`, solo para las tablas nuevas (ejemplo en `ejemplos/datos-pedidos-liquibase/`)
+**Adoptar versionado:** no (CLIENTES y PEDIDOS siguen como los despliega ventas)
 
 ## Elección del almacén
 

@@ -1,16 +1,18 @@
 ---
 applyTo: "db/**, **/changelog*.xml, **/changelog*.yaml, **/changelog*.yml, **/changelog*.sql, **/liquibase*.properties, **/flyway*.conf, **/migrations/**, doc/datos/**"
 name: "Datos: versionado del esquema con Liquibase"
-description: "Use when writing, reviewing or running database migrations or starting to version an existing database: línea base de solo estructura con tools/linea_base.py, versionado del esquema con Liquibase (changelog maestro, changesets atómicos con id y autor, nunca editar uno aplicado, rollback explícito, precondiciones, contextos y etiquetas, tags por versión, update-sql para revisar), adopción de una base de datos existente sin cambiarla (generate-changelog y changelog-sync), migraciones de datos solo con autorización, SQLcl lb y Flyway; validado por check_modelo_datos.py --liquibase."
+description: "Use when writing, reviewing or running database migrations or, only on explicit user request, starting to version an existing database: adoptar el versionado solo por petición expresa, línea base de solo estructura con tools/linea_base.py, versionado del esquema con Liquibase (changelog maestro, changesets atómicos con id y autor, nunca editar uno aplicado, rollback explícito, precondiciones, contextos y etiquetas, tags por versión, update-sql para revisar), adopción de una base de datos existente sin cambiarla (generate-changelog y changelog-sync), migraciones de datos solo con autorización, SQLcl lb y Flyway; validado por check_modelo_datos.py --liquibase."
 ---
 
 # Datos: versionado del esquema con Liquibase
 
-Todo cambio de esquema o de datos pasa por una herramienta de versionado. **Liquibase es la del equipo** si el proyecto no tiene otra (SQLcl Projects y `lb` de SQLcl usan Liquibase por debajo; Flyway, al final). Lo propio de Oracle (estructura de `db/`, SQLcl Projects, puertas de calidad) sigue en `oracle-proyecto.instructions.md`; aquí va cómo se versiona en cualquier motor.
+**Adoptar el versionado es solo por petición expresa del usuario** (decisión del 2026-11-22). Un proyecto que ya existe y no usa Liquibase ni otra herramienta **sigue trabajando como hasta ahora** (sus scripts, su forma de desplegar): no se le introduce Liquibase, no se le genera línea base, no se le añade el starter de Spring ni se reorganiza `db/`, porque puede romper lo que ya funciona. Se activa solo cuando el usuario lo pide, y queda escrito en el modelo con «**Adoptar versionado:** sí (petición del usuario, <fecha>)». Si un agente ve que convendría, lo dice una vez como propuesta en `necesito_del_usuario`; nunca lo convierte en tarea.
+
+Donde ya hay versionado, o en un proyecto **nuevo**, todo cambio de esquema o de datos pasa por él. **Liquibase es la del equipo** si el proyecto no tiene otra (SQLcl Projects y `lb` de SQLcl usan Liquibase por debajo; Flyway, al final). Lo propio de Oracle (estructura de `db/`, SQLcl Projects, puertas de calidad) sigue en `oracle-proyecto.instructions.md`; aquí va cómo se versiona en cualquier motor.
 
 ## 1. Las tres reglas que no se negocian
 
-1. **La base de datos que ya existe no se cambia ni se reestructura**, aunque no siga el estándar (`datos-modelado`, §0). Se versiona tal como está y lo nuevo se añade al lado.
+1. **La base de datos que ya existe no se cambia ni se reestructura**, aunque no siga el estándar (`datos-modelado`, §0). Lo nuevo se añade al lado, con la forma de desplegar que el proyecto ya tenga; versionarla con Liquibase, solo si el usuario lo pide (arriba).
 2. **Migrar datos (copiar, transformar, rellenar, borrar filas) solo con autorización expresa del usuario**, cambio a cambio. Los cambios de datos van en changesets propios, marcados, y **no se ejecutan por defecto**.
 3. **Ninguna orden de Liquibase ni de Flyway se ejecuta sin preguntar** (el arnés lo impone), y solo contra **desarrollo**. Producción la despliega el usuario. `drop-all` y `flyway clean` están prohibidos.
 
@@ -56,14 +58,14 @@ db/changelog/
 
 ## 5. Adoptar una base de datos existente sin cambiarla: la línea base, solo estructura
 
-Cuando el proyecto tiene una base que nunca se versionó, se empieza con una **línea base**: el changelog de su
+**Solo cuando el usuario lo pide expresamente** para ese proyecto y ese esquema (nunca porque falte el versionado, ni como paso de una fase que no lo pide). Entonces se empieza con una **línea base**: el changelog de su
 estructura tal como está, anotado como ya aplicado. **No cambia nada en la base y no lleva datos.** Lo guía
 `tools/linea_base.py`, que no conecta con la base: prepara las órdenes y revisa lo que genera Liquibase.
 
 1. **Plan:** `py -3 tools/linea_base.py plan --esquema <ESQUEMA> [--sqlcl] [--salida doc/datos/linea-base-<esquema>.md]` escribe los pasos con las órdenes exactas.
 2. **Generar** contra **desarrollo**: `liquibase generate-changelog` con `--diff-types=tables,columns,primarykeys,uniqueconstraints,foreignkeys,indexes,views,sequences` (nunca `data`, nunca `--data-output-directory`), `--schemas`, `--author=linea-base` y `--label-filter=linea-base`. Lo autoriza el usuario.
 3. **Comprobar** (no escribe): `py -3 tools/linea_base.py comprobar db/changelog/base/linea-base.xml` falla si hay cambios de datos, CSV de datos o cambios que quitan algo, y recuerda lo que queda fuera. Se revisa, **no se «arregla»**: nombres, tipos y faltas del estándar se quedan como están.
-4. **Marcar**, antes de sincronizar: `py -3 tools/linea_base.py marcar …` pone etiqueta y autor `linea-base`, un id estable y una precondición `onFail="MARK_RAN"` (si la tabla, vista, índice, secuencia o clave ya existe, se da por ejecutado en vez de fallar o recrearlo) y crea el changelog maestro con la línea base como primer `include`. Es repetible.
+4. **Marcar**, antes de sincronizar: `py -3 tools/linea_base.py marcar … --peticion "<quién lo pidió y cuándo>"` (sin `--peticion` no marca) pone etiqueta y autor `linea-base`, un id estable y una precondición `onFail="MARK_RAN"` (si la tabla, vista, índice, secuencia o clave ya existe, se da por ejecutado en vez de fallar o recrearlo) y crea el changelog maestro con la línea base como primer `include`. Es repetible.
 5. **Sincronizar** cada entorno, desarrollo primero: `liquibase changelog-sync-sql --label-filter=linea-base` para leer el SQL (solo debe escribir en `DATABASECHANGELOG`) y después `liquibase changelog-sync --label-filter=linea-base`. Lo autoriza el usuario; en los demás entornos lo lanza él.
 6. A partir de ahí, solo se **añaden** changesets nuevos detrás de la línea base. La línea base no se edita. `diff-changelog` sirve para ver diferencias entre entornos, nunca para aplicar a ciegas lo que salga.
 

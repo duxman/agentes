@@ -17,7 +17,7 @@ Decisión del usuario (2026-11-22): **una base de datos existente no se cambia n
 - Si lo nuevo necesita **tocar una tabla existente** (añadir una columna, un índice, una restricción), es una **decisión de modelo DM-n** con su motivo, la alternativa sin tocarla (una tabla nueva al lado, una vista) y el impacto en lo que ya la usa; la ratifica el usuario. Por defecto se elige la alternativa que no la toca.
 - Una deficiencia de lo existente que el modelo detecta (falta de PK, un importe en coma flotante, un índice que falta) se anota en «Esquema existente» como **observación**, sin proponer arreglarla salvo que el usuario lo pida.
 - **Mover, copiar, transformar o borrar datos** existentes solo con **autorización expresa** del usuario, cambio a cambio (`datos-versionado.instructions.md`, §4).
-- El esquema existente se versiona sin cambiarlo: línea base con Liquibase y `changelog-sync` (`datos-versionado`, §5).
+- **Versionar con Liquibase lo existente es solo por petición expresa** del usuario (`datos-versionado`, §5). Sin ella, lo nuevo se despliega como el proyecto ya lo hace, y el documento lo dice («**Adoptar versionado:** no»).
 
 ## 1. Primero, el almacén
 
@@ -186,7 +186,8 @@ Lo valida `py -3 tools/check_modelo_datos.py doc/datos/<nombre>.md`. Identificad
 **Origen:** doc/analisis/<…>.md · doc/arquitectura/<…>.md
 **Esquema:** nuevo | existente | mixto        (mixto: hay tablas que ya existen y otras nuevas)
 **Convención de nombres:** la de §7 de datos-modelado | la de la base existente: <cuál>
-**Versionado:** Liquibase (<XML o SQL formateado>, `db/changelog/`) | SQLcl Projects | Flyway | <la del proyecto>
+**Versionado:** Liquibase (<XML o SQL formateado>, `db/changelog/`) | SQLcl Projects | Flyway | <la del proyecto, también «ninguno: scripts manuales»>
+**Adoptar versionado:** no | sí (petición del usuario, <fecha>)        (obligatorio si el esquema es existente o mixto)
 
 ## Elección del almacén
 <por qué este almacén, con qué AC-n o RNF-n; la alternativa descartada y por qué>
@@ -236,7 +237,7 @@ erDiagram
 ## Migración
 - Migración de datos: no | sí · Autorización: pendiente | <quién y cuándo>
 - Cambios en tablas existentes: ninguno | <DM-n que lo decide>
-<orden de los changesets (ampliar → migrar → contraer), línea base si la base existía, vuelta atrás>
+<orden de los cambios (ampliar → migrar → contraer), en la forma de desplegar del proyecto; línea base solo si «Adoptar versionado: sí»; vuelta atrás>
 
 ## Decisiones
 | ID | Decisión | Alternativa descartada | Motivo | Reversible |
@@ -247,7 +248,7 @@ erDiagram
 |---|---|---|
 ````
 
-Lo que el validador hace fallar: falta una sección o la cabecera (con «Esquema» y «Versionado»); en un esquema existente o mixto, falta «Esquema existente» o un cambio sobre una entidad `(existente)` sin su DM-n; una migración de datos sin línea de autorización; no hay diagrama `erDiagram` (relacional, documental o grafo); una entidad relacional sin `PK`; una relación N:M sin resolver en un modelo relacional; un índice que no cita un AC-n existente; un importe en coma flotante; un modelo `aprobado` con preguntas abiertas. A las entidades `(existente)` **no** se les aplican las reglas del estándar: lo que no cumplen sale como observación, nunca como error. Las secciones de NoSQL y series temporales las exige su instrucción.
+Lo que el validador hace fallar: falta una sección o la cabecera (con «Esquema» y «Versionado»); en un esquema existente o mixto, falta «Esquema existente», falta «Adoptar versionado», se planea una línea base sin «Adoptar versionado: sí», o hay un cambio sobre una entidad `(existente)` sin su DM-n; una migración de datos sin línea de autorización; no hay diagrama `erDiagram` (relacional, documental o grafo); una entidad relacional sin `PK`; una relación N:M sin resolver en un modelo relacional; un índice que no cita un AC-n existente; un importe en coma flotante; un modelo `aprobado` con preguntas abiertas. A las entidades `(existente)` **no** se les aplican las reglas del estándar: lo que no cumplen sale como observación, nunca como error. Las secciones de NoSQL y series temporales las exige su instrucción.
 
 ## 15. Fuentes de referencia
 

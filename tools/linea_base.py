@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """Línea base de Liquibase para una base de datos existente: empieza a versionarla SOLO con su estructura.
 
-La base existente no se cambia (datos-modelado §0): esto no ejecuta nada contra ella. Prepara las órdenes, comprueba
+SOLO POR PETICIÓN EXPRESA DEL USUARIO (datos-versionado §5): un proyecto que no usa Liquibase sigue como está; esto
+no se lanza porque falte el versionado. La base existente no se cambia (datos-modelado §0): esto no ejecuta nada contra ella. Prepara las órdenes, comprueba
 lo que Liquibase genera y lo deja listo para marcarlo como ya aplicado. Las órdenes de Liquibase las lanza el usuario,
 o un agente con su autorización (el arnés pregunta siempre), y solo contra desarrollo primero.
 
     py -3 tools/linea_base.py plan --esquema VENTAS                         # muestra los pasos y las órdenes exactas
     py -3 tools/linea_base.py plan --esquema VENTAS --sqlcl --salida doc/datos/linea-base-ventas.md
     py -3 tools/linea_base.py comprobar db/changelog/base/linea-base.xml    # ¿solo estructura? (no escribe)
-    py -3 tools/linea_base.py marcar db/changelog/base/linea-base.xml       # etiqueta, autor, precondición y maestro
+    py -3 tools/linea_base.py marcar db/changelog/base/linea-base.xml --peticion "Antonio, 2026-11-22"
 
 Pasos (datos-versionado §5):
   1. generate-changelog solo con tipos de estructura (nunca «data»), contra desarrollo.
@@ -64,6 +65,9 @@ def plan(esquema: str, destino: str, sqlcl: bool) -> str:
     fuera = "\n".join(f"- {x}" for x in QUEDAN_FUERA)
     return f"""# Línea base de Liquibase · esquema {esquema}
 
+> **Solo porque el usuario lo ha pedido expresamente** para este esquema. Sin esa petición, el proyecto sigue
+> desplegando como hasta ahora y esto no se hace.
+
 Empieza a versionar una base de datos **existente** con **solo su estructura**. No cambia la base: genera el changelog
 de lo que hay y lo anota como ya aplicado. Los datos no entran (`datos-versionado.instructions.md`, §5).
 
@@ -90,7 +94,7 @@ Se revisa, no se «arregla»: nombres, tipos y faltas del estándar se quedan co
 ## 3. Marcar la línea base (antes de sincronizar)
 
 ```
-py -3 tools/linea_base.py marcar {archivo}
+py -3 tools/linea_base.py marcar {archivo} --peticion "<quién lo pidió y cuándo>"
 ```
 
 Etiqueta `{ETIQUETA}` y autor `{ETIQUETA}` en cada changeset, precondición que da por ejecutado lo que ya existe
@@ -204,7 +208,11 @@ def _precondicion(cs: ET.Element, ns: str) -> None:
     cs.insert(0, pre)
 
 
-def marcar(ruta: Path) -> int:
+def marcar(ruta: Path, peticion: str) -> int:
+    if not (peticion or "").strip():
+        print("No se marca: falta --peticion \"<quién lo pidió y cuándo>\". Adoptar el versionado es solo por petición "
+              "expresa del usuario (datos-versionado §5).")
+        return 1
     if comprobar(ruta):
         print("No se marca: corrige primero los errores de «comprobar».")
         return 1
@@ -230,6 +238,7 @@ def marcar(ruta: Path) -> int:
         maestro.write_text(
             '<?xml version="1.0" encoding="UTF-8"?>\n'
             "<!-- Changelog maestro: la línea base primero; detrás, solo se añaden includes (datos-versionado §2). -->\n"
+            f"<!-- Versionado adoptado por petición expresa: {peticion.replace('--', '-')} -->\n"
             f'<databaseChangeLog xmlns="{NS}">\n'
             f'    <include file="{rel}" relativeToChangelogFile="true"/>\n'
             "</databaseChangeLog>\n", encoding="utf-8")
@@ -253,6 +262,7 @@ def main() -> int:
     c.add_argument("changelog")
     m = sub.add_parser("marcar", help="etiqueta, autor, precondición MARK_RAN y changelog maestro")
     m.add_argument("changelog")
+    m.add_argument("--peticion", default="", help="quién pidió adoptar el versionado y cuándo (obligatorio)")
     a = ap.parse_args()
     if a.orden == "plan":
         texto = plan(a.esquema, a.destino, a.sqlcl)
@@ -267,7 +277,7 @@ def main() -> int:
     if not ruta.is_file():
         print(f"No existe {ruta}", file=sys.stderr)
         return 2
-    return comprobar(ruta) if a.orden == "comprobar" else marcar(ruta)
+    return comprobar(ruta) if a.orden == "comprobar" else marcar(ruta, a.peticion)
 
 
 if __name__ == "__main__":

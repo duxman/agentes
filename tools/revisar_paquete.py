@@ -395,6 +395,8 @@ def main() -> int:
         ("datos sin autorización", base_m, "- Migración de datos: no", "- Migración de datos: sí", "Autorización:"),
         ("tabla existente cambiada sin DM", base_m, "- Cambios en tablas existentes: ninguno", "- Cambios en tablas existentes: DM-9 añade email a CLIENTES", "DM-9"),
         ("existente en esquema nuevo", base_m, "**Esquema:** mixto", "**Esquema:** nuevo", "esquema dice «nuevo»"),
+        ("base existente sin «Adoptar versionado»", base_m, "**Adoptar versionado:**", "**Otra cosa:**", "Adoptar versionado"),
+        ("línea base sin petición expresa", base_m, "- Cambios en tablas existentes: ninguno", "- Cambios en tablas existentes: ninguno\n\nLínea base de CLIENTES y PEDIDOS con linea_base.py.", "petición expresa"),
     ]
     fallos_m = []
     for i, (nombre, texto, de, a_, esperado) in enumerate(mut_m):
@@ -425,7 +427,7 @@ def main() -> int:
                               '<changeSet id="2" author="p"><update tableName="a"><column name="id" value="2"/></update></changeSet>'
                               '<changeSet id="3" author="p"><dropAll/><rollback/></changeSet></databaseChangeLog>', encoding="utf-8")
     rm = correr([PY, "tools/check_modelo_datos.py", "--liquibase", str(lq)])
-    esperados = ("sin rollback" if False else "no lleva rollback", "repetido", "sin la etiqueta", "dropAll")
+    esperados = ("no lleva rollback", "repetido", "sin la etiqueta", "dropAll")
     anotar("Lo existente manda: el DDL heredado sale como NOTA y quitar o renombrar una tabla existente es error; Liquibase: "
            "acepta el changelog de ejemplo y rechaza sin rollback, id repetido, datos sin «migracion-datos» y dropAll",
            rc.returncode == 1 and "DROP sobre la tabla existente pedidos" in rc.stdout and "RENAME de la tabla existente clientes" in rc.stdout
@@ -437,8 +439,11 @@ def main() -> int:
     shutil.copytree(RAIZ / "ejemplos/linea-base-ventas", lb_dir)
     lbx = lb_dir / "base" / "linea-base.xml"
     c1 = correr([PY, "tools/linea_base.py", "comprobar", str(lbx)])
-    m1 = correr([PY, "tools/linea_base.py", "marcar", str(lbx)])
-    m2 = correr([PY, "tools/linea_base.py", "marcar", str(lbx)])
+    m0 = correr([PY, "tools/linea_base.py", "marcar", str(lbx)])  # sin petición expresa: no marca
+    sin_peticion = m0.returncode == 1 and "petición" in m0.stdout and 'labels="linea-base"' in lbx.read_text(encoding="utf-8") \
+        and "base-0001-" not in lbx.read_text(encoding="utf-8")
+    m1 = correr([PY, "tools/linea_base.py", "marcar", str(lbx), "--peticion", "usuario, 2026-11-22"])
+    m2 = correr([PY, "tools/linea_base.py", "marcar", str(lbx), "--peticion", "usuario, 2026-11-22"])
     marcado = lbx.read_text(encoding="utf-8")
     maestro_lb = (lb_dir / "changelog-maestro.xml").read_text(encoding="utf-8") if (lb_dir / "changelog-maestro.xml").is_file() else ""
     cl = correr([PY, "tools/check_modelo_datos.py", "--liquibase", str(lb_dir)])
@@ -447,8 +452,8 @@ def main() -> int:
         "</databaseChangeLog>", '<changeSet author="x" id="d1"><insert tableName="CLIENTES"><column name="NIF" value="1"/></insert></changeSet></databaseChangeLog>'), encoding="utf-8")
     c2 = correr([PY, "tools/linea_base.py", "comprobar", str(sucio)])
     pl = correr([PY, "tools/linea_base.py", "plan", "--esquema", "VENTAS"])
-    anotar("linea_base.py: plan solo de estructura (sin «data»), comprueba, rechaza datos, marca con etiqueta, autor y MARK_RAN, crea el maestro y es repetible",
-           c1.returncode == 0 and m1.returncode == 0 and m2.returncode == 0 and marcado.count('onFail="MARK_RAN"') == 3
+    anotar("linea_base.py: sin --peticion no marca; plan solo de estructura (sin «data»), comprueba, rechaza datos, marca con etiqueta, autor y MARK_RAN, crea el maestro y es repetible",
+           sin_peticion and c1.returncode == 0 and m1.returncode == 0 and m2.returncode == 0 and marcado.count('onFail="MARK_RAN"') == 3
            and marcado.count('author="linea-base"') == 4 and "base-0001-" in marcado and "base-base-" not in marcado
            and 'include file="base/linea-base.xml"' in maestro_lb and cl.returncode == 0 and c2.returncode == 1 and "copia datos" in c2.stdout
            and pl.returncode == 0 and "--diff-types=tables,columns" in pl.stdout and ",data" not in pl.stdout,
