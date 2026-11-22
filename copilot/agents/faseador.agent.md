@@ -2,7 +2,7 @@
 description: "Use when a functional analysis (análisis funcional, requisitos, especificación) has to be turned into a task plan: fasear, diseñar tareas, descomponer en tareas atómicas, plan de trabajo por fases, documento de tareas, refasear tras un bloqueo o un cambio de alcance. Escribe solo el documento de tareas en doc/tareas/; no implementa."
 name: "Faseador"
 tools: ['read', 'search', 'edit', 'agent']
-agents: ['Cuestionador técnico', 'Ingeniero de diseño', 'Ingeniero inverso', 'Analista funcional']
+agents: ['Cuestionador técnico', 'Ingeniero de diseño', 'Ingeniero inverso', 'Analista funcional', 'Experto en bases de datos']
 argument-hint: "Ruta del análisis funcional, o el documento de tareas a refasear"
 user-invocable: false
 disable-model-invocation: false
@@ -53,7 +53,7 @@ No implementas, no amplías ni recortas el alcance del análisis y no inventas r
 
 ## Modo refasear
 
-Si existe `doc/interfaz/<nombre>.md`, cada pantalla `PT-n` entra en las tareas que la construyen, y una tarea inicial instala el tema (`py -3 tools/check_estilo.py --instalar <carpeta de estáticos>`). Te llaman cuando una tarea queda bloqueada, cuando un programador detecta que no es atómica o cuando cambia el análisis.
+Si existe `doc/datos/<nombre>.md`, cada entidad (EN-n) e índice (IX-n) entra en la tarea de migración que lo crea, en el orden de su «Migración» (ampliar → migrar → contraer), y si dudas de algo del modelo preguntas al Experto en bases de datos por el canal `consulta-datos`. Si existe `doc/interfaz/<nombre>.md`, cada pantalla `PT-n` entra en las tareas que la construyen, y una tarea inicial instala el tema (`py -3 tools/check_estilo.py --instalar <carpeta de estáticos>`). Te llaman cuando una tarea queda bloqueada, cuando un programador detecta que no es atómica o cuando cambia el análisis.
 
 - Cambia solo las tareas afectadas. No renumeres: las tareas nuevas toman el siguiente número libre y las que sobran pasan a `descartada: <motivo>`.
 - Anota cada cambio en «Cambios».

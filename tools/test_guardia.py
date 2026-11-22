@@ -132,6 +132,31 @@ class Guardia(unittest.TestCase):
         self.caso("programador-frontend", agente("programador-frontend", "programador-java", "responder"), "bloquear")
         self.caso("orquestador", agente("orquestador", "programador-frontend", "implementar tarea", tarea="T-01"), "ok")
 
+    def test_experto_bd(self):
+        self.caso("experto-bd", claude("Write", file_path="doc/datos/pedidos.md", content="x"), "ok")
+        self.caso("experto-bd", claude("Write", file_path="db/migraciones/V001__a.sql", content="x"), "bloquear")
+        self.caso("experto-bd", claude("Write", file_path="doc/arquitectura/a.md", content="x"), "bloquear")
+        self.caso("programador-oracle", claude("Write", file_path="doc/datos/pedidos.md", content="x"), "bloquear")
+        self.caso("programador-oracle", claude("Write", file_path="db/migraciones/V001__a.sql", content="x"), "ok")
+        self.caso("orquestador", agente("orquestador", "experto-bd", "modelar"), "ok")
+        self.caso("experto-bd", agente("experto-bd", "cuestionador-tecnico", "cuestionar"), "ok")
+        self.caso("experto-bd", agente("experto-bd", "programador-oracle", "responder"), "bloquear")
+        self.caso("programador-oracle", agente("programador-oracle", "experto-bd", "responder", canal="consulta-datos", referencia="EN-2"), "ok")
+        self.caso("faseador", agente("faseador", "experto-bd", "responder", canal="consulta-datos", referencia="IX-1"), "ok")
+        self.caso("documentador", agente("documentador", "experto-bd", "responder", canal="consulta-datos", referencia="EN-1"), "bloquear")
+        self.caso("programador-oracle", agente("programador-oracle", "experto-bd", "responder", canal="consulta-datos", referencia="RF-1"), "bloquear")
+
+    def test_versionado_liquibase(self):
+        self.caso("programador-oracle", claude("Bash", command='liquibase update --label-filter="!migracion-datos"'), "preguntar")
+        self.caso("programador-oracle", claude("Bash", command='liquibase update --label-filter="migracion-datos"'), "preguntar")
+        self.caso("programador-java", claude("Bash", command="liquibase status"), "preguntar")
+        self.caso("programador-oracle", claude("Bash", command="lb changelog-sync -changelog-file base/changelog.xml"), "preguntar")
+        self.caso("programador-java", claude("Bash", command="flyway migrate"), "preguntar")
+        self.caso("programador-oracle", claude("Bash", command="liquibase drop-all"), "bloquear")
+        self.caso("programador-oracle", claude("Bash", command="lb drop-all"), "bloquear")
+        self.caso("programador-java", claude("Bash", command="flyway clean"), "bloquear")
+        self.caso("experto-bd", claude("Bash", command="liquibase update"), "preguntar")
+
     def test_escritura_fuera_de_su_zona(self):
         self.caso("programador-java", claude("Write", file_path="doc/usuario/manual.md", content="x"), "bloquear")
         self.caso("programador-java", claude("Write", file_path="pruebas/funcionales/x/run.py", content="x"), "bloquear")

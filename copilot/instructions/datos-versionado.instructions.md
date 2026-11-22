@@ -1,0 +1,97 @@
+---
+applyTo: "db/**, **/changelog*.xml, **/changelog*.yaml, **/changelog*.yml, **/changelog*.sql, **/liquibase*.properties, **/flyway*.conf, **/migrations/**, doc/datos/**"
+name: "Datos: versionado del esquema con Liquibase"
+description: "Use when writing, reviewing or running database migrations: versionado del esquema con Liquibase (changelog maestro, changesets atómicos con id y autor, nunca editar uno aplicado, rollback explícito, precondiciones, contextos y etiquetas, tags por versión, update-sql para revisar), adopción de una base de datos existente sin cambiarla (generate-changelog y changelog-sync), migraciones de datos solo con autorización, SQLcl lb y Flyway; validado por check_modelo_datos.py --liquibase."
+---
+
+# Datos: versionado del esquema con Liquibase
+
+Todo cambio de esquema o de datos pasa por una herramienta de versionado. **Liquibase es la del equipo** si el proyecto no tiene otra (SQLcl Projects y `lb` de SQLcl usan Liquibase por debajo; Flyway, al final). Lo propio de Oracle (estructura de `db/`, SQLcl Projects, puertas de calidad) sigue en `oracle-proyecto.instructions.md`; aquí va cómo se versiona en cualquier motor.
+
+## 1. Las tres reglas que no se negocian
+
+1. **La base de datos que ya existe no se cambia ni se reestructura**, aunque no siga el estándar (`datos-modelado`, §0). Se versiona tal como está y lo nuevo se añade al lado.
+2. **Migrar datos (copiar, transformar, rellenar, borrar filas) solo con autorización expresa del usuario**, cambio a cambio. Los cambios de datos van en changesets propios, marcados, y **no se ejecutan por defecto**.
+3. **Ninguna orden de Liquibase ni de Flyway se ejecuta sin preguntar** (el arnés lo impone), y solo contra **desarrollo**. Producción la despliega el usuario. `drop-all` y `flyway clean` están prohibidos.
+
+## 2. Estructura
+
+Si el proyecto ya tiene estructura de changelogs, manda la suya. Si no, esta:
+
+```
+db/changelog/
+  changelog-maestro.xml         solo incluye, en orden, los de cada versión
+  1.0.0/
+    changelog.xml               incluye los archivos de esta versión, en orden
+    001-esquema-cartera.xml
+    002-indices-cartera.xml
+    003-datos-carga-inicial.xml   cambios de datos: etiqueta migracion-datos
+  1.1.0/
+    changelog.xml
+  base/                         línea base de una base existente (§5)
+```
+
+- El maestro **solo añade** `include` al final; nunca se reordena ni se quita uno.
+- Formato: XML o SQL con formato de Liquibase (`--liquibase formatted sql`). Uno de los dos en todo el proyecto. El SQL formateado se lee mejor; el XML da rollback automático en más cambios.
+- Cada versión del producto (SemVer de `version.py`) cierra con un **tag** (`tagDatabase`) para poder volver a ella.
+
+## 3. Changesets
+
+- **Un changeset, un cambio lógico**: una tabla, una columna, un índice, una restricción. Así, si falla, falla solo eso y su rollback es claro.
+- **`id` y `author` siempre**, y la pareja única en todo el proyecto. Id legible y ordenado: `1.0.0-001-crear-asignacion-cartera`. Autor: el rol o la persona (`programador-oracle`).
+- **Un changeset aplicado no se edita nunca.** Liquibase guarda su suma de comprobación y fallará; y peor, cada entorno quedaría distinto. Para corregir, otro changeset. `clear-checksums` y `validCheckSum` no se usan para tapar una edición.
+- **`runOnChange="true"` solo para código reaplicable** (`CREATE OR REPLACE` de vistas, paquetes, funciones), cada objeto en su archivo. Nunca en tablas ni en datos.
+- **Rollback explícito en todo changeset** que Liquibase no sabe deshacer solo: `sql`, `sqlFile`, `insert`, `update`, `delete`, `loadData`, `dropTable`, `dropColumn`, `modifyDataType`, `renameColumn`… Si no se puede deshacer (un borrado de datos), el rollback lo dice (`<rollback><comment>irreversible: restaurar de la copia …</comment></rollback>`) y el changeset va precedido de su copia.
+- **Precondiciones** para no romper lo que hay: `tableExists`, `columnExists`, `indexExists`, `sqlCheck`. En una base existente, `onFail="MARK_RAN"` solo cuando el objeto ya está como debe; si no, `HALT`.
+- `comment` en cada changeset: qué hace y de qué decisión sale (EN-n, DM-n, T-n).
+- Transacción: los cambios de DDL de Oracle confirman solos; por eso, un cambio por changeset. `failOnError` y `runInTransaction` se dejan por defecto salvo motivo escrito.
+
+## 4. Cambios de datos: separados, marcados y autorizados
+
+- Todo changeset que toca filas (`insert`, `update`, `delete`, `loadData`, `loadUpdateData`, o `sql` con `INSERT`, `UPDATE`, `DELETE` o `MERGE`) lleva la **etiqueta `migracion-datos`** (`labels="migracion-datos"`) y, si el proyecto usa contextos, el contexto de su entorno.
+- La orden normal de despliegue **excluye** esa etiqueta: `liquibase update --label-filter="!migracion-datos"`. Los cambios de datos se lanzan aparte, **cada vez con autorización del usuario**, con su propia orden: `liquibase update --label-filter="migracion-datos"`, y antes `update-sql` para que vea exactamente qué SQL se va a ejecutar.
+- Los datos de referencia fijos (catálogos, estados) son cambios de datos también: misma etiqueta.
+- Una migración de datos dice en el documento del modelo (§14 de `datos-modelado`) qué filas toca, cuántas, cómo se comprueba el resultado y cómo se vuelve atrás; si borra o transforma, con **copia previa** (tabla de respaldo o exportación) escrita como changeset anterior.
+- Lotes grandes: por tramos, con su recuento antes y después, nunca una sola sentencia sin límite sobre millones de filas.
+
+## 5. Adoptar una base de datos existente sin cambiarla
+
+Cuando el proyecto tiene una base que nunca se versionó:
+
+1. **Línea base:** `liquibase generate-changelog` (o `lb generate-schema` en SQLcl) contra **desarrollo** genera el changelog del esquema tal cual está, en `db/changelog/base/`. Se revisa, no se «arregla»: los nombres, tipos y faltas del estándar se quedan como están.
+2. **Marcarla como aplicada** en cada entorno con `liquibase changelog-sync`: no ejecuta nada, solo anota que la base ya tiene esa línea base. Se autoriza como cualquier otra orden.
+3. A partir de ahí, solo se **añaden** changesets nuevos. `diff-changelog` sirve para ver diferencias entre entornos, nunca para aplicar a ciegas lo que salga.
+
+## 6. Antes de ejecutar
+
+- `liquibase validate` (estructura y sumas) y `liquibase update-sql` (el SQL exacto que se ejecutaría) se proponen primero; el usuario revisa el SQL.
+- `liquibase status` dice qué falta por aplicar.
+- Credenciales nunca en `liquibase.properties` del repositorio ni en la orden: variables de entorno o el almacén de la empresa (el arnés bloquea secretos).
+- `rollback-count`, `rollback <tag>` y `rollback-to-date` son cambios de estado: se preguntan como `update`.
+
+## 7. SQLcl, Spring y Flyway
+
+- **Spring Boot con el starter de Liquibase:** aplica el changelog al arrancar la aplicación, así que arrancar es desplegar. Por eso: `spring.liquibase.label-filter=!migracion-datos` siempre, y en los entornos que no son de desarrollo `spring.liquibase.enabled=false` (despliega el usuario) salvo decisión suya escrita. Hibernate no toca el esquema: `ddl-auto` en `validate` o `none`.
+
+- **SQLcl:** `lb update`, `lb rollback`, `lb generate-schema`, o `project stage/release/deploy` si el proyecto usa SQLcl Projects (`oracle-proyecto`). Las mismas reglas: changesets atómicos, rollback, datos con etiqueta y autorización.
+- **Flyway** (si el proyecto ya lo usa): versionadas `V<versión>__<descripción>.sql` que nunca se editan, repetibles `R__<objeto>.sql` solo para código reaplicable, `baseline` para adoptar una base existente, y los cambios de datos en versionadas propias, autorizadas una a una. `flyway clean` prohibido; `repair` solo lo decide el usuario.
+
+## 8. Lo que comprueba el validador
+
+`py -3 tools/check_modelo_datos.py --liquibase db/changelog/` revisa changelogs XML y SQL formateado:
+
+- ERROR: changeset sin `id` o sin `author`; pareja `id`/`author` repetida; cambio sin rollback automático y sin `rollback`; cambio de datos sin la etiqueta `migracion-datos`; `dropAll`.
+- AVISO: más de un cambio en un changeset; `runOnChange` en algo que no es código reaplicable; `dropTable` o `dropColumn`; YAML o JSON (no se revisan).
+
+## 9. Fuentes de referencia
+
+Consultadas el 2026-11-22.
+
+- Liquibase, buenas prácticas (estructura por versión, changelog raíz, un cambio por changeset): https://docs.liquibase.com/concepts/bestpractices.html
+- Liquibase, etiquetas y `--label-filter`: https://docs.liquibase.com/concepts/labels.html
+- Liquibase, contextos y `--context-filter`: https://docs.liquibase.com/concepts/contexts.html
+- Liquibase, generar el changelog de una base existente y `changelog-sync`: https://docs.liquibase.com/workflows/liquibase-community/migrate-with-sql.html
+- Liquibase, `generate-changelog`: https://docs.liquibase.com/commands/snapshot/generate-changelog.html
+- Oracle SQLcl 26.1, órdenes de Liquibase (`lb`): https://docs.oracle.com/en/database/oracle/sql-developer-command-line/26.1/sqcug/liquibase.html
+- Flyway, migraciones versionadas, repetibles y de deshacer: https://documentation.red-gate.com/fd/migrations-271585107.html
+- Flyway, migraciones de línea base: https://documentation.red-gate.com/fd/baseline-migrations-273973336.html

@@ -90,6 +90,7 @@ Un **error** se corrige antes de entregar. Un aviso se cuenta al usuario.
 | APEX | «APEX en una PoC» (abajo) y, para cada componente, el inventario de APEXlang 26.1 de las skills de Oracle (`.claude/skills/apex/`) | `oracle-pruebas` (utPLSQL), las funciones de IA de la 26.1, el estilo de empresa salvo que la PoC sea de interfaz y la auditoría APEX-SERT |
 | Oracle (PL/SQL, migraciones) | `oracle.instructions.md` y `oracle-plsql.instructions.md`; «Oracle y ORDS en una PoC» (abajo) | `oracle-pruebas` (utPLSQL) y `oracle-proyecto`, salvo que la PoC trate de eso |
 | ORDS | `oracle-ords.instructions.md` y «Oracle y ORDS en una PoC» (abajo) | — |
+| Base de datos (tablas nuevas, NoSQL o series temporales) | De `datos-modelado.instructions.md`: §5 (toda tabla con clave primaria y sus claves foráneas declaradas), §7 (nombres) y §8 (tipos: importes sin coma flotante, instantes en UTC); `datos-nosql` o `datos-series-temporales` solo si la PoC trata de eso | El documento `doc/datos/`, el validador del modelo y el Experto en bases de datos, salvo que la PoC sea de modelado |
 | Arduino / ESP32 | `arduino.instructions.md`: memoria, tiempos sin `delay` bloqueante, pines y alimentación | La batería de pruebas en placa del equipo completo; basta la comprobación de la ficha |
 
 ## Mínimos de seguridad como prohibiciones

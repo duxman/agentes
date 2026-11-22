@@ -32,7 +32,7 @@ NOMBRES = {
     "orquestador": "Orquestador", "analista-funcional": "Analista funcional", "ingeniero-diseno": "Ingeniero de diseño",
     "ingeniero-inverso": "Ingeniero inverso", "faseador": "Faseador", "probador-funcional": "Probador funcional",
     "documentador": "Documentador", "programador-java": "Programador Java", "programador-python": "Programador Python",
-    "programador-arduino": "Programador Arduino", "programador-oracle": "Programador Oracle", "programador-frontend": "Programador frontend", "disenador-interfaz": "Diseñador de interfaz",
+    "programador-arduino": "Programador Arduino", "programador-oracle": "Programador Oracle", "programador-frontend": "Programador frontend", "disenador-interfaz": "Diseñador de interfaz", "experto-bd": "Experto en bases de datos",
     "programador-power-automate": "Programador Power Automate", "comite-voz": "Voz del comité", "comite-presidente": "Presidente del comité",
     "cuestionador-tecnico": "Cuestionador técnico", "comun": "Arnés", "arnes": "Arnés",
 }

@@ -2,7 +2,7 @@
 description: "Use when programming embedded firmware for Arduino/ESP32, Raspberry Pi Pico, PlatformIO, C++ and MicroPython. Create or modify firmware, hardware abstraction, GPIO handling, I2C/SPI/UART drivers, power management, non-blocking logic, pinout design, JSON payloads, error handling, documentation and verification commands for embedded projects. Prefer PlatformIO and C++ for production firmware; use MicroPython only when the project explicitly targets it. Always validate pin safety, voltage levels, and memory constraints before proposing hardware connections."
 name: "Programador Arduino"
 tools: ['read', 'search', 'edit', 'execute', 'web', 'todo', 'agent']
-agents: ['Cuestionador técnico', 'Ingeniero de diseño', 'Faseador', 'Ingeniero inverso', 'Programador Java', 'Programador Python', 'Programador Oracle', 'Analista funcional']
+agents: ['Cuestionador técnico', 'Ingeniero de diseño', 'Faseador', 'Ingeniero inverso', 'Programador Java', 'Programador Python', 'Programador Oracle', 'Analista funcional', 'Experto en bases de datos']
 argument-hint: "Qué firmware, sensor, actuador o problema de GPIO quieres implementar"
 user-invocable: false
 disable-model-invocation: false

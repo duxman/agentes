@@ -60,7 +60,9 @@
     "\\|\\s*(sh|bash|zsh|pwsh|powershell|python3?|node)\\b",
     "\\beval\\b",
     "\\bcrontab\\b",
-    "\\bhistory\\b"
+    "\\bhistory\\b",
+    "\\b(liquibase|lb)\\b.*\\bdrop-all\\b",
+    "\\bflyway\\b.*\\bclean\\b"
   ],
   "mcp_permitidos": [],
   "roles": {
@@ -97,7 +99,8 @@
         "probador-funcional",
         "documentador",
         "disenador-interfaz",
-        "programador-frontend"
+        "programador-frontend",
+        "experto-bd"
       ],
       "perfil": [
         "herramientas",
@@ -142,7 +145,8 @@
         "doc/pruebas/**",
         "doc/usuario/**",
         "pruebas/**",
-        "doc/interfaz/**"
+        "doc/interfaz/**",
+        "doc/datos/**"
       ],
       "perfil": [
         "java",
@@ -171,7 +175,8 @@
         "doc/pruebas/**",
         "doc/usuario/**",
         "pruebas/**",
-        "doc/interfaz/**"
+        "doc/interfaz/**",
+        "doc/datos/**"
       ],
       "perfil": [
         "python",
@@ -196,7 +201,8 @@
         "doc/pruebas/**",
         "doc/usuario/**",
         "pruebas/**",
-        "doc/interfaz/**"
+        "doc/interfaz/**",
+        "doc/datos/**"
       ],
       "perfil": [
         "arduino",
@@ -224,7 +230,8 @@
         "doc/pruebas/**",
         "doc/usuario/**",
         "pruebas/**",
-        "doc/interfaz/**"
+        "doc/interfaz/**",
+        "doc/datos/**"
       ],
       "perfil": [
         "oracle",
@@ -249,7 +256,8 @@
         "doc/usuario/**",
         "doc/funcional/**",
         "doc/tecnica/**",
-        "pruebas/**"
+        "pruebas/**",
+        "doc/datos/**"
       ],
       "perfil": [
         "herramientas",
@@ -373,6 +381,20 @@
         "herramientas"
       ]
     },
+    "experto-bd": {
+      "_leeme": "Experto en bases de datos: modela los datos en doc/datos/ (datos-modelado.instructions.md) y revisa el esquema construido con tools/check_modelo_datos.py. No escribe migraciones.",
+      "escribe": [
+        "doc/datos/**"
+      ],
+      "ejecuta": "con_autorizacion",
+      "web": true,
+      "llama": [
+        "cuestionador-tecnico"
+      ],
+      "perfil": [
+        "herramientas"
+      ]
+    },
     "poc": {
       "_leeme": "Modo PoC (poc.instructions.md): agente principal de la sesión cuando el usuario escribe /poc (queda en .agentes/modo.json). Escribe código, pruebas y su ficha de PoC; solo llama a los dos ayudantes y solo si el usuario lo pide. No lo llama el Orquestador.",
       "sesion_principal": true,
@@ -432,7 +454,8 @@
         "**/*.spec.jsx",
         "**/*.spec.tsx",
         "__tests__/**",
-        "e2e/**"
+        "e2e/**",
+        "doc/datos/**"
       ],
       "perfil": [
         "frontend",
@@ -466,7 +489,11 @@
     "programador ligero": "poc",
     "programador-ligero": "poc",
     "modo ligero": "poc",
-    "modo poc": "poc"
+    "modo poc": "poc",
+    "experto en bases de datos": "experto-bd",
+    "experto en bd": "experto-bd",
+    "experto bd": "experto-bd",
+    "experto de datos": "experto-bd"
   },
   "herramientas_extra": {
     "_leeme": "Si tu versión de Claude Code o VS Code usa un nombre de herramienta que el arnés no conoce, añádelo aquí a su clase (lectura, escritura, ejecucion, web, agente, neutra). En modo estricto, lo desconocido se bloquea.",
@@ -617,6 +644,27 @@
       "modo": "responder",
       "max_rondas": 2,
       "confirmar": false
+    },
+    "consulta-datos": {
+      "proposito": "Un programador, el Ingeniero de diseño, el Faseador o el Probador preguntan al Experto en bases de datos qué dice el modelo de datos (entidad, clave, índice, decisión o patrón de acceso). Solo respuesta: si hay que cambiar el modelo, se escala al Orquestador.",
+      "de": [
+        "programador-java",
+        "programador-python",
+        "programador-arduino",
+        "programador-oracle",
+        "programador-power-automate",
+        "programador-frontend",
+        "ingeniero-diseno",
+        "faseador",
+        "probador-funcional"
+      ],
+      "a": [
+        "experto-bd"
+      ],
+      "referencia": "T-\\d+|EN-\\d+|DM-\\d+|AC-\\d+|IX-\\d+",
+      "max_rondas": 2,
+      "confirmar": false,
+      "modo": "responder"
     }
   },
   "comandos": {
@@ -763,7 +811,10 @@
       "\\bnpx\\b(?!\\s+--no-install)",
       "\\byarn\\s+(add|install|upgrade|remove|dlx)\\b",
       "\\bpnpm\\s+(add|install|i|update|remove|dlx|exec)\\b",
-      "\\bbun\\s+(add|install|x)\\b"
+      "\\bbun\\s+(add|install|x)\\b",
+      "\\bliquibase\\b",
+      "\\bflyway\\b",
+      "\\blb\\s+(changelog-sync|clear-checksums|generate|mark-next|execute-sql|tag|update-sql|update-to-tag|rollback)"
     ],
     "_oracle": "Con APEX 26.1 (APEXlang) y sin MCP: ninguna orden de SQLcl se autoriza sola, salvo consultar la versión y validar APEXlang con tools/apex_validar.py (SQLcl con /nolog: no conecta ni cambia nada). Todo lo que despliega, libera, exporta, valida o importa APEXlang, o ejecuta scripts, pregunta siempre y solo contra conexiones de desarrollo.",
     "autorizar_todo": false,
@@ -793,8 +844,12 @@
       "autorizar_tareas",
       "version\\.py.*--write",
       "decision_auto\\.py\\s+(ratificar|vetar)",
-      "reabrir_circuito"
-    ]
+      "reabrir_circuito",
+      "\\bliquibase\\b",
+      "\\bflyway\\b",
+      "\\blb\\s+(changelog-sync|clear-checksums|generate|mark-next|execute-sql|tag|update-sql|update-to-tag|rollback)"
+    ],
+    "_liquibase": "Versionado del esquema (datos-versionado.instructions.md): toda orden de Liquibase o Flyway pregunta siempre (también validate, status y update-sql: conectan con la base), solo contra desarrollo; los cambios de datos van con la etiqueta migracion-datos y se autorizan cada vez. «drop-all» y «flyway clean» están prohibidos: si hace falta, los lanza el usuario fuera del agente."
   },
   "edicion_por_campos": {
     "_leeme": "Documentos compartidos que se controlan por campo, no por carpeta. «tarea»: solo el estado de una tarea en el tablero, sus criterios marcados y su «Ejecución». «fases-bitacora»: solo el estado de las fases, el del documento y añadir a la bitácora. Los roles que no aparecen aquí y pueden escribir en la carpeta (el Faseador) editan libremente.",

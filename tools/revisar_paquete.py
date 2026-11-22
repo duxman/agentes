@@ -372,6 +372,82 @@ def main() -> int:
               if a not in pol["roles"] or a not in pol["canales"]["defecto"]["a"] or a not in pol["edicion_por_campos"]["doc/tareas/**"]]
     ficha = (RAIZ / "claude-code/.claude/agents/programador-power-automate.md").is_file() and (RAIZ / "copilot/agents/programador-power-automate.agent.md").is_file()
     anotar("El Programador Power Automate está en la política, en los canales, en las tareas y tiene sus dos fichas", not faltan and ficha, ", ".join(faltan))
+    # 7 quater bis. Experto en bases de datos: modelo de datos, DDL y su rol
+    r1 = correr([PY, "tools/check_modelo_datos.py", "ejemplos/datos-pedidos.md", "--ddl", "ejemplos/datos-pedidos-ddl/V001__cartera_y_registro.sql",
+                 "--heredado", "ejemplos/datos-pedidos-ddl/heredado"])
+    r2 = correr([PY, "tools/check_modelo_datos.py", "ejemplos/datos-telemetria.md"])
+    anotar("check_modelo_datos.py acepta el modelo mixto (lo existente como NOTA, sin errores) con su DDL y el de series temporales de ejemplo",
+           r1.returncode == 0 and r2.returncode == 0 and "NOTA" in r1.stdout, f"{r1.stdout.strip().splitlines()[-1]} · {r2.stdout.strip().splitlines()[-1]}")
+    base_m = (RAIZ / "ejemplos/datos-pedidos.md").read_text(encoding="utf-8")
+    base_t = (RAIZ / "ejemplos/datos-telemetria.md").read_text(encoding="utf-8")
+    mut_m = [
+        ("sin PK", base_m, "| comercial_id | NUMBER(12) identidad | no | PK |", "| comercial_id | NUMBER(12) identidad | no | |", "clave primaria"),
+        ("N:M sin resolver", base_m, "| RE-1 | comercial | asignacion_cartera | 1:N |", "| RE-1 | comercial | cliente | N:M |", "N:M"),
+        ("índice sin AC", base_m, "| AC-4, FK de RE-4 |", "| FK de RE-4 |", "no cita ningún patrón"),
+        ("importe flotante en tabla nueva (sin «existente»)", base_m, "### EN-4 · pedido (existente)", "### EN-4 · pedido", "ERROR  modelo-3.md: EN-4.importe_total"),
+        ("aprobado con preguntas", base_m, "**Estado:** cuestionado", "**Estado:** aprobado", "pregunta(s) abierta(s)"),
+        ("sin diagrama", base_m, "erDiagram", "flowchart", "erDiagram"),
+        ("NoSQL sin diseño físico", base_m, "**Almacén:** relacional", "**Almacén:** documental", "Diseño físico no relacional"),
+        ("serie sin retención", base_t, "- Retención: crudo 90 días", "- Conservación: crudo 90 días", "Retención:"),
+        ("sin Esquema", base_m, "**Esquema:** mixto", "**Tipo:** mixto", "Esquema:"),
+        ("sin Versionado", base_m, "**Versionado:**", "**Herramienta:**", "Versionado:"),
+        ("mixto sin Esquema existente", base_m, "## Esquema existente", "## Lo que había", "Esquema existente"),
+        ("datos sin autorización", base_m, "- Migración de datos: no", "- Migración de datos: sí", "Autorización:"),
+        ("tabla existente cambiada sin DM", base_m, "- Cambios en tablas existentes: ninguno", "- Cambios en tablas existentes: DM-9 añade email a CLIENTES", "DM-9"),
+        ("existente en esquema nuevo", base_m, "**Esquema:** mixto", "**Esquema:** nuevo", "esquema dice «nuevo»"),
+    ]
+    fallos_m = []
+    for i, (nombre, texto, de, a_, esperado) in enumerate(mut_m):
+        f = tmp / f"modelo-{i}.md"
+        f.write_text(texto.replace(de, a_), encoding="utf-8")
+        rr = correr([PY, "tools/check_modelo_datos.py", str(f)])
+        if rr.returncode != 1 or esperado not in rr.stdout:
+            fallos_m.append(nombre)
+    ddl = tmp / "malo.sql"
+    ddl.write_text("create table sin_pk (a number);\ncreate table linea (precio float, pedido_id number references pedido(pedido_id),"
+                   " constraint pk_linea primary key (pedido_id, precio));\n", encoding="utf-8")
+    rd = correr([PY, "tools/check_modelo_datos.py", "--ddl", str(ddl)])
+    if not (rd.returncode == 1 and "sin_pk no tiene clave primaria" in rd.stdout and "coma flotante" in rd.stdout and "sin nombre" in rd.stdout):
+        fallos_m.append("DDL sin PK, con float y FK sin nombre")
+    anotar("check_modelo_datos.py rechaza sin PK, N:M sin resolver, índice sin AC-n, importe flotante, aprobado con preguntas, "
+           "sin diagrama, NoSQL sin diseño físico, serie sin retención, sin Esquema ni Versionado, mixto sin «Esquema existente», "
+           "datos sin autorización, tabla existente cambiada sin DM y DDL sin PK", not fallos_m, ", ".join(fallos_m))
+    # 7 quater ter. Lo existente manda y el versionado con Liquibase
+    cambio = tmp / "cambia-existente.sql"
+    cambio.write_text("ALTER TABLE pedidos DROP COLUMN importe;\nRENAME clientes TO cliente;\nALTER TABLE pedidos ADD (nota VARCHAR2(50 CHAR));\n", encoding="utf-8")
+    rc = correr([PY, "tools/check_modelo_datos.py", "--ddl", str(cambio), "--heredado", "ejemplos/datos-pedidos-ddl/heredado"])
+    rl = correr([PY, "tools/check_modelo_datos.py", "--liquibase", "ejemplos/datos-pedidos-liquibase"])
+    lq = tmp / "liquibase-malo"
+    lq.mkdir()
+    (lq / "a.sql").write_text("--liquibase formatted sql\n--changeset p:1\nCREATE TABLE a (id NUMBER CONSTRAINT pk_a PRIMARY KEY);\n"
+                              "--changeset p:1\nINSERT INTO a (id) VALUES (1);\n--rollback DELETE FROM a;\n", encoding="utf-8")
+    (lq / "b.xml").write_text('<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog">'
+                              '<changeSet id="2" author="p"><update tableName="a"><column name="id" value="2"/></update></changeSet>'
+                              '<changeSet id="3" author="p"><dropAll/><rollback/></changeSet></databaseChangeLog>', encoding="utf-8")
+    rm = correr([PY, "tools/check_modelo_datos.py", "--liquibase", str(lq)])
+    esperados = ("sin rollback" if False else "no lleva rollback", "repetido", "sin la etiqueta", "dropAll")
+    anotar("Lo existente manda: el DDL heredado sale como NOTA y quitar o renombrar una tabla existente es error; Liquibase: "
+           "acepta el changelog de ejemplo y rechaza sin rollback, id repetido, datos sin «migracion-datos» y dropAll",
+           rc.returncode == 1 and "DROP sobre la tabla existente pedidos" in rc.stdout and "RENAME de la tabla existente clientes" in rc.stdout
+           and "ALTER TABLE pedidos ADD" in rc.stdout and rl.returncode == 0 and "5 changeset(s)" in rl.stdout
+           and rm.returncode == 1 and all(e in rm.stdout for e in esperados),
+           f"existente {rc.returncode} · ejemplo {rl.stdout.strip().splitlines()[-1]} · malo {rm.returncode}")
+    pol_lq = json.loads((RAIZ / "raiz/.agentes/politica.json").read_text(encoding="utf-8"))
+    anotar("Liquibase y Flyway preguntan siempre; drop-all y flyway clean, prohibidos; existe datos-versionado",
+           "\\bliquibase\\b" in pol_lq["comandos"]["siempre_preguntar"] and "\\bflyway\\b" in pol_lq["comandos"]["siempre_preguntar"]
+           and any("drop-all" in x for x in pol_lq["comandos_prohibidos"]) and any("clean" in x for x in pol_lq["comandos_prohibidos"])
+           and (RAIZ / "copilot/instructions/datos-versionado.instructions.md").is_file())
+    pol_bd = json.loads((RAIZ / "raiz/.agentes/politica.json").read_text(encoding="utf-8"))
+    rol_bd = pol_bd["roles"].get("experto-bd", {})
+    prog = ("programador-java", "programador-python", "programador-arduino", "programador-oracle", "programador-frontend", "programador-power-automate")
+    ok_bd = (rol_bd.get("escribe") == ["doc/datos/**"] and "experto-bd" in pol_bd["roles"]["orquestador"]["llama"]
+             and pol_bd["canales"].get("consulta-datos", {}).get("a") == ["experto-bd"]
+             and all("doc/datos/**" in pol_bd["roles"][r]["no_escribe"] for r in prog)
+             and all((RAIZ / x).is_file() for x in ("claude-code/.claude/agents/experto-bd.md", "copilot/agents/experto-bd.agent.md",
+                     "copilot/instructions/datos-modelado.instructions.md", "copilot/instructions/datos-nosql.instructions.md",
+                     "copilot/instructions/datos-series-temporales.instructions.md")))
+    anotar("El Experto en bases de datos escribe solo en doc/datos/, lo llama el Orquestador, tiene el canal consulta-datos, "
+           "sus fichas y sus tres instrucciones, y doc/datos/ es zona ajena de los programadores", ok_bd)
     # 7 quinquies. Comité de decisión: seis voces, acta, citas y umbral
     com = "ejemplos/comite-pedidos"
     rr = [correr([PY, "tools/check_comite.py", "voz", f"{com}/voz-{v}.md"]).returncode for v in ("negativista", "conservador", "optimista", "tecnologo", "operador", "negocio")]

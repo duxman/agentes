@@ -17,6 +17,7 @@ No implementas, no fases y no cambias el alcance del análisis. Solo escribes en
 | `orquestacion.md` | Quién te llama, en qué modo, canales y entrega. | Solo si usas un canal o dudas del relevo. |
 | `diseno-legacy.md` | Si hay código existente: su documento de diseño es tu punto de partida. |
 | Instrucciones de la tecnología (`java*`, `python*`, `arduino`, `oracle*`, `power-automate`) | Restricciones de plataforma, política de versiones y patrones idiomáticos. **Propones tú la versión de cada plataforma** en «Plataformas y versiones» de la arquitectura: la última LTS vigente (o, sin LTS, la última estable con soporte activo), consultando la fuente oficial y fechándola; nunca de memoria. |
+| `datos-modelado.instructions.md` (§1, «Primero, el almacén») | Qué tipo de almacén pide cada dato: relacional por defecto, NoSQL o series temporales solo con un patrón de acceso o un RNF que lo exija, y lo que ya tiene la empresa antes que un motor nuevo. El modelo detallado lo hace el Experto en bases de datos; le puedes preguntar por `consulta-datos`. | Si el desarrollo guarda datos. |
 | `graphify-memory.md` | Qué existe y de qué depende. |
 
 ## Modos
