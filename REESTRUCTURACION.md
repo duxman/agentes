@@ -1158,3 +1158,12 @@ Pedido por el usuario el 2026-11-22: un agente experto en bases de datos con el 
 - **Pruebas:** `revisar_paquete.py` con 71 comprobaciones y `test_guardia.py` con 62 pruebas, sin fallos.
 - **Sin probar:** en un desarrollo real ni con el DDL de la empresa.
 - **Después:** `PLAN-ESTABILIZACION.md` congela las funciones nuevas hasta la prueba real.
+
+## Fase 48 · Salida en UTF-8 en Windows (2.8.1)
+
+Primera corrección del uso real tras la congelación (`PLAN-ESTABILIZACION.md` la permite). En el proyecto `Esp32-gif-visualizer`, en Windows con Python 3.12, `test_guardia.py` fallaba en `test_circuito_por_agente_y_reapertura`: `reabrir_circuito.py` salía con código 1.
+
+- **Causa:** con la salida en una tubería (como la lee el arnés o la prueba), Python en Windows escribe en cp1252 y «→» no existe ahí: `UnicodeEncodeError` después de escribir el evento en el registro. `guardia.py` ya forzaba UTF-8 (`utf8_es`); otros 15 scripts no.
+- **Corrección:** los scripts que imprimen caracteres fuera de cp1252 fuerzan UTF-8 en `stdout` y `stderr` al arrancar. Todo `subprocess.run(..., text=True)` lee con `encoding="utf-8", errors="replace"`, y `revisar_paquete.py` y `test_guardia.py` piden UTF-8 a los hijos (`PYTHONIOENCODING`): si no, en Windows el padre leería en cp1252 lo que el hijo escribe en UTF-8, y «Í» o «Á» (bytes 0x8D y 0x81) lo romperían.
+- **Pruebas:** `test_guardia.py` pasa a 63: la reapertura se ejecuta con `PYTHONIOENCODING=cp1252` y `test_salida_utf8_en_windows` falla si un script imprime fuera de cp1252 sin forzar UTF-8. `revisar_paquete.py` 71/71, también con la salida en cp1252.
+- **Sin probar:** en Windows tras el cambio (se simuló con `PYTHONIOENCODING=cp1252`).

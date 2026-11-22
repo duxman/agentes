@@ -18,6 +18,13 @@ import shutil
 import sys
 from pathlib import Path
 
+# Windows: con la salida en una tubería Python usa cp1252 y un «→» rompe el script; se fuerza UTF-8, como en guardia.py.
+for _flujo in (sys.stdout, sys.stderr):
+    try:
+        _flujo.reconfigure(encoding="utf-8")
+    except (AttributeError, ValueError, OSError):
+        pass
+
 PAQUETE = Path(__file__).resolve().parents[1]
 ROLES_NUEVOS = ("disenador-interfaz", "experto-bd", "programador-frontend", "programador-power-automate", "comite-voz", "comite-presidente")
 PROGRAMADORES = ("programador-java", "programador-python", "programador-arduino", "programador-oracle", "programador-frontend", "programador-power-automate")

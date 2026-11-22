@@ -21,6 +21,13 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_tareas as ct  # noqa: E402
 
+# Windows: con la salida en una tubería Python usa cp1252 y un «→» rompe el script; se fuerza UTF-8, como en guardia.py.
+for _flujo in (sys.stdout, sys.stderr):
+    try:
+        _flujo.reconfigure(encoding="utf-8")
+    except (AttributeError, ValueError, OSError):
+        pass
+
 
 def campo(cabecera: str, nombre: str) -> str:
     m = re.search(rf"\*\*{re.escape(nombre)}:\*\*\s*(.*)", cabecera)

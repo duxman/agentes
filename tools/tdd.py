@@ -26,6 +26,13 @@ import subprocess
 import sys
 from pathlib import Path
 
+# Windows: con la salida en una tubería Python usa cp1252 y un «→» rompe el script; se fuerza UTF-8, como en guardia.py.
+for _flujo in (sys.stdout, sys.stderr):
+    try:
+        _flujo.reconfigure(encoding="utf-8")
+    except (AttributeError, ValueError, OSError):
+        pass
+
 COMPILACION = re.compile(r"ModuleNotFoundError|ImportError|SyntaxError|cannot find symbol|COMPILATION ERROR|undefined reference|"
                          r"was not declared|PLS-00\d+|ORA-00942|error C\d{4}", re.I)
 SIN_PRUEBAS = re.compile(r"collected 0 items|no tests ran|No tests found|Tests run: 0,|0 test cases|no tests to run", re.I)
@@ -60,7 +67,7 @@ def huella(ruta: Path) -> str:
 
 def ejecutar(orden: list[str]) -> subprocess.CompletedProcess:
     try:
-        return subprocess.run(orden, capture_output=True, text=True, timeout=1800)
+        return subprocess.run(orden, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=1800)
     except FileNotFoundError as e:
         print(f"No se encuentra el programa de la orden: {e}", file=sys.stderr)
         raise SystemExit(2)

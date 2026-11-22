@@ -23,6 +23,13 @@ import shutil
 import sys
 from pathlib import Path
 
+# Windows: con la salida en una tubería Python usa cp1252 y un «→» rompe el script; se fuerza UTF-8, como en guardia.py.
+for _flujo in (sys.stdout, sys.stderr):
+    try:
+        _flujo.reconfigure(encoding="utf-8")
+    except (AttributeError, ValueError, OSError):
+        pass
+
 RAIZ = Path(__file__).resolve().parents[1]
 EXT = {".css", ".scss", ".html", ".htm", ".jsx", ".tsx", ".vue", ".jsp", ".ftl", ".xhtml"}
 OMITIR_DIR = {"node_modules", "target", "build", "dist", ".git", ".gradle", "__pycache__", "vendor", "out", ".venv", "venv"}

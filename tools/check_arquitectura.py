@@ -16,6 +16,13 @@ import re
 import sys
 from pathlib import Path
 
+# Windows: con la salida en una tubería Python usa cp1252 y un «→» rompe el script; se fuerza UTF-8, como en guardia.py.
+for _flujo in (sys.stdout, sys.stderr):
+    try:
+        _flujo.reconfigure(encoding="utf-8")
+    except (AttributeError, ValueError, OSError):
+        pass
+
 SECCIONES = ["contexto y alcance", "atributos de calidad", "restricciones", "plataformas y versiones", "alternativas", "decisiones",
              "componentes", "interfaces y contratos", "datos", "errores, concurrencia y seguridad", "trazabilidad",
              "impacto en lo existente", "riesgos", "lo que no se decide aquí", "preguntas abiertas", "cambios"]

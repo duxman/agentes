@@ -56,7 +56,7 @@ def ahora_texto() -> str:
 def version_en_git(ruta: Path) -> tuple[str, str] | None:
     """(versión, contenido) del archivo en HEAD, o None si no está en Git."""
     try:
-        r = subprocess.run(["git", "show", f"HEAD:{ruta.as_posix()}"], capture_output=True, text=True, timeout=20)
+        r = subprocess.run(["git", "show", f"HEAD:{ruta.as_posix()}"], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=20)
     except (OSError, subprocess.SubprocessError):
         return None
     if r.returncode != 0:
@@ -67,8 +67,8 @@ def version_en_git(ruta: Path) -> tuple[str, str] | None:
 
 def archivos_git() -> list[Path]:
     try:
-        a = subprocess.run(["git", "diff", "--name-only", "HEAD"], capture_output=True, text=True, timeout=30)
-        b = subprocess.run(["git", "ls-files", "--others", "--exclude-standard"], capture_output=True, text=True, timeout=30)
+        a = subprocess.run(["git", "diff", "--name-only", "HEAD"], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30)
+        b = subprocess.run(["git", "ls-files", "--others", "--exclude-standard"], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30)
     except (OSError, subprocess.SubprocessError):
         raise SystemExit("--git necesita Git instalado")
     if a.returncode != 0:

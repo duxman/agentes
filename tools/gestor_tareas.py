@@ -24,6 +24,13 @@ import sys
 import tempfile
 from pathlib import Path
 
+# Windows: con la salida en una tubería Python usa cp1252 y un «→» rompe el script; se fuerza UTF-8, como en guardia.py.
+for _flujo in (sys.stdout, sys.stderr):
+    try:
+        _flujo.reconfigure(encoding="utf-8")
+    except (AttributeError, ValueError, OSError):
+        pass
+
 ESTADOS = ["pendiente", "en curso", "por verificar", "hecha", "bloqueada", "descartada"]
 CON_MOTIVO = {"bloqueada", "descartada"}
 ESTADOS_FASE = ["pendiente", "en curso", "cerrada"]
@@ -99,7 +106,7 @@ def comprobar_cabeceras() -> None:
     if not check.is_file():
         return
     try:
-        r = subprocess.run([sys.executable, str(check), "--git"], capture_output=True, text=True, timeout=120)
+        r = subprocess.run([sys.executable, str(check), "--git"], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
     except (OSError, subprocess.SubprocessError):
         return
     errores = [l[7:] for l in r.stdout.splitlines() if l.startswith("ERROR")]
@@ -219,7 +226,7 @@ def errores_de(texto: str) -> tuple[int, list[str]]:
         f.write(texto)
         ruta = f.name
     try:
-        r = subprocess.run([sys.executable, str(check), ruta], capture_output=True, text=True, timeout=60)
+        r = subprocess.run([sys.executable, str(check), ruta], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
         return r.returncode, [l for l in r.stdout.splitlines() if l.startswith("ERROR")]
     finally:
         os.unlink(ruta)

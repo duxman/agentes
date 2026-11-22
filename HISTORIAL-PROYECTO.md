@@ -69,6 +69,7 @@ Este documento resume todo lo que se hizo en el proyecto «Agentes» de claude.a
 | 2.6.0 | Modos con barra: `/orquestador` y `/poc`, los dos instalados a la vez; el Programador ligero pasa a ser el agente **PoC** (`poc`), con las mismas tecnologías que el equipo completo (también ORDS, PL/SQL y Arduino); hook `sesion` y `tools/modo.py` (fase 45). |
 | 2.7.0 | Acceso en la empresa (fase 46): Entra ID a través de SAP APIM, mínimo privilegio y aislamiento de datos por cliente y sección (`acceso-empresa.instructions.md`); solo bajo petición («Acceso de empresa: sí»); 13.ª área SEG y `check_seguridad_codigo.py --acceso-empresa`. |
 | 2.8.0 | Experto en bases de datos (fase 47): `experto-bd`, instrucciones `datos-modelado`, `datos-nosql`, `datos-series-temporales` y `datos-versionado` (Liquibase), `check_modelo_datos.py`, `tools/linea_base.py` (línea base de solo estructura, solo por petición expresa) y canal `consulta-datos`; la base existente no se reestructura. Después, `PLAN-ESTABILIZACION.md`: congelación de funciones hasta la prueba real. |
+| 2.8.1 | Salida en UTF-8 en Windows (fase 48): los scripts que imprimen fuera de cp1252 fallaban con la salida en una tubería; primera corrección del uso real tras la congelación. |
 
 ---
 

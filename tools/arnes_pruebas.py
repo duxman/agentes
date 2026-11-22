@@ -46,6 +46,13 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+# Windows: con la salida en una tubería Python usa cp1252 y un «→» rompe el script; se fuerza UTF-8, como en guardia.py.
+for _flujo in (sys.stdout, sys.stderr):
+    try:
+        _flujo.reconfigure(encoding="utf-8")
+    except (AttributeError, ValueError, OSError):
+        pass
+
 PASA, FALLA, BLOQUEADO, NO_EJECUTADO, PENDIENTE = "pasa", "falla", "bloqueado", "no ejecutado", "pendiente manual"
 FUERA, APLAZADO = "fuera de ámbito", "aplazado"
 SIN_VEREDICTO = {FUERA, APLAZADO}
@@ -137,7 +144,7 @@ class Contexto:
         texto = orden if isinstance(orden, str) else " ".join(map(str, orden))
         self.paso(f"ejecuto: {texto}")
         try:
-            r = subprocess.run(orden, shell=isinstance(orden, str), capture_output=True, text=True,
+            r = subprocess.run(orden, shell=isinstance(orden, str), capture_output=True, text=True, encoding="utf-8", errors="replace",
                                timeout=timeout, cwd=cwd)
         except FileNotFoundError as e:
             raise Bloqueo(f"no se encuentra el programa: {e}") from e
@@ -446,7 +453,7 @@ def _num_fase(fase: str) -> int:
 
 def _git_version() -> str:
     try:
-        r = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, timeout=5)
+        r = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=5)
         return r.stdout.strip() if r.returncode == 0 else ""
     except (OSError, subprocess.SubprocessError):
         return ""

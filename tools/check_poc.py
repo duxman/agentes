@@ -25,6 +25,13 @@ import sys
 import unicodedata
 from pathlib import Path
 
+# Windows: con la salida en una tubería Python usa cp1252 y un «→» rompe el script; se fuerza UTF-8, como en guardia.py.
+for _flujo in (sys.stdout, sys.stderr):
+    try:
+        _flujo.reconfigure(encoding="utf-8")
+    except (AttributeError, ValueError, OSError):
+        pass
+
 # Campos de la ficha: nombre normalizado (sin tildes, minúsculas) → nombre que se muestra.
 OBLIGATORIOS = {"pregunta": "Pregunta", "exito": "Éxito", "caduca": "Caduca", "datos": "Datos",
                 "seguridad": "Seguridad", "tecnologia": "Tecnología", "estado": "Estado"}
