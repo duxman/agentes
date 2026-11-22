@@ -670,7 +670,7 @@
   "comandos": {
     "_leeme": "Autonomía graduada, decidida por proyecto. Con «autorizar_perfil»: true (por defecto desde la 1.8.3), las órdenes del perfil de cada rol (compilar, probar, validadores de tools/ y git local: init, add, commit) se ejecutan sin preguntar si coinciden (un «*» final admite argumentos); encadenadas con «&&» o «;» valen si cada trozo está autorizado o es de solo lectura. Con false, se pregunta siempre, salvo lo que esté en .agentes/autorizados.json. Lo de «siempre_preguntar» se pregunta en cualquier caso.",
     "autorizar_perfil": true,
-    "_lectura": "Con «autorizar_lectura»: true, las órdenes de solo lectura de «lectura» no preguntan si todo lo que nombran queda dentro del repositorio o del directorio temporal, aunque vayan encadenadas (&&, ;, |) con otras de lectura o autorizadas. Con variables, $(…), bucles, <, o una redirección a un archivo del repositorio, se pregunta. Los secretos siguen bloqueados. «git» solo en status, log, diff, show, ls-files y rev-parse; «find» sin -exec ni -delete; «sed» solo «-n N,Mp». Con false, toda orden pregunta salvo las autorizadas.",
+    "_lectura": "Con «autorizar_lectura»: true, las órdenes de solo lectura de «lectura» no preguntan si todo lo que nombran queda dentro del repositorio o del directorio temporal, aunque vayan encadenadas (&&, ;, |) con otras de lectura o autorizadas. Con variables, $(…), bucles, <, o una redirección a un archivo del repositorio, se pregunta. Los secretos siguen bloqueados. «git» solo en status, log, diff, show, ls-files y rev-parse; «find» sin -exec ni -delete; «sed» solo «-n N,Mp» (o varios rangos «N,Mp;P,Qp»); «awk» sin system, getline, tuberías, ENVIRON ni print a archivo, y sin -f; «which» solo con nombres. Un «$» entre comillas simples es literal («grep -v '^$'» es lectura). «..» vale si la ruta, resuelta desde el directorio de cada trozo (tras los cd), sigue dentro del repositorio. Con false, toda orden pregunta salvo las autorizadas.",
     "autorizar_lectura": true,
     "lectura": [
       "cd",
@@ -696,7 +696,9 @@
       "cut",
       "tr",
       "sed",
-      "git"
+      "git",
+      "awk",
+      "which"
     ],
     "perfil": {
       "java": [

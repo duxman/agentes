@@ -891,6 +891,55 @@ class Guardia(unittest.TestCase):
         ultima = json.loads(conv.read_text(encoding="utf-8").splitlines()[-1])
         self.assertEqual((ultima["tipo"], ultima["de"], ultima["a"]), ("entrega", "cuestionador-tecnico", "orquestador"))
 
+    def test_lecturas_de_la_poc_apex(self):
+        """1.9.x: órdenes de lectura de la PoC de APEX que preguntaban o se bloqueaban sin motivo."""
+        d = self.r.dir
+        (d / ".claude" / "skills" / "apex" / "router").mkdir(parents=True, exist_ok=True)
+        (d / "doc").mkdir(exist_ok=True)
+        (d / "doc" / "a.html").write_text("x\n", encoding="utf-8")
+        rol = "poc"
+        si = [
+            "awk 'NR>156 && length($0)<400' doc/a.html | grep -n -i \"ritmo\\|ticket\" | head -50",
+            "awk 'NR>1' doc/a.html | sed -n '45,56p;88,128p;195,240p'",
+            "awk -F, '{print $1}' doc/a.html",
+            "grep -n \"ritmo\\|35\\b\" doc/a.html | grep -v '^\\s*$' | head -60",
+            "grep -A 3 -e foo doc/a.html",
+            f"cd {d.as_posix()}/.claude/skills/apex && sed -n 43,46p ../../../doc/a.html; ls router",
+            "which sql apex",
+            'echo "rc=$?"',
+        ]
+        no = [
+            "awk '{system(\"rm x\")}' doc/a.html",
+            "awk '{print > \"src/x\"}' doc/a.html",
+            "awk '{print ENVIRON[\"HOME\"]}' doc/a.html",
+            "awk -f prog.awk doc/a.html",
+            "awk '{print | \"sh\"}' doc/a.html",
+            "grep -f lista doc/a.html",
+            "which /bin/sh",
+            "echo \"$HOME\"",
+            "grep -v \"^$PATH\" doc/a.html",
+            "SQLCL_BIN=x py -3 tools/apex_validar.py apex/a",
+            "cp -r .claude/skills/apex apex/copia",        # copiar DESDE .claude no se bloquea, pero cp pregunta
+        ]
+        for orden in si:
+            self.caso(rol, claude("Bash", command=orden), "permitir")
+        for orden in no:
+            self.caso(rol, claude("Bash", command=orden), "preguntar")
+        for orden in ["cp doc/a.html .claude/settings.json", "cp -t .claude doc/a.html", "cd .claude && cp ../doc/a.html x",
+                      "cd doc && sed -n 1,2p ../../fuera.txt", "cat ../fuera.txt", "echo x > .claude/x"]:
+            self.caso(rol, claude("Bash", command=orden), "bloquear")
+        _, texto = self.r.llamar(rol, claude("Bash", command="SQLCL_BIN=x py -3 tools/apex_validar.py apex/a"))
+        self.assertIn("asignación de variable", texto)
+        # la pregunta al usuario lleva la finalidad que da el agente, no la orden críptica
+        _, texto = self.r.llamar(rol, claude("Bash", command="py -3 -c \"import json;print(1)\"",
+                                             description="Contar los apartados de doc/poc/datos.json"))
+        razon = json.loads(texto)["hookSpecificOutput"]["permissionDecisionReason"]
+        self.assertIn("Para qué: Contar los apartados de doc/poc/datos.json", razon)
+        self.assertIn("Por qué pregunto:", razon)
+        self.assertNotIn("import json", razon)
+        _, texto = self.r.llamar(rol, claude("Bash", command="py -3 -c \"print(1)\""))
+        self.assertIn("el agente no lo ha explicado", json.loads(texto)["hookSpecificOutput"]["permissionDecisionReason"])
+
     def test_ordenes_de_la_sesion_real(self):
         """T-30: comprobar la identidad de Git, y un texto que menciona la subida no es la subida."""
         rol = "programador-oracle"

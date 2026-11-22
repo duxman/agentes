@@ -3,11 +3,13 @@
 
     py -3 tools/apex_validar.py apex/<alias>
 
-Versión 1.0.0 · 2026-11-22
+Versión 1.1.0 · 2026-11-22
 Función: equivalente para Windows (cmd, sin bash) del script oficial
 `apexlang-compile/scripts/validate-apex-app.sh` de las skills de Oracle. Arranca SQLcl con /nolog, ejecuta
 `apex validate -input "<carpeta>"` y da la validación por buena solo si SQLcl escribe «Validation successful»
 (SQLcl puede informar de errores de APEXlang y aun así salir con 0).
+SQLcl se arranca siempre en inglés (-Duser.language=en): con Windows en español sus mensajes salen traducidos y
+«Validation successful» no aparecería aunque la aplicación valide.
 
 SQLcl: la variable de entorno SQLCL_BIN con la ruta del ejecutable o, si no está, `sql` del PATH (26.1.2 o posterior).
 No conecta a ninguna base de datos ni cambia nada: por eso el perfil «oracle» de la política la autoriza.
@@ -23,6 +25,7 @@ import sys
 from pathlib import Path
 
 EXITO = "Validation successful"
+INGLES = "-Duser.language=en -Duser.country=US"   # el texto de EXITO solo sale así
 PROHIBIDOS = ('"', "\\", "\n", "\r")   # cerrarían la cadena o abrirían otra orden de SQLcl
 
 
@@ -56,7 +59,9 @@ def main() -> int:
         return 2
     entrada = f'apex validate -input "{ruta}"\nexit\n'
     try:
-        r = subprocess.run([orden, "/nolog"], input=entrada, capture_output=True, text=True,
+        entorno = dict(os.environ)
+        entorno["JAVA_TOOL_OPTIONS"] = (entorno.get("JAVA_TOOL_OPTIONS", "") + " " + INGLES).strip()
+        r = subprocess.run([orden, "/nolog"], input=entrada, capture_output=True, text=True, env=entorno,
                            encoding="utf-8", errors="replace", timeout=600)
     except (OSError, subprocess.TimeoutExpired) as e:
         print(f"No se pudo ejecutar SQLcl: {e}", file=sys.stderr)

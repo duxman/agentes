@@ -133,6 +133,18 @@ def coincide(rel: str, patrones) -> bool:
 
 BASE = RAIZ  # directorio de trabajo de la llamada; se fija en decidir()
 EXTRA: dict = {}  # datos de la llamada horizontal que van al registro (canal, referencia, ronda)
+PENDIENTE = ""  # por qué se pregunta una orden: va en el motivo del registro y en lo que ve el usuario
+RAZON_USUARIO = ""  # texto de la pregunta al usuario cuando no basta el motivo técnico
+CAMPOS_FINALIDAD = ("description", "explanation", "goal", "purpose")  # Bash de Claude Code, terminal de Copilot
+
+
+def finalidad(entrada: dict) -> str:
+    """Para qué quiere el agente la orden, en sus palabras (campo «description» o «explanation»), recortado."""
+    for k in CAMPOS_FINALIDAD:
+        v = entrada.get(k)
+        if isinstance(v, str) and v.strip():
+            return ocultar(re.sub(r"\s+", " ", v).strip())[:300]
+    return ""
 
 
 def relativa(ruta: str, base: Path | None = None) -> str:
@@ -481,7 +493,13 @@ def comprobar_campos(rol: str, modo: str, rel: str, nombre: str, entrada: dict) 
 # ambigüedad y CADA trozo es una orden autorizada o una orden de solo lectura cuyas rutas quedan dentro
 # del repositorio o del directorio temporal. Todo lo demás (variables, $(…), bucles, <, &) se pregunta.
 LECTURA_DEFECTO = ["cd", "pwd", "echo", "true", "ls", "cat", "head", "tail", "wc", "du", "stat", "file", "diff", "cmp",
-                   "sha256sum", "md5sum", "grep", "find", "sort", "uniq", "cut", "tr", "sed", "git"]
+                   "sha256sum", "md5sum", "grep", "find", "sort", "uniq", "cut", "tr", "sed", "git", "awk", "which"]
+# awk solo lee si su programa no ejecuta nada, no escribe en archivos ni lee el entorno
+AWK_PROHIBIDO = re.compile(r"\bsystem\b|\bgetline\b|\|&?|\bENVIRON\b|\bPROCINFO\b|\bprintf?\b[^;{}]*>|\bclose\b|@include|@load")
+AWK_OPCIONES_PROHIBIDAS = {"-f", "-i", "-l", "-E", "--file", "--include", "--load", "--exec", "-o", "--pretty-print",
+                           "-d", "--dump-variables", "-p", "--profile"}
+GREP_CON_VALOR = {"-A", "-B", "-C", "-m", "--max-count", "--context", "--after-context", "--before-context"}
+SED_RANGOS = re.compile(r"\d+(,\d+)?p(;\d+(,\d+)?p)*;?")
 GIT_LECTURA = {"status", "log", "diff", "show", "ls-files", "rev-parse"}
 GIT_CONFIG_LECTURA = {"--get", "--get-all", "--get-regexp", "--list", "-l"}
 FIND_PROHIBIDO = {"-exec", "-execdir", "-ok", "-okdir", "-delete", "-fprint", "-fprint0", "-fprintf", "-fls"}
@@ -511,7 +529,8 @@ def _temporales() -> list[str]:
 
 def ruta_legible(ruta: str, base: Path, temporal: bool = True, repo: bool = True) -> bool:
     """La ruta (de una orden) queda dentro del repositorio o del directorio temporal, sin trucos."""
-    if not ruta or any(c in ruta for c in "$~`") or ".." in re.split(r"[\\/]", ruta):
+    # «..» se admite: realpath lo resuelve (también los enlaces) y lo que cuenta es dónde acaba la ruta
+    if not ruta or any(c in ruta for c in "$~`"):
         return False
     p = Path(ruta_shell(ruta))
     if not p.is_absolute():
@@ -528,11 +547,16 @@ def ruta_legible(ruta: str, base: Path, temporal: bool = True, repo: bool = True
 def trocear(orden: str):
     """Trocea una orden de shell en [(argumentos, destinos de redirección)] o None si no se puede asegurar.
 
-    Separa por &&, ||, ; y |. No admite $(…), comillas invertidas, <, &, paréntesis, saltos de línea ni
-    asignaciones de variables: ante cualquiera de ellos devuelve None y la orden se pregunta.
+    Separa por &&, ||, ; y |. No admite $(…), comillas invertidas, <, &, paréntesis, saltos de línea, variables
+    ($VAR, ${…}; «$?» sí) fuera de comillas simples ni asignaciones de variables: ante cualquiera de ellos devuelve
+    None y la orden se pregunta. Dentro de comillas simples todo es literal («grep -v '^\\s*$'» se trocea).
     """
     trozos, args, redirs = [], [], []
     buf, hay, comilla, espera_redir, i, n = "", False, "", False, 0, len(orden)
+
+    def expande(j: int) -> bool:
+        """«$VAR», «${…}», «$1»… fuera de comillas simples: el valor no se puede comprobar. «$?» y un «$» suelto, sí."""
+        return orden[j] == "$" and j + 1 < n and re.match(r"[A-Za-z_{0-9@*#!$-]", orden[j + 1]) is not None
 
     def soltar():
         nonlocal buf, hay, espera_redir
@@ -560,7 +584,7 @@ def trocear(orden: str):
         elif comilla == '"':
             if c == '"':
                 comilla = ""
-            elif c == "`" or orden.startswith("$(", i):
+            elif c == "`" or orden.startswith("$(", i) or expande(i):
                 return None
             elif c == "\\" and i + 1 < n and orden[i + 1] in '"\\$`':
                 buf += orden[i + 1]
@@ -575,7 +599,7 @@ def trocear(orden: str):
             i += 1
         elif c in " \t":
             soltar()
-        elif c in "`\n\r<()" or orden.startswith("$(", i):
+        elif c in "`\n\r<()" or orden.startswith("$(", i) or expande(i):
             return None
         elif c == ";" or orden.startswith("&&", i) or c == "|":
             if not cerrar():
@@ -618,12 +642,35 @@ def es_lectura(args: list[str], base: Path, permitidas: set) -> bool:
     nombre, resto = args[0], args[1:]
     if nombre not in permitidas:
         return False
-    if any("$" in x.replace("$?", "") or "`" in x for x in args):
-        return False  # variables: podrían volcar el entorno o cambiar la ruta
+    # las variables ya las descarta trocear(): un «$» que llega aquí es literal (entre comillas simples o «$?»)
     if nombre == "cd":
         return len(resto) == 1 and ruta_legible(resto[0], base, temporal=False)
     if nombre in {"echo", "true", "pwd"}:
         return True
+    if nombre == "which":  # solo nombres de programas: no lee archivos
+        return bool(resto) and all(not any(c in a for c in "/\\") for a in resto)
+    if nombre == "awk":
+        # opciones permitidas: -F sep, -v var=valor; luego el programa y los archivos (que se comprueban abajo)
+        i = 0
+        while i < len(resto) and resto[i].startswith("-") and resto[i] != "-":
+            op = resto[i]
+            if op in AWK_OPCIONES_PROHIBIDAS or op.startswith(("--file", "--include", "--load", "--exec", "-f", "-i", "-l")):
+                return False
+            if op in {"-F", "-v"}:
+                i += 1
+                if op == "-v" and (i >= len(resto) or AWK_PROHIBIDO.search(resto[i])):
+                    return False
+            elif op.startswith("-v") and AWK_PROHIBIDO.search(op):
+                return False
+            elif not (op.startswith("-F") or op.startswith("-v")):
+                return False
+            i += 1
+        if i >= len(resto) or AWK_PROHIBIDO.search(resto[i]):
+            return False
+        resto = resto[i + 1:]
+        if any(re.match(r"^[A-Za-z_]\w*=", a) for a in resto):
+            return False  # asignaciones entre archivos: mejor preguntar
+        return all(ruta_legible(a.rstrip("/\\") or a, base) for a in resto)
     if nombre == "git":
         if resto and resto[0] == "config":
             # solo consultar: «git config --get user.name», «git config --list»; nunca escribir ni leer otro archivo
@@ -637,13 +684,40 @@ def es_lectura(args: list[str], base: Path, permitidas: set) -> bool:
     if nombre == "sort" and any(a == "-o" or a.startswith(("-o", "--output")) for a in resto):
         return False
     if nombre == "sed":
-        if len(resto) < 2 or resto[0] != "-n" or not re.fullmatch(r"\d+(,\d+)?p", resto[1]):
-            return False
+        if len(resto) < 2 or resto[0] != "-n" or not SED_RANGOS.fullmatch(resto[1]):
+            return False  # solo «sed -n N,Mp» o varios rangos «N,Mp;P,Qp»
         resto = resto[2:]
     if nombre == "tr":
         return True  # solo conjuntos de caracteres: no nombra archivos
     if nombre == "uniq":  # su segundo argumento sería un archivo de salida
         return all(a.startswith("-") and "/" not in a and "\\" not in a for a in resto)
+    if nombre == "grep":
+        # el patrón no es una ruta: el primer argumento que no es opción, o los valores de -e
+        quitar, i, con_e = set(), 0, False
+        while i < len(resto):
+            a = resto[i]
+            if a == "--":
+                break
+            if a in {"-e", "--regexp"} and i + 1 < len(resto):
+                quitar.add(i + 1)
+                con_e = True
+                i += 2
+                continue
+            if a in GREP_CON_VALOR:
+                quitar.add(i + 1)  # «-A 3», «-m 5»: el valor no es el patrón ni una ruta
+                i += 2
+                continue
+            if a.startswith("--regexp="):
+                quitar.add(i)
+                con_e = True
+            if a in {"-f", "--file"} or a.startswith("--file="):
+                return False  # patrones de un archivo: mejor preguntar
+            i += 1
+        if not con_e:
+            libres = [j for j, a in enumerate(resto) if j not in quitar and not a.startswith("-")]
+            if libres:
+                quitar.add(libres[0])
+        resto = [a for j, a in enumerate(resto) if j not in quitar]
     for a in resto:
         if a.startswith("-") and not re.fullmatch(r"-\d+", a):
             valor = a.split("=", 1)[1] if "=" in a else ""
@@ -678,15 +752,42 @@ def relativa_al_repo(arg: str) -> str:
     return arg if rel.startswith("..") else rel.replace("\\", "/")
 
 
+def que_es(args: list[str]) -> str:
+    """Por qué no pasa sola una parte de la orden, en palabras que se entienden sin leer la orden."""
+    nombre = re.sub(r"(?i)\.(exe|cmd|bat)$", "", os.path.basename(args[0]))
+    resto = args[1:]
+    if nombre.lower() in {"py", "python", "python3", "node", "perl", "ruby"} and any(a in {"-c", "-e"} for a in resto):
+        return f"ejecuta código escrito en la propia orden ({nombre} {'-c' if '-c' in resto else '-e'})"
+    if nombre.lower() in {"powershell", "pwsh", "cmd", "bash", "sh"}:
+        return f"abre otro intérprete ({nombre})"
+    if nombre.lower() in {"py", "python", "python3"} and resto:
+        script = next((a for a in resto if not a.startswith("-")), "")
+        return f"ejecuta el script «{script}», que no está en el perfil ni en autorizados.json" if script else \
+            f"ejecuta {nombre}, que no está autorizado"
+    if any(c in args[0] for c in "/\\"):
+        return f"ejecuta un programa por su ruta ({os.path.basename(args[0])}), que no está autorizado"
+    if nombre in LECTURA_DEFECTO:
+        return f"«{nombre}» lee o nombra algo fuera del repositorio, o usa opciones que pueden escribir"
+    return f"«{nombre}» no está autorizada ni es de solo lectura"
+
+
 def orden_compuesta_autorizada(orden: str, autorizados: list[str], cfg: dict) -> bool:
+    global PENDIENTE
     trozos = trocear(orden)
     if not trozos:
+        if re.search(r"(?:^|&&|;|\|)\s*[A-Za-z_]\w*=\S", sin_textos(orden)):
+            PENDIENTE = ("lleva una asignación de variable delante (VAR=…): el valor podría cambiar qué se ejecuta. "
+                         "La variable se define fuera del agente (entorno del usuario o de la configuración)")
+        else:
+            PENDIENTE = ("lleva variables, bucles, subórdenes $(…), < o &: no se puede comprobar de antemano qué leerá "
+                         "o escribirá")
         return False
     lectura = set(cfg.get("lectura", LECTURA_DEFECTO)) if cfg.get("autorizar_lectura") else {"cd", "echo", "true"}
     base = BASE
     for args, redirs in trozos:
         for destino in redirs:
             if destino not in NULOS and not ruta_legible(destino, base, repo=False):
+                PENDIENTE = f"redirige a «{destino}»"
                 return False  # redirigir a un archivo del repositorio sería escribir saltándose las zonas
         if es_lectura(args, base, lectura):
             if args[0] == "cd":
@@ -699,6 +800,7 @@ def orden_compuesta_autorizada(orden: str, autorizados: list[str], cfg: dict) ->
             if texto == a or (a.endswith("*") and texto.startswith(prefijo)):
                 break
         else:
+            PENDIENTE = que_es(args)
             return False
     return True
 
@@ -720,6 +822,79 @@ def sin_textos(orden: str) -> str:
     return re.sub(r"'[^']*'|\"(?:[^\"\\]|\\.)*\"", cambiar, orden)
 
 
+ESCRIBEN_TODO = {"mv", "rm", "rmdir", "touch", "chmod", "chown", "truncate", "tee", "mkdir", "unlink", "ln", "shred"}
+ESCRITURA_POWERSHELL = re.compile(r"(?i)Set-Content|Out-File|Remove-Item|Move-Item|Copy-Item|Add-Content|New-Item")
+
+
+def _seguir_cd(args: list[str], base: Path) -> Path:
+    if args[0] == "cd" and len(args) == 2:
+        p = Path(ruta_shell(args[1]))
+        return p if p.is_absolute() else base / p
+    return base
+
+
+def destinos_escritura(trozos) -> list[Path] | None:
+    """Rutas en las que escribe una orden troceada (destino de cp, archivos de mv/rm/touch…, redirecciones).
+    None si no se puede saber con seguridad: entonces se juzga la orden entera, como antes."""
+    if not trozos:
+        return None
+    base, salida = BASE, []
+    for args, redirs in trozos:
+        nombre = re.sub(r"(?i)\.exe$", "", os.path.basename(args[0]))
+        if ESCRITURA_POWERSHELL.search(" ".join(args)):
+            return None
+        sueltos = [a for a in args[1:] if not a.startswith("-")]
+        if nombre == "cp":
+            if any(a.startswith("--target-directory") or re.match(r"^-[A-Za-z]*t", a) for a in args[1:]):
+                return None  # «-t destino»: el destino no es el último argumento
+            elegidos = sueltos[-1:]
+        elif nombre in ESCRIBEN_TODO or (nombre == "sed" and any(a.startswith(("-i", "--in-place")) for a in args[1:])):
+            elegidos = sueltos
+        else:
+            elegidos = []
+        for r in (x for x in redirs if x not in NULOS):
+            elegidos.append(r)
+        for e in elegidos:
+            q = Path(ruta_shell(e))
+            salida.append(q if q.is_absolute() else base / q)
+        base = _seguir_cd(args, base)
+    return salida
+
+
+def toca_protegido(destino: Path, nucleo: str, patron: str, politica: dict) -> bool:
+    if re.search(r"(?<![\w.\-])" + re.escape(nucleo) + r"(?![\w.\-])", str(destino).replace("\\", "/")):
+        return True
+    try:
+        rel = Path(os.path.realpath(destino)).relative_to(Path(os.path.realpath(RAIZ))).as_posix()
+    except ValueError:
+        return False
+    return coincide(rel, [patron])
+
+
+def sale_del_repositorio(orden: str, trozos) -> bool:
+    """Una ruta con «..» que acaba fuera del repositorio, o una ruta de sistema (/etc, ~/.ssh…).
+    Con la orden troceada, «..» se resuelve desde el directorio de cada trozo (tras los cd); si no, cualquier «..» cuenta."""
+    if re.search(r"(?:^|\s)(/|~)(?:etc|home|root|Users|\.ssh|\.aws)", orden):
+        return True
+    if not trozos:
+        return ".." in re.findall(r"(?:^|\s)(\.\.)(?:/|\\|\s|$)", orden)
+    base = BASE
+    for args, redirs in trozos:
+        for a in args[1:] + redirs:
+            valor = a.split("=", 1)[1] if a.startswith("-") and "=" in a else a
+            if ".." not in re.split(r"[\\/]", valor):
+                continue
+            q = Path(ruta_shell(valor))
+            q = q if q.is_absolute() else base / q
+            try:
+                if not _dentro(str(q), RAIZ):
+                    return True
+            except (OSError, ValueError):
+                return True
+        base = _seguir_cd(args, base)
+    return False
+
+
 def comprobar_orden(rol: str, entrada: dict, politica: dict) -> str:
     ordenes: list[str] = []
     recoger(entrada, set(CAMPOS_ORDEN), ordenes)
@@ -739,6 +914,8 @@ def comprobar_orden(rol: str, entrada: dict, politica: dict) -> str:
             raise Bloqueo(f"orden prohibida por el arnés (coincide con «{patron}»). Si hace falta, la ejecuta el usuario")
     sin_descriptores = re.sub(r"\d?>>?\s*(/dev/null|nul)\b|\d?>&\d", " ", orden, flags=re.I)
     escribe = re.search(r"((?<![-=<])>(?!=)|\btee\b|\bsed\s+-i|\bmv\b|\bcp\b|\brm\b|\bchmod\b|\btruncate\b|\btouch\b|Set-Content|Out-File|Remove-Item|Move-Item|Copy-Item)", sin_descriptores)
+    trozos = trocear(orden)
+    destinos = destinos_escritura(trozos) if escribe else []
     for p in politica["protegidos"] + politica["secretos"]:
         nucleo = p.replace("**/", "").replace("/**", "").replace("*", "").strip("/")
         if p in politica["protegidos"] and p.endswith("/**"):  # carpeta: «.git» no es «.gitignore»
@@ -746,9 +923,13 @@ def comprobar_orden(rol: str, entrada: dict, politica: dict) -> str:
         else:
             presente = nucleo in orden
         if len(nucleo) >= 3 and presente:
-            if p in politica["secretos"] or escribe:
+            if p in politica["secretos"]:
                 raise Bloqueo(f"la orden toca «{nucleo}», que está protegido o es un secreto")
-    if ".." in re.findall(r"(?:^|\s)(\.\.)(?:/|\\|\s|$)", orden) or re.search(r"(?:^|\s)(/|~)(?:etc|home|root|Users|\.ssh|\.aws)", orden):
+            # protegido: se bloquea si se escribe en él. Si la orden se puede trocear, solo cuentan los destinos
+            # (copiar DESDE .claude/skills es leer); si no, basta con que escriba algo en cualquier parte
+            if escribe and (destinos is None or any(toca_protegido(d, nucleo, p, politica) for d in destinos)):
+                raise Bloqueo(f"la orden toca «{nucleo}», que está protegido o es un secreto")
+    if sale_del_repositorio(orden, trozos):
         raise Bloqueo("la orden apunta fuera del repositorio")
     if re.search(r"(gestor_tareas|decision_auto)\.py", orden):  # la vía estructurada de las tareas: el rol declarado debe ser el que llama
         declarado = re.search(r"--rol[=\s]+[\"']?([\w-]+)", orden)
@@ -756,8 +937,12 @@ def comprobar_orden(rol: str, entrada: dict, politica: dict) -> str:
             raise Bloqueo(f"esa herramienta exige --rol {rol}: el rol declarado debe ser el que llama")
     cfg = politica.get("comandos", {})
     preguntar = cfg.get("siempre_preguntar_todo", []) if cfg.get("autorizar_todo") else cfg.get("siempre_preguntar", [])
-    if any(re.search(p, orden, re.I) for p in preguntar):
-        return "ask"
+    global PENDIENTE
+    PENDIENTE = ""
+    for p in preguntar:
+        if re.search(p, orden, re.I):
+            PENDIENTE = f"coincide con «siempre_preguntar» ({p})"
+            return "ask"
     datos = cargar(AUTORIZADOS, {"ordenes": []})
     autorizados = [a for a in datos.get("ordenes", []) if isinstance(a, str)]
     for lista in (datos.get("por_documento") or {}).values():
@@ -1167,7 +1352,7 @@ def ocultar(texto: str) -> str:
 
 def decidir(rol: str, llamada: dict) -> tuple[str, str, str]:
     """Devuelve (decisión, motivo, objetivo). decisión: bloquear | preguntar | permitir | sin_objecion."""
-    global BASE
+    global BASE, RAZON_USUARIO
     politica = cargar(POLITICA)
     BASE = Path(llamada["cwd"]).resolve() if isinstance(llamada.get("cwd"), str) and llamada["cwd"] else RAIZ
     if rol not in politica.get("roles", {}):
@@ -1202,7 +1387,16 @@ def decidir(rol: str, llamada: dict) -> tuple[str, str, str]:
         orden = ocultar(" ".join(str(entrada.get(k, "")) for k in CAMPOS_ORDEN).strip())
         if d == "allow":
             return "permitir", "orden autorizada (.agentes/autorizados.json, perfil o solo lectura)", orden
-        return "preguntar", "orden pendiente de autorización del usuario (proceso común, punto 6)", orden
+        motivo = "orden pendiente de autorización del usuario (proceso común, punto 6)"
+        fin = finalidad(entrada)
+        if fin:
+            EXTRA["para_que"] = fin
+        # lo que ve el usuario: para qué sirve (en palabras del agente) y por qué no pasa sola; la orden exacta ya la
+        # enseña el propio diálogo y queda en el registro
+        RAZON_USUARIO = (f"Para qué: {fin}" if fin else
+                         "Para qué: el agente no lo ha explicado (rechaza y pídele que diga en 1-2 líneas la finalidad)") + \
+                        f"\nPor qué pregunto: {PENDIENTE or 'no está autorizada'}"
+        return "preguntar", motivo + (f": {PENDIENTE}" if PENDIENTE else ""), orden
     if clase == "web":
         if not politica["roles"][rol].get("web", False):
             raise Bloqueo(f"el rol «{rol}» no accede a la web")
@@ -1426,7 +1620,8 @@ def main() -> int:
     registrar({**base, "decision": decision, "motivo": motivo, "objetivo": objetivo, **EXTRA, **({"uso": uso} if uso else {})})
     if decision in {"preguntar", "permitir"}:
         valor = "ask" if decision == "preguntar" else "allow"
-        razon = f"[arnés · {rol}] {motivo}: {objetivo}"
+        razon = f"[arnés · {rol}] {RAZON_USUARIO}" if decision == "preguntar" and RAZON_USUARIO else \
+            f"[arnés · {rol}] {motivo}: {objetivo}"
         # hookSpecificOutput: Claude Code y VS Code Local. Campos de primer nivel: harness Copilot (formato camelCase).
         print(json.dumps({"permissionDecision": valor, "permissionDecisionReason": razon,
                           "hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": valor,
