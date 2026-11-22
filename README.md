@@ -1,4 +1,4 @@
-# Equipo de agentes · paquete 2.3.0 (2026-11-21)
+# Equipo de agentes · paquete 2.4.0 (2026-11-22)
 
 Equipo de agentes de IA para desarrollar Java, Python y firmware Arduino de forma determinista, con un arnés que hace cumplir las reglas. Funciona en Claude Code y en VS Code (harness Local y harness Copilot). El equipo tiene diecisiete agentes (con el Analista funcional, el Diseñador de interfaz, los programadores de frontend y Power Automate y el comité de decisión). Para pedir algo nuevo, rellena `ejemplos/plantilla-peticion.md`.
 
@@ -27,4 +27,4 @@ python tools/instalar_agentes.py <repositorio> --claude --ligero   # modo ligero
 
 ## Carpetas
 
-`copilot/` (agentes, instrucciones y hooks → `.github/`) · `claude-code/` (Claude Code → raíz) · `raiz/` (política del arnés y ajustes de VS Code → raíz) · `tools/` (herramientas) · `claude/` (skills del chat de Claude) · `ejemplos/` (documentos de ejemplo usados por las pruebas).
+`copilot/` (agentes, instrucciones y hooks → `.github/`) · `claude-code/` (Claude Code → raíz) · `raiz/` (política del arnés y ajustes de VS Code → raíz) · `tools/` (herramientas) · `claude/` (skills del chat de Claude) · `ejemplos/` (documentos de ejemplo usados por las pruebas) · `estilo/` (temas corporativos: HTML, Bootstrap y APEX) · `skills/oracle-apex/` (skills oficiales de Oracle para APEXlang, se instalan con `--oracle`).

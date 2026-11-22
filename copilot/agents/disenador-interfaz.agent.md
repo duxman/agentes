@@ -42,7 +42,7 @@ La guía completa (`.agentes/estilo/CENCORA-STYLE-GUIDE.md`) solo si necesitas u
 2. Nombra componentes del tema (`.cen-*`, `.btn`, `.card`), no colores ni medidas.
 3. Dos criterios por pantalla que decidan: **una sola acción primaria** y **todos los estados** (vacío, cargando, error, éxito).
 4. Los mensajes de error y los textos de botón, exactos: el Probador los usa como resultado esperado.
-5. Si el proyecto es APEX, la especificación declara «AH-APEX» y no propones estos CSS.
+5. Si el proyecto es APEX, la especificación declara «cencora-apex» (o el estilo de empresa que declare el `CLAUDE.md` del proyecto) y nombras componentes y opciones de plantilla de Universal Theme, no CSS propio.
 6. Pasa por el **Cuestionador técnico** si el desarrollo es relevante (dos rondas como máximo).
 
 ## Entrega

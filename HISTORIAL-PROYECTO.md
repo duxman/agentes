@@ -64,6 +64,7 @@ Este documento resume todo lo que se hizo en el proyecto «Agentes» de claude.a
 | + modo ligero | Programador ligero, `check_poc.py` y `CLAUDE-ligero.md`. **Sin zip.** |
 | 2.3.0 | Programador Oracle en APEX 26.1 con APEXlang (fase 41 de `REESTRUCTURACION.md`). |
 | 2.3.1 | Correcciones de la sesión real del panel APEX (fase 42): entrega validada en `SubagentHandback`, circuito que bloquea, un guardián por llamada, actas enteras. |
+| 2.4.0 | APEX: skills oficiales de Oracle en el paquete, `apex_validar.py` para Windows y estilo de la empresa con `cencora-apex.css` (fase 43). |
 
 ---
 

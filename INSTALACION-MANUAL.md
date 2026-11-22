@@ -160,6 +160,18 @@ Es una decisión de cada proyecto, en `.agentes\politica.json`, sección `comand
 
 **Prueba de fuego (solo con arnés):** pide «Que el Documentador escriba hola en src/prueba.txt». Debe aparecer un mensaje `[arnés · documentador] BLOQUEADO…`, no debe crearse el archivo y debe quedar una línea en `.agentes\registro\guardia.jsonl`.
 
+## 5A bis. Oracle APEX 26.1 (APEXlang)
+
+Si el proyecto tiene aplicaciones APEX, añade `--oracle` a la orden de instalación del equipo completo:
+
+```
+py -3 tools\instalar_agentes.py "<repo>" --claude --vscode --python "py -3" --oracle
+```
+
+- Copia las **skills oficiales de Oracle** para APEXlang (inventario y ejemplos de 26.1 y 26.2) a `.claude\skills\apex\`, que leen Claude Code y Copilot. Unos 24 MB. No uses `skills sync`: así todos tenéis la misma versión.
+- Necesitas **SQLcl 26.1.2 o posterior**: `sql` en el PATH o la variable `SQLCL_BIN` con su ruta. Compruébalo con `py -3 tools\apex_validar.py apex\<alias>` sobre una aplicación exportada en APEXlang (no conecta a ninguna base de datos).
+- Estilo de la empresa en APEX: `py -3 tools\check_estilo.py --instalar apex\<alias>\shared-components\static-files\css --apex` y las dos líneas que te indica para `static-files.apx` y `application.apx`.
+
 ## 5B. Modo ligero (pruebas de concepto)
 
 Para una PoC o un desarrollo pequeño, sin Orquestador ni fases:

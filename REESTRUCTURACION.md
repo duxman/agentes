@@ -1092,3 +1092,16 @@ Primera sesión real con el equipo completo y subagentes en segundo plano (proye
 - **Fichas:** también sale el hook de `programador-ligero.md` (2.2.0); `settings-ligero.json` ya lleva el global.
 - **Actualizar un proyecto:** instalar con `--forzar` (fichas de agente sin hook y guardián nuevo) y llevar a su `.agentes/politica.json` el patrón nuevo de `git config` en `comandos_prohibidos`.
 - **Queda para el usuario o para decidir:** que el arnés haga cumplir «Ejecuta: usuario» en una ficha (hoy no existe ese campo en la plantilla de tareas); si `git commit` debe preguntar con el perfil por defecto (hoy solo pregunta con `autorizar_todo`); que los agentes sin Bash no reciban la orden de ejecutar `check_*.py` (lo hace el Orquestador).
+
+## Fase 43 · APEX: skills oficiales, validación en Windows y estilo de la empresa (2.4.0)
+
+Decidido por el usuario el 2026-11-22: se queda en **26.1** y se actualizará más adelante; las skills de Oracle se **copian en el paquete**; APEX lleva **el estilo de la empresa (o el que pase el usuario) igual que Bootstrap**.
+
+- **Skills oficiales:** `skills/oracle-apex/apex/`, copia sin cambios de `github.com/oracle/skills` (commit `a1b5740`, 2026-11-18, licencia UPL incluida): router, compile, deploy e inventario y ejemplos de 26.1 y 26.2 (unos 24 MB). `instalar_agentes.py --oracle` las copia a `.claude/skills/apex/`, que leen Claude Code y Copilot; no va con `--ligero`. Origen y actualización en `skills/oracle-apex/LEEME.md`.
+- **Regla de uso** (`oracle-apex`): antes de escribir un `.apx` se lee el inventario de la versión; lo que no está en él no se escribe. Si no se sabe la versión, 26.1 (el router de Oracle propone 26.2: aquí no).
+- **`tools/apex_validar.py`:** sustituye en Windows al `validate-apex-app.sh` de Oracle (bash). SQLcl con `/nolog`, sin conexión; solo vale la salida «Validation successful». Autorizado en el perfil `oracle` de la política; importar sigue preguntando.
+- **`estilo/cencora-apex.css`:** capa sobre Universal Theme con Vita que pasa las variables `--ut-*` (paleta, Arial, regiones, esquinas, foco) a los tokens `--cen-*` y pone la cabecera violeta. Se instala con `check_estilo.py --instalar … --apex` como archivo estático y se carga en `application.apx` (`css { fileUrls: #APP_FILES#css/cencora-apex.css }`). `check_estilo.py` revisa `application.apx` y no deja tocar la copia. Sin colores en Theme Roller ni CSS en línea. Sustituye a la regla anterior («APEX usa AH-APEX y no estos CSS»); un estilo de empresa que pase el usuario se incorpora del mismo modo y, mientras, manda el que declare el `CLAUDE.md` del proyecto.
+- **Fichas:** Programador Oracle (skills, validación y estilo) y Diseñador de interfaz (estilo «cencora-apex»).
+- **Pruebas:** `test_guardia.py` comprueba que `apex_validar.py` se permite con el perfil y que `apex import` pregunta; `revisar_paquete.py` suma una comprobación: estilo APEX, validador con un SQLcl simulado (vale, falla y falta la carpeta) y skills presentes.
+- **Sin probar:** con una instancia APEX 26.1 y SQLcl reales. Las variables `--ut-*` salen de la documentación de Universal Theme y de las skills de Oracle; la clase `.t-Header`, de la aplicación de referencia: se verifican al aplicar el estilo por primera vez.
+

@@ -1,5 +1,5 @@
 ---
-applyTo: "**/*.css, **/*.scss, **/*.html, **/*.htm, **/*.jsx, **/*.tsx, **/*.vue, **/*.jsp, **/*.ftl, **/templates/**, **/static/**, doc/interfaz/**"
+applyTo: "**/*.css, **/*.scss, **/application.apx, **/theme.apx, **/*.html, **/*.htm, **/*.jsx, **/*.tsx, **/*.vue, **/*.jsp, **/*.ftl, **/templates/**, **/static/**, doc/interfaz/**"
 name: "Interfaz: estilo corporativo Cencora"
 description: "Use when building, specifying or reviewing a web user interface (pantallas, plantillas, CSS, Bootstrap, React/Vue): tokens de color y Arial obligatorios, hoja cencora-theme.css o cencora-bootstrap.css sin editar, composición de pantallas, accesibilidad AA, instalación del tema, validador check_estilo y especificación de interfaz en doc/interfaz/."
 ---
@@ -10,7 +10,7 @@ Toda interfaz web que genera el equipo lleva el estilo corporativo de Cencora. L
 
 ## Reglas
 
-1. **Una sola fuente de estilos**: `cencora-theme.css` (HTML, plantillas, React, Vue) o, si el proyecto usa **Bootstrap 5.3**, `cencora-bootstrap.css` cargado **después** de `bootstrap.min.css`. Nunca los dos. **No se editan**: están en `.agentes/estilo/` y el validador rechaza una copia modificada. Lo propio de la aplicación va en un CSS aparte.
+1. **Una sola fuente de estilos**: `cencora-theme.css` (HTML, plantillas, React, Vue); si el proyecto usa **Bootstrap 5.3**, `cencora-bootstrap.css` cargado **después** de `bootstrap.min.css`; en **Oracle APEX 26.1**, `cencora-apex.css` sobre Universal Theme (ver «APEX» más abajo). Nunca dos a la vez. **No se editan**: están en `.agentes/estilo/` y el validador rechaza una copia modificada. Lo propio de la aplicación va en un CSS aparte.
 2. **Colores solo con tokens**: `var(--cen-*)` (o las variables `--bs-*` ya mapeadas con Bootstrap). Prohibido `#hex`, `rgb()`, `hsl()` y nombres de color en los archivos de la aplicación.
 3. **Arial en todo.** Sin Inter, Roboto, Calibri, Aptos ni fuentes remotas (`@font-face`, Google Fonts).
 4. **Paleta fría**: blanco, violeta `#461E96`, cian, grises. Sin beige, crema ni neutros cálidos. Contenido sobre blanco; títulos violeta en peso regular (H3 en negrita) y sin subrayado.
@@ -30,7 +30,17 @@ Toda interfaz web que genera el equipo lleva el estilo corporativo de Cencora. L
 | Python (Flask, Django, FastAPI con plantillas) | `static/css/` | la función de estáticos del framework |
 | React, Vue, Tailwind | la que use el proyecto | `import` una vez en la entrada; con Tailwind o un tema de framework, **mapear los tokens** en su configuración en vez de copiar valores |
 
-**APEX no usa estos CSS por defecto**: el estándar de desarrollo de Alliance manda el tema AH-APEX y sus pantallas plantilla. Solo se aplican a una aplicación APEX si el usuario lo decide y lo deja escrito en el `CLAUDE.md` del proyecto.
+## APEX (26.1, Universal Theme)
+
+Decidido por el usuario el 2026-11-22: **APEX lleva el estilo de la empresa igual que Bootstrap**, como una capa que no se edita sobre el tema de Oracle.
+
+- **Base:** Universal Theme con el estilo **Vita** (el que Oracle declara probado en accesibilidad). No se edita el tema ni se crean plantillas propias para cambiar colores.
+- **Capa corporativa:** `cencora-apex.css` cambia las variables de Universal Theme (`--ut-palette-*`, `--ut-base-font-family`, `--ut-region-*`, `--ut-border-radius`…) a los tokens `--cen-*`. Se instala como archivo estático de la aplicación con `py -3 tools/check_estilo.py --instalar apex/<alias>/shared-components/static-files/css --apex`, se declara en `shared-components/static-files.apx` (`file "css/cencora-apex.css" ( mimeType: text/css  charSet: utf-8 )`) y se carga a nivel de aplicación, después del tema, en `application.apx`: `css { fileUrls: #APP_FILES#css/cencora-apex.css }`. `check_estilo.py` sobre la carpeta de la aplicación da error si `application.apx` no lo carga o si la copia está tocada.
+- **Lo propio de la aplicación** va en otro CSS estático (`css/app.css`) con `var(--cen-*)` y las clases de Universal Theme; **nunca** CSS en línea en las páginas (`inlineCss` de un `.apx`) ni colores en Theme Roller, que se pierden al refrescar el tema.
+- **Componentes:** los de Universal Theme con sus opciones de plantilla (*template options*), que son declarativas y sobreviven a las actualizaciones; la aplicación de referencia (oracleapex.com/ut) y el inventario de las skills de Oracle (`.claude/skills/apex/`) dicen cuáles hay.
+- **Actualizar APEX** (26.1 → 26.2…): las variables `--ut-*` y las clases `.t-Header` se comprueban contra la documentación de la versión nueva (`#APEX_FILES#themes/theme_42/<versión>/docs/Core.html` en la propia instancia) y, si cambian, se publica una versión nueva de `cencora-apex.css`; la aplicación no se toca.
+
+**Si el usuario entrega otro estilo de empresa** (por ejemplo el tema AH-APEX o una guía nueva), se incorpora igual que este: un CSS de capa sin editar en `estilo/`, su nombre en `TEMAS` de `check_estilo.py` y la regla en este archivo. Mientras tanto, el que declare el `CLAUDE.md` del proyecto manda sobre `cencora-apex.css`.
 
 ## Quién hace qué
 
@@ -46,7 +56,7 @@ Lo que cada pantalla necesita para que el programador no improvise. Sin código 
 # Interfaz: <nombre>
 
 - **Análisis de origen:** doc/analisis/<…>.md
-- **Estilo:** cencora-theme | cencora-bootstrap | APEX AH-APEX
+- **Estilo:** cencora-theme | cencora-bootstrap | cencora-apex (APEX 26.1) | el que declare el proyecto
 - **Estado:** borrador | aprobado
 
 ## Pantallas
