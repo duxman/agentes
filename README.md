@@ -1,4 +1,4 @@
-# Equipo de agentes · paquete 2.7.0 (2026-11-22)
+# Equipo de agentes · paquete 2.8.0 (2026-11-22)
 
 Equipo de agentes de IA para desarrollar Java, Python y firmware Arduino de forma determinista, con un arnés que hace cumplir las reglas. Funciona en Claude Code y en VS Code (harness Local y harness Copilot). El equipo tiene dieciocho agentes (con el Analista funcional, el Diseñador de interfaz, el Experto en bases de datos, los programadores de frontend y Power Automate y el comité de decisión). Para pedir algo nuevo, rellena `ejemplos/plantilla-peticion.md`.
 
@@ -7,7 +7,7 @@ Hay **dos modos**, instalados siempre a la vez y elegidos en la sesión con la b
 ## Empezar en un minuto
 
 ```
-python tools/revisar_paquete.py                                   # revisión automática: 24 comprobaciones
+python tools/revisar_paquete.py                                   # revisión automática: 71 comprobaciones
 python tools/instalar_agentes.py <repositorio> --vscode --claude  # instalar en un repositorio (sin Python: INSTALACION-MANUAL.md)
 # en la sesión: /orquestador <petición>  o  /poc <petición>
 ```

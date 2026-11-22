@@ -1143,3 +1143,18 @@ Decidido por el usuario el 2026-11-22: en la empresa se autentica con SSO a trav
 - **Solo bajo petición** (decidido por el usuario el mismo día): nada de esto se activa por defecto. Se activa cuando el usuario lo pide y queda en la cabecera del análisis (`- **Acceso de empresa:** sí`) o en la ficha de la PoC. Sin esa línea, `check_analisis.py` no pide la 13.ª área, los agentes no leen la instrucción (no tiene `applyTo`, así que Copilot tampoco la carga sola) y `check_seguridad_codigo.py` solo hace lo nuevo con `--acceso-empresa`. El token JWT sin comprobar la firma es error siempre.
 - **Pruebas:** `revisar_paquete.py` pasa de 62 a 65 comprobaciones, sin fallos.
 - **Sin probar:** con una API real detrás de APIM ni con las tablas de permisos reales.
+
+## Fase 47 · Experto en bases de datos (2.8.0)
+
+Pedido por el usuario el 2026-11-22: un agente experto en bases de datos con el estándar entidad-relación y sus buenas prácticas, que cubra también NoSQL y series temporales, y que respete las bases existentes y el versionado.
+
+- **Rol nuevo `experto-bd`** (modos *modelar*, *evaluar impacto*, *revisar* y *responder*). Escribe solo en `doc/datos/**`; las migraciones son de los programadores.
+- **Instrucciones:** `datos-modelado` (diagrama en pata de gallo con Mermaid `erDiagram`, 3FN por defecto, claves, nombres, tipos, índices por patrón de acceso, volumen, privacidad, migraciones ampliar → contraer), `datos-nosql`, `datos-series-temporales` y `datos-versionado` (Liquibase: changelog maestro, changesets atómicos con rollback, etiqueta `migracion-datos`; SQLcl, Spring y Flyway), con sus fuentes oficiales.
+- **La base existente manda:** no se cambia ni se reestructura; lo que no cumple el estándar es una nota; tocar una tabla existente necesita una DM-n ratificada por el usuario; migrar datos solo con autorización, cada vez.
+- **Versionar lo existente solo por petición expresa:** `tools/linea_base.py` (línea base de solo estructura, `marcar --peticion`, `changelog-sync`).
+- **Arnés:** `check_modelo_datos.py` (documento, DDL con `--heredado` como nota y changelogs con `--liquibase`); toda orden de Liquibase o Flyway pregunta; `drop-all` y `flyway clean`, prohibidos; canal `consulta-datos`; paso 2 ter de la orquestación y revisión del esquema en el cierre de fase; `aplicar_politica.py` copia también los canales nuevos.
+- **Ejemplos:** `datos-pedidos` (mixto: tablas existentes, DDL nuevo y changelog), `datos-telemetria` y `linea-base-ventas`.
+- **Mezcla con la 2.7.0:** la rama de la 2.8.0 salió de la 2.6.0. Al mezclarlas se perdió la referencia a `acceso-empresa.instructions.md` en `claude-code/CLAUDE.md` y los `.skill` quedaron sin lo de la 2.7.0; corregido y reempaquetado con `sync_claude_skill.py`.
+- **Pruebas:** `revisar_paquete.py` con 71 comprobaciones y `test_guardia.py` con 62 pruebas, sin fallos.
+- **Sin probar:** en un desarrollo real ni con el DDL de la empresa.
+- **Después:** `PLAN-ESTABILIZACION.md` congela las funciones nuevas hasta la prueba real.
