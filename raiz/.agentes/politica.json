@@ -751,7 +751,10 @@
         "python3 tools/decision_auto.py *",
         "py -3 tools/check_cabecera.py*",
         "python tools/check_cabecera.py*",
-        "python3 tools/check_cabecera.py*"
+        "python3 tools/check_cabecera.py*",
+        "py -3 tools/linea_base.py comprobar *",
+        "python tools/linea_base.py comprobar *",
+        "python3 tools/linea_base.py comprobar *"
       ],
       "oracle": [
         "sql -version",

@@ -432,6 +432,27 @@ def main() -> int:
            and "ALTER TABLE pedidos ADD" in rc.stdout and rl.returncode == 0 and "5 changeset(s)" in rl.stdout
            and rm.returncode == 1 and all(e in rm.stdout for e in esperados),
            f"existente {rc.returncode} · ejemplo {rl.stdout.strip().splitlines()[-1]} · malo {rm.returncode}")
+    # 7 quater quater. Línea base de Liquibase: solo estructura, marcada y repetible
+    lb_dir = tmp / "linea-base"
+    shutil.copytree(RAIZ / "ejemplos/linea-base-ventas", lb_dir)
+    lbx = lb_dir / "base" / "linea-base.xml"
+    c1 = correr([PY, "tools/linea_base.py", "comprobar", str(lbx)])
+    m1 = correr([PY, "tools/linea_base.py", "marcar", str(lbx)])
+    m2 = correr([PY, "tools/linea_base.py", "marcar", str(lbx)])
+    marcado = lbx.read_text(encoding="utf-8")
+    maestro_lb = (lb_dir / "changelog-maestro.xml").read_text(encoding="utf-8") if (lb_dir / "changelog-maestro.xml").is_file() else ""
+    cl = correr([PY, "tools/check_modelo_datos.py", "--liquibase", str(lb_dir)])
+    sucio = tmp / "linea-base-con-datos.xml"
+    sucio.write_text((RAIZ / "ejemplos/linea-base-ventas/base/linea-base.xml").read_text(encoding="utf-8").replace(
+        "</databaseChangeLog>", '<changeSet author="x" id="d1"><insert tableName="CLIENTES"><column name="NIF" value="1"/></insert></changeSet></databaseChangeLog>'), encoding="utf-8")
+    c2 = correr([PY, "tools/linea_base.py", "comprobar", str(sucio)])
+    pl = correr([PY, "tools/linea_base.py", "plan", "--esquema", "VENTAS"])
+    anotar("linea_base.py: plan solo de estructura (sin «data»), comprueba, rechaza datos, marca con etiqueta, autor y MARK_RAN, crea el maestro y es repetible",
+           c1.returncode == 0 and m1.returncode == 0 and m2.returncode == 0 and marcado.count('onFail="MARK_RAN"') == 3
+           and marcado.count('author="linea-base"') == 4 and "base-0001-" in marcado and "base-base-" not in marcado
+           and 'include file="base/linea-base.xml"' in maestro_lb and cl.returncode == 0 and c2.returncode == 1 and "copia datos" in c2.stdout
+           and pl.returncode == 0 and "--diff-types=tables,columns" in pl.stdout and ",data" not in pl.stdout,
+           f"comprobar {c1.returncode}/{c2.returncode} · marcar {m1.returncode}/{m2.returncode} · liquibase {cl.returncode}")
     pol_lq = json.loads((RAIZ / "raiz/.agentes/politica.json").read_text(encoding="utf-8"))
     anotar("Liquibase y Flyway preguntan siempre; drop-all y flyway clean, prohibidos; existe datos-versionado",
            "\\bliquibase\\b" in pol_lq["comandos"]["siempre_preguntar"] and "\\bflyway\\b" in pol_lq["comandos"]["siempre_preguntar"]

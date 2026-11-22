@@ -1,0 +1,32 @@
+<?xml version="1.1" encoding="UTF-8" standalone="no"?>
+<!-- Ejemplo con la forma que produce «generate-changelog» (solo estructura) sobre el esquema existente VENTAS.
+     Se usa para probar tools/linea_base.py: comprobar y marcar. Lo existente no se arregla: IMPORTE sigue en FLOAT. -->
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet author="linea-base" id="1732268400000-1" labels="linea-base">
+        <createTable tableName="CLIENTES">
+            <column name="CLIENTE_ID" type="NUMBER(12, 0)">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="SYS_C0012345"/>
+            </column>
+            <column name="NIF" type="VARCHAR2(9 BYTE)"/>
+            <column name="RAZON_SOCIAL" type="VARCHAR2(200 BYTE)"/>
+        </createTable>
+    </changeSet>
+    <changeSet author="linea-base" id="1732268400000-2" labels="linea-base">
+        <createTable tableName="PEDIDOS">
+            <column name="PEDIDO_ID" type="NUMBER(12, 0)">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="SYS_C0012346"/>
+            </column>
+            <column name="PEDIDO_NUM" type="VARCHAR2(10 BYTE)"/>
+            <column name="CLIENTE_ID" type="NUMBER(12, 0)"/>
+            <column name="ESTADO" type="VARCHAR2(20 BYTE)"/>
+            <column name="IMPORTE" type="FLOAT(126)"/>
+            <column name="FECHA" type="date"/>
+        </createTable>
+    </changeSet>
+    <changeSet author="linea-base" id="1732268400000-3" labels="linea-base">
+        <addUniqueConstraint columnNames="PEDIDO_NUM" constraintName="SYS_C0012347" tableName="PEDIDOS"/>
+    </changeSet>
+    <changeSet author="linea-base" id="1732268400000-4" labels="linea-base">
+        <addForeignKeyConstraint baseColumnNames="CLIENTE_ID" baseTableName="PEDIDOS" constraintName="SYS_C0012348" referencedColumnNames="CLIENTE_ID" referencedTableName="CLIENTES"/>
+    </changeSet>
+</databaseChangeLog>

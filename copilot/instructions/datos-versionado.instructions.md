@@ -1,7 +1,7 @@
 ---
 applyTo: "db/**, **/changelog*.xml, **/changelog*.yaml, **/changelog*.yml, **/changelog*.sql, **/liquibase*.properties, **/flyway*.conf, **/migrations/**, doc/datos/**"
 name: "Datos: versionado del esquema con Liquibase"
-description: "Use when writing, reviewing or running database migrations: versionado del esquema con Liquibase (changelog maestro, changesets atómicos con id y autor, nunca editar uno aplicado, rollback explícito, precondiciones, contextos y etiquetas, tags por versión, update-sql para revisar), adopción de una base de datos existente sin cambiarla (generate-changelog y changelog-sync), migraciones de datos solo con autorización, SQLcl lb y Flyway; validado por check_modelo_datos.py --liquibase."
+description: "Use when writing, reviewing or running database migrations or starting to version an existing database: línea base de solo estructura con tools/linea_base.py, versionado del esquema con Liquibase (changelog maestro, changesets atómicos con id y autor, nunca editar uno aplicado, rollback explícito, precondiciones, contextos y etiquetas, tags por versión, update-sql para revisar), adopción de una base de datos existente sin cambiarla (generate-changelog y changelog-sync), migraciones de datos solo con autorización, SQLcl lb y Flyway; validado por check_modelo_datos.py --liquibase."
 ---
 
 # Datos: versionado del esquema con Liquibase
@@ -54,13 +54,20 @@ db/changelog/
 - Una migración de datos dice en el documento del modelo (§14 de `datos-modelado`) qué filas toca, cuántas, cómo se comprueba el resultado y cómo se vuelve atrás; si borra o transforma, con **copia previa** (tabla de respaldo o exportación) escrita como changeset anterior.
 - Lotes grandes: por tramos, con su recuento antes y después, nunca una sola sentencia sin límite sobre millones de filas.
 
-## 5. Adoptar una base de datos existente sin cambiarla
+## 5. Adoptar una base de datos existente sin cambiarla: la línea base, solo estructura
 
-Cuando el proyecto tiene una base que nunca se versionó:
+Cuando el proyecto tiene una base que nunca se versionó, se empieza con una **línea base**: el changelog de su
+estructura tal como está, anotado como ya aplicado. **No cambia nada en la base y no lleva datos.** Lo guía
+`tools/linea_base.py`, que no conecta con la base: prepara las órdenes y revisa lo que genera Liquibase.
 
-1. **Línea base:** `liquibase generate-changelog` (o `lb generate-schema` en SQLcl) contra **desarrollo** genera el changelog del esquema tal cual está, en `db/changelog/base/`. Se revisa, no se «arregla»: los nombres, tipos y faltas del estándar se quedan como están.
-2. **Marcarla como aplicada** en cada entorno con `liquibase changelog-sync`: no ejecuta nada, solo anota que la base ya tiene esa línea base. Se autoriza como cualquier otra orden.
-3. A partir de ahí, solo se **añaden** changesets nuevos. `diff-changelog` sirve para ver diferencias entre entornos, nunca para aplicar a ciegas lo que salga.
+1. **Plan:** `py -3 tools/linea_base.py plan --esquema <ESQUEMA> [--sqlcl] [--salida doc/datos/linea-base-<esquema>.md]` escribe los pasos con las órdenes exactas.
+2. **Generar** contra **desarrollo**: `liquibase generate-changelog` con `--diff-types=tables,columns,primarykeys,uniqueconstraints,foreignkeys,indexes,views,sequences` (nunca `data`, nunca `--data-output-directory`), `--schemas`, `--author=linea-base` y `--label-filter=linea-base`. Lo autoriza el usuario.
+3. **Comprobar** (no escribe): `py -3 tools/linea_base.py comprobar db/changelog/base/linea-base.xml` falla si hay cambios de datos, CSV de datos o cambios que quitan algo, y recuerda lo que queda fuera. Se revisa, **no se «arregla»**: nombres, tipos y faltas del estándar se quedan como están.
+4. **Marcar**, antes de sincronizar: `py -3 tools/linea_base.py marcar …` pone etiqueta y autor `linea-base`, un id estable y una precondición `onFail="MARK_RAN"` (si la tabla, vista, índice, secuencia o clave ya existe, se da por ejecutado en vez de fallar o recrearlo) y crea el changelog maestro con la línea base como primer `include`. Es repetible.
+5. **Sincronizar** cada entorno, desarrollo primero: `liquibase changelog-sync-sql --label-filter=linea-base` para leer el SQL (solo debe escribir en `DATABASECHANGELOG`) y después `liquibase changelog-sync --label-filter=linea-base`. Lo autoriza el usuario; en los demás entornos lo lanza él.
+6. A partir de ahí, solo se **añaden** changesets nuevos detrás de la línea base. La línea base no se edita. `diff-changelog` sirve para ver diferencias entre entornos, nunca para aplicar a ciegas lo que salga.
+
+**Queda fuera de la línea base:** los datos (siempre); procedimientos, funciones, paquetes y disparadores (en Liquibase Community no entran en `generate-changelog`; se versionan después como código reaplicable, un archivo por objeto con `runOnChange`, sin cambiar lo que hay); permisos, sinónimos, tablespaces y particiones, que se revisan a mano. Si distintos entornos tienen estructuras distintas, la línea base se genera del de desarrollo y las diferencias se anotan como PD-n: no se igualan sin decisión del usuario.
 
 ## 6. Antes de ejecutar
 
@@ -79,6 +86,8 @@ Cuando el proyecto tiene una base que nunca se versionó:
 ## 8. Lo que comprueba el validador
 
 `py -3 tools/check_modelo_datos.py --liquibase db/changelog/` revisa changelogs XML y SQL formateado:
+
+`py -3 tools/linea_base.py comprobar <linea-base.xml>` revisa además que la línea base sea solo estructura (§5).
 
 - ERROR: changeset sin `id` o sin `author`; pareja `id`/`author` repetida; cambio sin rollback automático y sin `rollback`; cambio de datos sin la etiqueta `migracion-datos`; `dropAll`.
 - AVISO: más de un cambio en un changeset; `runOnChange` en algo que no es código reaplicable; `dropTable` o `dropColumn`; YAML o JSON (no se revisan).

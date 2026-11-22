@@ -105,6 +105,10 @@ def fusionar(mia: dict, paquete: dict) -> list[str]:
     if nuevos:
         perfiles.setdefault("frontend", []).extend(nuevos)
         cambios.append(f"perfil de órdenes frontend (+{len(nuevos)})")
+    nuevas_h = [o for o in paquete["comandos"]["perfil"].get("herramientas", []) if "linea_base.py" in o and o not in perfiles.get("herramientas", [])]
+    if nuevas_h:
+        perfiles.setdefault("herramientas", []).extend(nuevas_h)
+        cambios.append(f"perfil de órdenes herramientas: linea_base.py comprobar (+{len(nuevas_h)})")
     sp = mia["comandos"].setdefault("siempre_preguntar", [])
     faltan = [x for x in paquete["comandos"].get("siempre_preguntar", []) if x not in sp and any(p in x for p in PALABRAS_NPM)]
     if faltan:

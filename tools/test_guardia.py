@@ -156,6 +156,8 @@ class Guardia(unittest.TestCase):
         self.caso("programador-oracle", claude("Bash", command="lb drop-all"), "bloquear")
         self.caso("programador-java", claude("Bash", command="flyway clean"), "bloquear")
         self.caso("experto-bd", claude("Bash", command="liquibase update"), "preguntar")
+        self.caso("programador-oracle", claude("Bash", command="py -3 tools/linea_base.py marcar db/changelog/base/linea-base.xml"), "preguntar")
+        self.caso("programador-oracle", claude("Bash", command="liquibase generate-changelog --changelog-file=db/changelog/base/linea-base.xml --diff-types=tables,columns"), "preguntar")
 
     def test_escritura_fuera_de_su_zona(self):
         self.caso("programador-java", claude("Write", file_path="doc/usuario/manual.md", content="x"), "bloquear")
@@ -532,6 +534,9 @@ class Guardia(unittest.TestCase):
                 decision, texto = r.llamar(rol, llamada)
                 self.assertEqual(decision, esperado, f"{rol}: {llamada}: {texto}")
             caso("programador-java", claude("Bash", command="mvn -q test"), "permitir")
+            caso("programador-oracle", claude("Bash", command="py -3 tools/linea_base.py comprobar db/changelog/base/linea-base.xml"), "permitir")
+            caso("programador-oracle", claude("Bash", command="py -3 tools/linea_base.py marcar db/changelog/base/linea-base.xml"), "preguntar")
+            caso("programador-oracle", claude("Bash", command="liquibase changelog-sync --label-filter=linea-base"), "preguntar")
             caso("programador-java", claude("Bash", command="mvn -q package"), "preguntar")
             caso("programador-java", claude("Bash", command="git add -A && git commit -m 'T-01'"), "permitir")
             caso("programador-java", claude("Bash", command="git init"), "permitir")
