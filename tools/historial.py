@@ -27,6 +27,13 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+# Windows: con la salida en una tubería Python usa cp1252 y un «→» rompe el script; se fuerza UTF-8, como en guardia.py.
+for _flujo in (sys.stdout, sys.stderr):
+    try:
+        _flujo.reconfigure(encoding="utf-8")
+    except (AttributeError, ValueError, OSError):
+        pass
+
 RAIZ = Path(__file__).resolve().parent.parent
 NOMBRES = {
     "orquestador": "Orquestador", "analista-funcional": "Analista funcional", "ingeniero-diseno": "Ingeniero de diseño",

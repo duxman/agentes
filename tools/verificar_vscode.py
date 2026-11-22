@@ -19,6 +19,13 @@ import sys
 import tempfile
 from pathlib import Path
 
+# Windows: con la salida en una tubería Python usa cp1252 y un «→» rompe el script; se fuerza UTF-8, como en guardia.py.
+for _flujo in (sys.stdout, sys.stderr):
+    try:
+        _flujo.reconfigure(encoding="utf-8")
+    except (AttributeError, ValueError, OSError):
+        pass
+
 RAIZ = Path.cwd()
 AJUSTES = {"chat.editor.localAgent.enabled": True, "chat.defaultToCopilotHarness": False,
            "chat.editor.preferCopilotHarness": False, "chat.useHooks": True,
@@ -83,7 +90,7 @@ def enc(de: str, para: str, modo: str, **extra) -> str:
 
 def guardia(rol: str, llamada: dict, registro: str) -> str:
     r = subprocess.run([sys.executable, str(RAIZ / "tools" / "guardia.py"), rol],
-                       input=json.dumps({"cwd": str(RAIZ), **llamada}), capture_output=True, text=True,
+                       input=json.dumps({"cwd": str(RAIZ), **llamada}), capture_output=True, text=True, encoding="utf-8", errors="replace",
                        timeout=20, env={**os.environ, "GUARDIA_REGISTRO": registro})
     if r.returncode == 2:
         return "bloquear"

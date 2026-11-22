@@ -22,6 +22,13 @@ import sys
 import tempfile
 from pathlib import Path
 
+# Windows: con la salida en una tubería Python usa cp1252 y un «→» rompe el script; se fuerza UTF-8, como en guardia.py.
+for _flujo in (sys.stdout, sys.stderr):
+    try:
+        _flujo.reconfigure(encoding="utf-8")
+    except (AttributeError, ValueError, OSError):
+        pass
+
 RAIZ = Path(__file__).resolve().parents[1]
 PY = sys.executable
 resultados: list[tuple[str, str, str]] = []
@@ -32,8 +39,8 @@ def anotar(nombre: str, ok: bool | None, detalle: str = "") -> None:
 
 
 def correr(args, cwd=RAIZ, env=None, timeout=300) -> subprocess.CompletedProcess:
-    return subprocess.run(args, cwd=cwd, capture_output=True, text=True, timeout=timeout,
-                          env={**os.environ, **(env or {})})
+    return subprocess.run(args, cwd=cwd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout,
+                          env={**os.environ, "PYTHONIOENCODING": "utf-8", **(env or {})})   # los hijos escriben en UTF-8 y se leen en UTF-8, también en Windows
 
 
 def cabecera(ruta: str) -> str:

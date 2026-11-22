@@ -16,6 +16,13 @@ import re
 import sys
 from pathlib import Path
 
+# Windows: con la salida en una tubería Python usa cp1252 y un «→» rompe el script; se fuerza UTF-8, como en guardia.py.
+for _flujo in (sys.stdout, sys.stderr):
+    try:
+        _flujo.reconfigure(encoding="utf-8")
+    except (AttributeError, ValueError, OSError):
+        pass
+
 
 def leer_texto(ruta: Path) -> str:
     """Lee un documento en UTF-8 (con o sin BOM). Si no lo es, termina con un mensaje y código 2, sin traza."""

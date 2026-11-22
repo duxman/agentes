@@ -15,6 +15,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+os.environ["PYTHONIOENCODING"] = "utf-8"   # los procesos hijos escriben en UTF-8 (se leen con encoding="utf-8"), también en Windows
+
 AQUI = Path(__file__).resolve().parent
 ORIGEN_POLITICA = next((p for p in [AQUI.parent / ".agentes", AQUI.parent / "raiz" / ".agentes"] if p.is_dir()), None)
 
@@ -44,7 +46,7 @@ class Repo:
     def llamar(self, rol: str, llamada) -> tuple[str, str]:
         datos = llamada if isinstance(llamada, str) else json.dumps({"cwd": str(self.dir), **llamada})
         r = subprocess.run([sys.executable, str(self.dir / "tools" / "guardia.py"), rol], input=datos,
-                           capture_output=True, text=True, timeout=20)
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=20)
         if r.returncode == 2:
             return "bloquear", r.stderr
         if r.returncode != 0:
@@ -374,7 +376,7 @@ class Guardia(unittest.TestCase):
         llamada = {"hook_event_name": "PostToolUse", "tool_name": "Agent", "tool_input": {"subagent_type": "faseador", "prompt": prompt},
                    "tool_response": {"content": [{"type": "text", "text": entrega("faseador", resultado="doc/tareas/x.md · 7 tareas")}]}}
         subprocess.run([sys.executable, str(self.r.dir / "tools" / "guardia.py"), "orquestador", "--post"], input=json.dumps(llamada),
-                       capture_output=True, text=True, timeout=20)
+                       capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=20)
         filas = [json.loads(l) for l in conv.read_text(encoding="utf-8").splitlines()]
         self.assertEqual([(f["tipo"], f["de"], f["a"]) for f in filas],
                          [("encargo", "orquestador", "faseador"), ("entrega", "faseador", "orquestador")])
@@ -403,7 +405,7 @@ class Guardia(unittest.TestCase):
             llamada = {"hook_event_name": "PostToolUse", "tool_name": "Agent",
                        "tool_input": {"subagent_type": destino, "prompt": "```json\n" + json.dumps({"referencia": ref}) + "\n```"}, "tool_response": {"content": [{"type": "text", "text": texto}]}}
             r = subprocess.run([sys.executable, str(self.r.dir / "tools" / "guardia.py"), "comun", "--post"], input=json.dumps(llamada),
-                               capture_output=True, text=True, timeout=20)
+                               capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=20)
             return r.returncode, r.stdout
         codigo, salida = post("faseador", entrega("faseador"))
         self.assertEqual((codigo, salida.strip()), (0, ""))
@@ -431,7 +433,7 @@ class Guardia(unittest.TestCase):
         codigo, salida = post("faseador", entrega("faseador", resultado=""), "R9")
         self.assertIn("intento 1 de 2", salida)
         r = subprocess.run([sys.executable, str(self.r.dir / "tools" / "guardia.py"), "comun", "--post"],
-                           input=json.dumps({"tool_name": "Read", "tool_input": {"file_path": "x"}, "tool_response": "texto"}), capture_output=True, text=True)
+                           input=json.dumps({"tool_name": "Read", "tool_input": {"file_path": "x"}, "tool_response": "texto"}), capture_output=True, text=True, encoding="utf-8", errors="replace")
         self.assertEqual(r.stdout.strip(), "")
 
     def test_revision_previa_de_pruebas(self):
@@ -451,7 +453,7 @@ class Guardia(unittest.TestCase):
                        "tool_input": {"subagent_type": "faseador", "prompt": "```json\n" + json.dumps({"tarea": tarea}) + "\n```"},
                        "tool_response": {"content": [{"type": "text", "text": texto}]}}
             r = subprocess.run([sys.executable, str(self.r.dir / "tools" / "guardia.py"), "orquestador", "--post"], input=json.dumps(llamada),
-                               capture_output=True, text=True, timeout=20)
+                               capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=20)
             return r.stdout
         malo = entrega("faseador", resultado="")
         for _ in range(3):
@@ -461,9 +463,31 @@ class Guardia(unittest.TestCase):
         self.caso("orquestador", deleg, "bloquear")     # el agente queda aislado
         self.caso("orquestador", agente("orquestador", "faseador", "fasear", tarea="T-10"), "ok")  # otra tarea sigue
         subprocess.run([sys.executable, str(self.r.dir / "tools" / "reabrir_circuito.py"), "--rol", "orquestador", "--destino", "faseador",
-                        "--referencia", "T-09"], check=True, capture_output=True)
+                        "--referencia", "T-09"], check=True, capture_output=True,
+                       env={**os.environ, "PYTHONIOENCODING": "cp1252"})   # como en Windows con la salida en una tubería
         self.caso("orquestador", deleg, "ok")           # reabierto por el usuario
         self.caso("programador-java", agente("orquestador", "faseador", "revisar pruebas"), "bloquear")  # sin «tarea»
+
+    def test_salida_utf8_en_windows(self):
+        """Un script que imprime caracteres fuera de cp1252 («→», «✔») debe forzar UTF-8: en Windows, con la salida
+        en una tubería, Python usa cp1252 y el script acaba con UnicodeEncodeError (código 1)."""
+        import ast
+        herramientas = Path(__file__).resolve().parent
+        faltan = []
+        for f in sorted(herramientas.glob("*.py")):
+            if f.name in ("test_guardia.py", "valores_hostiles.py"):
+                continue
+            src = f.read_text(encoding="utf-8")
+            def fuera(texto):
+                try:
+                    texto.encode("cp1252")
+                    return False
+                except UnicodeEncodeError:
+                    return True
+            if any(isinstance(n, ast.Constant) and isinstance(n.value, str) and fuera(n.value) for n in ast.walk(ast.parse(src))) \
+                    and "reconfigure" not in src:
+                faltan.append(f.name)
+        self.assertEqual(faltan, [], "imprimen fuera de cp1252 sin forzar UTF-8")
 
     def test_archivos_de_la_tarea_en_curso(self):
         doc = self.r.dir / "doc" / "tareas" / "t.md"
@@ -780,7 +804,7 @@ class Guardia(unittest.TestCase):
 
     def _post(self, llamada, rol="comun"):
         r = subprocess.run([sys.executable, str(self.r.dir / "tools" / "guardia.py"), rol, "--post"],
-                           input=json.dumps({"cwd": str(self.r.dir), **llamada}), capture_output=True, text=True, timeout=20)
+                           input=json.dumps({"cwd": str(self.r.dir), **llamada}), capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=20)
         return r.returncode, r.stdout
 
     def _registro(self):
@@ -902,7 +926,7 @@ class Guardia(unittest.TestCase):
         guardia = str(self.r.dir / "tools" / "guardia.py")
         datos = json.dumps({"cwd": str(self.r.dir), **claude("Read", file_path="src/A.java")})
         procesos = [subprocess.Popen([sys.executable, guardia, "ingeniero-inverso" if i % 2 else "orquestador"],
-                                     stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, text=True)
+                                     stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, text=True, encoding="utf-8", errors="replace")
                     for i in range(16)]
         for p in procesos:
             p.stdin.write(datos)

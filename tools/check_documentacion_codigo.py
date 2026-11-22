@@ -34,7 +34,7 @@ PALABRAS_CONTROL = {"if", "for", "while", "switch", "catch", "return", "new", "e
 def archivos(entradas: list[str], git: bool) -> list[Path]:
     if git:
         try:
-            r = subprocess.run(["git", "status", "--porcelain"], capture_output=True, text=True, check=True)
+            r = subprocess.run(["git", "status", "--porcelain"], capture_output=True, text=True, encoding="utf-8", errors="replace", check=True)
             return [Path(l[3:].strip().split(" -> ")[-1]) for l in r.stdout.splitlines() if l[3:].strip()]
         except (OSError, subprocess.CalledProcessError):
             print("No se pudo leer Git.", file=sys.stderr)

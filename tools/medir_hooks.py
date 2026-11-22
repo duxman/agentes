@@ -22,6 +22,13 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+# Windows: con la salida en una tubería Python usa cp1252 y un «→» rompe el script; se fuerza UTF-8, como en guardia.py.
+for _flujo in (sys.stdout, sys.stderr):
+    try:
+        _flujo.reconfigure(encoding="utf-8")
+    except (AttributeError, ValueError, OSError):
+        pass
+
 RAIZ = Path(__file__).resolve().parents[1]
 GUARDIA = RAIZ / "tools" / "guardia.py"
 LECTURA = {"tool_name": "Read", "tool_input": {"file_path": "README.md"}}
@@ -30,7 +37,7 @@ ORDEN = {"tool_name": "Bash", "tool_input": {"command": "py -3 tools/check_tarea
 
 def lanzar(rol: str, llamada: dict, env: dict) -> tuple[float, int]:
     t = time.perf_counter()
-    r = subprocess.run([sys.executable, str(GUARDIA), rol], input=json.dumps(llamada), capture_output=True, text=True, env=env, timeout=60)
+    r = subprocess.run([sys.executable, str(GUARDIA), rol], input=json.dumps(llamada), capture_output=True, text=True, encoding="utf-8", errors="replace", env=env, timeout=60)
     return (time.perf_counter() - t) * 1000, r.returncode
 
 

@@ -11,6 +11,14 @@ import datetime as dt
 import json
 import os
 from pathlib import Path
+import sys
+
+# Windows: con la salida en una tubería Python usa cp1252 y un «→» rompe el script; se fuerza UTF-8, como en guardia.py.
+for _flujo in (sys.stdout, sys.stderr):
+    try:
+        _flujo.reconfigure(encoding="utf-8")
+    except (AttributeError, ValueError, OSError):
+        pass
 
 RAIZ = Path(__file__).resolve().parents[1]
 REGISTRO = Path(os.environ.get("GUARDIA_REGISTRO") or RAIZ / ".agentes" / "registro" / "guardia.jsonl")
