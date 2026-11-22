@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""Valida la ficha de una prueba de concepto (modo ligero) y los archivos que lista.
+"""Valida la ficha de una prueba de concepto (modo PoC) y los archivos que lista.
 
     py -3 tools/check_poc.py doc/poc/visor-pedidos.md
     py -3 tools/check_poc.py doc/poc/visor-pedidos.md --raiz <carpeta>      # rutas de «Archivos» relativas a otra carpeta
     py -3 tools/check_poc.py doc/poc/x.md --max-archivos 15 --max-lineas 1500 --hoy 2026-11-21
 
-Reglas: .github/instructions/modo-ligero.instructions.md («La ficha de PoC»).
-  ERROR  falta un campo o está sin rellenar · tecnología que no es Java, Python, Power Automate o HTML+JSON · fecha de caducidad no válida · datos que no son ficticios,
+Reglas: .github/instructions/poc.instructions.md («La ficha de PoC»).
+  ERROR  falta un campo o está sin rellenar · tecnología que no es Java, Python, Power Automate, HTML+JSON o APEX · fecha de caducidad no válida · datos que no son ficticios,
          anonimizados o de prueba (los reales no se admiten) · seguridad que no es L1, L2 o L3 · estado desconocido ·
          ficha cerrada sin decisión (tirar, repetir o promover) · bloque <script type="application/json"> de un HTML
          que no es JSON válido (normalmente, un «</script>» sin escapar)
   AVISO  PoC caducada · más archivos o líneas que el límite · archivo de la lista que no existe o sin la marca «PoC»
-         en su cabecera (los .json quedan exentos) · algo que parece un dato real (correo de un dominio no ficticio,
+         en su cabecera (los .json y los .apx quedan exentos) · algo que parece un dato real (correo de un dominio no ficticio,
          DNI o NIE válido, IBAN español) · ayudante desconocido · ficha abierta sin archivos
 Solo biblioteca estándar. Códigos: 0 correcto (puede haber avisos) · 1 errores · 2 uso.
 """
@@ -32,8 +32,9 @@ OPCIONALES = {"ayudantes": "Ayudantes", "decision": "Decisión"}
 DATOS_VALIDOS = {"ficticios", "anonimizados", "de prueba"}
 AYUDANTES_VALIDOS = {"ninguno", "probador", "cuestionador"}
 DECISIONES = {"tirar", "repetir", "promover"}
-# Tecnologías del modo ligero (decisión del usuario, 2026-11-21): Oracle y firmware piden el equipo completo.
-TECNOLOGIAS = {"java", "python", "power automate", "html+json", "html + json", "html", "json"}
+# Tecnologías del modo PoC: las mismas que el equipo completo (decisión del usuario, 2026-11-22).
+TECNOLOGIAS = {"java", "python", "power automate", "html+json", "html + json", "html", "json", "frontend", "javascript",
+               "js", "css", "apex", "oracle", "pl/sql", "plsql", "sql", "ords", "arduino", "esp32", "firmware"}
 CAMPO = re.compile(r"^\s*[-*]\s*\**([A-Za-zÁÉÍÓÚáéíóúÑñ ]+?)\**\s*:\s*(.*)$")
 TITULO = re.compile(r"^#\s+PoC\b", re.I)
 SECCION = re.compile(r"^##\s+(.+?)\s*$")
@@ -175,8 +176,8 @@ def revisar(ficha: Path, raiz: Path, max_archivos: int, max_lineas: int, hoy: dt
 
     tecnologias = {x.strip() for x in normalizar(campos.get("tecnologia", "")).split(",") if x.strip()}
     if tecnologias and not any(HUECO.match(x) for x in tecnologias) and tecnologias - TECNOLOGIAS:
-        errores.append("tecnología fuera del modo ligero (" + ", ".join(sorted(tecnologias - TECNOLOGIAS))
-                       + "): solo Java, Python, Power Automate y HTML+JSON; el resto va al equipo completo")
+        errores.append("tecnología fuera del modo PoC (" + ", ".join(sorted(tecnologias - TECNOLOGIAS))
+                       + "): usa Java, Python, Power Automate, HTML+JSON, Frontend, APEX, Oracle, ORDS o Arduino")
     estado = normalizar(campos.get("estado", ""))
     if estado and estado not in {"abierta", "cerrada"}:
         errores.append(f"«Estado» debe ser abierta o cerrada, no «{campos['estado']}»")
@@ -187,7 +188,7 @@ def revisar(ficha: Path, raiz: Path, max_archivos: int, max_lineas: int, hoy: dt
     ayudantes = {a.strip() for a in re.split(r",|\by\b", normalizar(campos.get("ayudantes", "ninguno"))) if a.strip()}
     desconocidos = ayudantes - AYUDANTES_VALIDOS
     if desconocidos:
-        avisos.append("ayudantes desconocidos: " + ", ".join(sorted(desconocidos)) + " (en modo ligero solo probador y cuestionador)")
+        avisos.append("ayudantes desconocidos: " + ", ".join(sorted(desconocidos)) + " (en modo PoC solo probador y cuestionador)")
 
     # Archivos: límites, marca PoC, datos que parecen reales y JSON embebido en HTML.
     if not archivos and estado == "abierta":
@@ -205,7 +206,7 @@ def revisar(ficha: Path, raiz: Path, max_archivos: int, max_lineas: int, hoy: dt
         except UnicodeDecodeError:
             continue  # binario: no se cuentan líneas ni se busca nada
         lineas += texto.count("\n") + (1 if texto and not texto.endswith("\n") else 0)
-        if ruta.suffix.lower() != ".json" and "poc" not in "\n".join(texto.splitlines()[:20]).lower():
+        if ruta.suffix.lower() not in {".json", ".apx"} and "poc" not in "\n".join(texto.splitlines()[:20]).lower():
             avisos.append(f"{rel}: sin la marca «PoC: <nombre>» en la cabecera")
         avisos.extend(datos_reales(Path(rel), texto))
         if ruta.suffix.lower() in {".html", ".htm", ".aspx"}:
@@ -238,7 +239,7 @@ def main() -> int:
     for v in avisos:
         print("AVISO  " + v)
     if errores:
-        print("Si la PoC necesita lo que se prohíbe, no es una PoC: promuévela al equipo completo (modo-ligero.instructions.md).")
+        print("Si la PoC necesita lo que se prohíbe, no es una PoC: promuévela al equipo completo (poc.instructions.md).")
     print(f"ficha {a.ficha.name} · {len(errores)} error(es) · {len(avisos)} aviso(s)")
     return 1 if errores else 0
 

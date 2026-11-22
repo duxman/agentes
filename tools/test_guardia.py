@@ -236,8 +236,8 @@ class Guardia(unittest.TestCase):
         self.caso("orquestador", agente("orquestador", pa, "implementar tarea"), "ok")
         self.caso("probador-funcional", agente("probador-funcional", pa, "corregir defecto", canal="defecto", referencia="DEF-3"), "preguntar")
 
-    def test_programador_ligero(self):
-        pl = "programador-ligero"
+    def test_poc(self):
+        pl = "poc"
         self.caso(pl, claude("Write", file_path="poc/visor/index.html", content="<!doctype html>"), "ok")
         self.caso(pl, claude("Write", file_path="doc/poc/visor.md", content="# PoC · visor"), "ok")
         self.caso(pl, claude("Write", file_path="tests/test_visor.py", content="def test_a(): ..."), "ok")   # sin TDD con otro rol
@@ -250,7 +250,7 @@ class Guardia(unittest.TestCase):
         self.caso(pl, claude("Agent", subagent_type="probador-funcional", prompt="rompe la PoC"), "bloquear")  # sin contrato mínimo
         self.caso(pl, agente(pl, "programador-java", "implementar tarea"), "bloquear")                      # no reparte trabajo
         self.caso(pl, agente(pl, "orquestador", "clasificar"), "bloquear")
-        self.caso("orquestador", agente("orquestador", pl, "poc"), "bloquear")                              # el ligero no es un subagente
+        self.caso("orquestador", agente("orquestador", pl, "poc"), "bloquear")                              # el PoC no es un subagente
 
     def test_programador_oracle(self):
         self.caso("programador-oracle", claude("Write", file_path="db/packages/pkg_cuentas.pks", content="CREATE OR REPLACE PACKAGE x AS END;"), "ok")
@@ -602,6 +602,8 @@ class Guardia(unittest.TestCase):
             self.caso("programador-oracle", claude("Bash", command="sql -version"), "permitir")
             self.caso("programador-oracle", claude("Bash", command="py -3 tools/apex_validar.py apex/empleados"), "permitir")   # APEXlang sin conexión
             self.caso("programador-oracle", claude("Bash", command="sql -S -name dev apex import -input apex/empleados"), "preguntar")   # importar sigue preguntando
+            self.caso("poc", claude("Bash", command="py -3 tools/apex_validar.py apex/poc-pedidos"), "permitir")   # PoC de APEX: validar no pregunta
+            self.caso("poc", claude("Bash", command="sql -S -name dev apex import -input apex/poc-pedidos"), "preguntar")   # importar es desplegar, también en una PoC
             self.caso("programador-oracle", claude("Bash", command="sql -S -name dev project deploy"), "preguntar")
             self.caso("programador-oracle", claude("Bash", command="sql -S -name dev lb update -changelog-file x.xml"), "preguntar")
             self.caso("programador-java", claude("Bash", command="py -3 tools/ahora.py"), "permitir")   # hora para la cabecera
@@ -944,6 +946,61 @@ class Guardia(unittest.TestCase):
         registro = (self.r.dir / ".agentes" / "registro" / "guardia.jsonl").read_text()
         self.assertNotIn("AKIAABCDEFGHIJKLMNOP", registro)
         self.assertIn('"decision": "bloquear"', registro)
+
+
+class ModoSesion(unittest.TestCase):
+    """Hook «sesion» (Claude Code): el hilo principal trabaja con el modo que fija /orquestador o /poc, ligado a su sesión."""
+
+    def setUp(self):
+        self.r = Repo()
+        shutil.copy(AQUI / "modo.py", self.r.dir / "tools" / "modo.py")
+
+    def modo(self, cual):
+        subprocess.run([sys.executable, str(self.r.dir / "tools" / "modo.py"), cual], check=True, capture_output=True)
+
+    def caso(self, llamada, esperado, sesion="S1", rol="sesion"):
+        decision, texto = self.r.llamar(rol, {**llamada, **({"session_id": sesion} if sesion else {})})
+        self.assertEqual(decision, esperado, f"{llamada.get('tool_name')}: {texto}")
+        return texto
+
+    def test_sin_modo_solo_lee(self):
+        self.caso(claude("Read", file_path="src/a.py"), "ok")
+        self.caso(claude("TodoWrite", todos=[]), "ok")
+        texto = self.caso(claude("Write", file_path="src/a.py", content="x"), "bloquear")
+        self.assertIn("/orquestador", texto)
+        self.caso(claude("Bash", command="ls"), "bloquear")
+        self.caso(agente("orquestador", "programador-java", "plan"), "bloquear")
+
+    def test_orden_de_modo(self):
+        for orden in ("python3 tools/modo.py poc", "py -3 tools/modo.py orquestador", 'python3 "$CLAUDE_PROJECT_DIR"/tools/modo.py poc'):
+            self.caso(claude("Bash", command=orden), "permitir")
+        self.caso(claude("Bash", command="py -3 tools/modo.py poc && del x"), "bloquear")   # sin modo y encadenada
+
+    def test_poc(self):
+        self.modo("poc")
+        self.caso(claude("Write", file_path="poc/visor/index.html", content="<!doctype html>"), "ok")
+        self.caso(claude("Write", file_path="doc/analisis/a.md", content="x"), "bloquear")
+        self.caso(agente("poc", "probador-funcional", "poc"), "ok")
+        self.caso(agente("poc", "programador-java", "implementar tarea"), "bloquear")
+        datos = json.loads((self.r.dir / ".agentes" / "modo.json").read_text(encoding="utf-8"))
+        self.assertEqual(datos["sesion"], "S1")                                           # ligado a la primera sesión
+        self.caso(claude("Write", file_path="poc/visor/index.html", content="x"), "bloquear", sesion="S2")   # otra sesión
+        self.caso(claude("Write", file_path="poc/visor/index.html", content="x"), "ok", sesion="")           # sin id: vale
+
+    def test_orquestador(self):
+        self.modo("orquestador")
+        self.caso(claude("Write", file_path="doc/ESTADO.md", content="x"), "ok")
+        self.caso(claude("Write", file_path="src/Main.java", content="class A {}"), "bloquear")  # no implementa
+        self.caso(agente("orquestador", "programador-java", "implementar tarea"), "ok")
+        self.caso(agente("orquestador", "poc", "poc"), "bloquear")
+
+    def test_cambio_de_modo_y_subagente(self):
+        self.modo("orquestador")
+        self.caso(claude("Read", file_path="a"), "ok")
+        self.modo("poc")                                                                   # /poc en la misma sesión
+        self.caso(claude("Write", file_path="poc/a.py", content="x"), "ok")
+        sub = {**claude("Write", file_path="src/Main.java", content="class A {}"), "agent_type": "programador-java"}
+        self.caso(sub, "ok", sesion="S9")                                                  # un subagente usa su rol
 
 
 if __name__ == "__main__":

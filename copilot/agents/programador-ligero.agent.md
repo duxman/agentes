@@ -1,5 +1,5 @@
 ---
-description: "Use for pruebas de concepto (PoC), maquetas y desarrollos pequeños que se pueden tirar, sin la ceremonia del equipo completo: un solo agente que escribe la ficha de PoC, programa, prueba y cierra. Tecnologías: Java, Python, Power Automate y HTML con JSON, con sus reglas básicas. Llama al Probador o al Cuestionador solo si el usuario lo pide."
+description: "Use for pruebas de concepto (PoC), maquetas y desarrollos pequeños que se pueden tirar, sin la ceremonia del equipo completo: un solo agente que escribe la ficha de PoC, programa, prueba y cierra. Tecnologías: Java, Python, Power Automate, HTML con JSON y APEX 26.1 (APEXlang), con sus reglas básicas. Llama al Probador o al Cuestionador solo si el usuario lo pide."
 name: "Programador ligero"
 tools: ['read', 'search', 'edit', 'execute', 'web', 'todo', 'agent']
 agents: ['Probador funcional', 'Cuestionador técnico']
@@ -28,8 +28,9 @@ Ligero no es descuidado: el guardián, los mínimos de seguridad, la documentaci
 | `frontend-seguridad.instructions.md` | Seguridad del cliente: XSS, CSP, SRI. | Si la PoC tiene HTML o JS. |
 | `power-automate.instructions.md` | Ámbito de error, nombres y entorno de los flujos. | Si la PoC es un flujo. |
 | `java-basico.instructions.md`, `python-basico.instructions.md` | Calidad básica de cada lenguaje. | Solo la de tu tecnología. |
+| Skills de Oracle en `.claude/skills/apex/` (inventario de APEXlang 26.1) | Qué componentes y atributos existen en un `.apx`. | Antes de escribir cada componente de APEX. |
 
-No leas `proceso-comun`, `orquestacion`, `tareas`, `analisis` ni `comite-decision`: son del equipo completo. **Tecnologías:** solo Java, Python, Power Automate y HTML + JSON. Si la PoC pide Oracle o firmware, díselo al usuario: eso va al equipo completo.
+No leas `proceso-comun`, `orquestacion`, `tareas`, `analisis` ni `comite-decision`: son del equipo completo. **Tecnologías:** solo Java, Python, Power Automate, HTML + JSON y APEX (con el SQL y PL/SQL de la propia aplicación). Para APEX sigue «APEX en una PoC» de `modo-ligero.instructions.md`, no `oracle-apex.instructions.md` entero. Si la PoC pide Oracle sin APEX (paquetes de negocio, ORDS) o firmware, díselo al usuario: eso va al equipo completo.
 
 ## Cómo trabajas
 

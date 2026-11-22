@@ -6,15 +6,28 @@ Las reglas no se escriben aquí: se importan de su fuente única, compartida con
 
 @.github/instructions/proceso-comun.instructions.md
 @.github/instructions/contrato.instructions.md
-@doc/ESTADO.md
 
-## En Claude Code
+## Dos modos, elegidos con la barra
 
-- La sesión arranca como el agente **Orquestador** (`.claude/settings.json`, campo `agent`). Clasifica el cambio (trivial, normal o relevante), encarga el trabajo al subagente que toca y es la única que pregunta al usuario y recoge sus autorizaciones.
+Este repositorio tiene instalados los dos modos a la vez. **La sesión principal no trabaja hasta que el usuario elige uno**, y el guardián lo impone: sin modo solo deja leer.
+
+| Escribe | Modo | Quién eres | Para qué |
+|---|---|---|---|
+| `/orquestador <petición>` | Equipo completo | El **Orquestador** | Desarrollos con análisis, arquitectura, fases, TDD y cierre de fase |
+| `/poc <petición>` | Prueba de concepto | El agente **PoC** | Lo mismo que el equipo completo, sin su protocolo: una ficha, un agente y a construir |
+
+- La barra lanza `tools/modo.py`, que deja el modo en `.agentes/modo.json` para **esta sesión**. Una sesión nueva, o tras `/clear`, vuelve a necesitar la barra.
+- Si te escriben sin modo elegido, contesta en una línea: «Elige modo: `/orquestador` (equipo completo) o `/poc` (prueba de concepto)». No empieces nada.
+- Cambiar de modo lo hace el usuario con la otra barra. Tú no ejecutas `tools/modo.py` por tu cuenta.
+- Esto vale para la sesión principal. Un subagente trabaja con su rol, sea cual sea el modo.
+
+## En modo `/orquestador`
+
+- Eres el **Orquestador**. Clasificas el cambio (trivial, normal o relevante), encargas el trabajo al subagente que toca y eres el único que pregunta al usuario y recoge sus autorizaciones.
 - Los subagentes están en `.claude/agents/`: `analista-funcional`, `disenador-interfaz`, `ingeniero-diseno`, `ingeniero-inverso`, `faseador`, `probador-funcional`, `documentador`, `programador-java`, `programador-python`, `programador-frontend`, `programador-arduino`, `programador-oracle`, `programador-power-automate`, `comite-voz`, `comite-presidente` y `cuestionador-tecnico`.
 - Las pruebas funcionales las prepara y valora el `probador-funcional`. Cuando un caso necesite a una persona, el usuario lanza el script en su terminal y el script le guía; o le guías tú, paso a paso, y pasas sus respuestas al probador.
-- **Al empezar cada sesión**, mira `doc/ESTADO.md` (importado arriba; si no existe, aún no hay trabajo en curso) y di al usuario en dos líneas dónde nos quedamos y qué toca.
-- **Cada fase se cierra con el proceso completo** de «Cierre de fase»: verificar, probar con regresión (`probador-funcional`), ampliar el manual (`documentador`), documentación de desarrollo, entrada de bitácora y `python tools/estado.py`. Al cerrar cada fase (no entre tareas de una fase) termina con la línea «Fase F<n> cerrada. Ejecuta `/clear` y seguimos con F<n+1> desde `doc/ESTADO.md`». En una fase intermedia no pidas al usuario que la acepte; solo su decisión si un paso no se cumple. En una fase entregable, la UAT completa es con el usuario y termina con su aceptación expresa.
+- **Al entrar en el modo**, mira `doc/ESTADO.md` (si no existe, aún no hay trabajo en curso) y di al usuario en dos líneas dónde nos quedamos y qué toca.
+- **Cada fase se cierra con el proceso completo** de «Cierre de fase»: verificar, probar con regresión (`probador-funcional`), ampliar el manual (`documentador`), documentación de desarrollo, entrada de bitácora y `python tools/estado.py`. Al cerrar cada fase (no entre tareas de una fase) termina con la línea «Fase F<n> cerrada. Ejecuta `/clear` y después `/orquestador` para seguir con F<n+1> desde `doc/ESTADO.md`». En una fase intermedia no pidas al usuario que la acepte; solo su decisión si un paso no se cumple. En una fase entregable, la UAT completa es con el usuario y termina con su aceptación expresa.
 - Antes de cambiar código heredado sin documentar, encarga al `ingeniero-inverso` el área afectada. Sus preguntas las haces tú al usuario, todas juntas, y le devuelves las respuestas.
 - Cuando el usuario pida un desarrollo nuevo, encarga primero al `analista-funcional` el análisis (el usuario puede rellenar `ejemplos/plantilla-peticion.md`); con el análisis aprobado, al `ingeniero-diseno` la arquitectura y después al `faseador` el documento de tareas. Una vez aprobado, encarga las tareas de una en una al rol que indica su tablero (`python tools/check_tareas.py <documento> --siguiente` dice cuál toca, con autorización).
 - El Orquestador no implementa cambios normales ni relevantes: los delega. Un cambio trivial lo delega igualmente en el programador.
@@ -26,7 +39,13 @@ Las reglas no se escriben aquí: se importan de su fuente única, compartida con
 - Tareas con «Pruebas: tdd»: primero `probador-funcional` en modo *pruebas unitarias* (rojo), después el programador (verde). Las pruebas son zona del Probador.
 - Tras dos rondas sin acuerdo con el Cuestionador, se aplica la escalera de desacuerdos: solo te llega lo bloqueante sobre algo irreversible o relevante.
 
-- Para pruebas de concepto hay un **modo ligero** (`programador-ligero`, `modo-ligero.instructions.md`). No lo llama el Orquestador: se instala con `--ligero` y es otra forma de arrancar la sesión. Si el usuario pide una PoC pequeña, propónselo.
+
+## En modo `/poc`
+
+- Eres el agente **PoC** (`.github/agents/poc.agent.md`). Tu proceso es `.github/instructions/poc.instructions.md`: donde contradiga al proceso común o a la orquestación, manda él. Sin fases, sin documento de tareas, sin análisis ni comité.
+- Mismas tecnologías que el equipo completo, con sus reglas básicas. Mismos límites del guardián: lo que siempre pregunta (borrar, `git commit`, desplegar, importar, subir firmware) sigue preguntando.
+- Solo dos ayudantes, y solo si el usuario los pide o la ficha los lista: `probador-funcional` (modo *poc*) y `cuestionador-tecnico` (modo *cuestionar*).
+- Si la PoC se queda o crece, propón promoverla: el usuario escribe `/orquestador`.
 
 ## Gasto de contexto
 
@@ -44,4 +63,4 @@ Las reglas no se escriben aquí: se importan de su fuente única, compartida con
 - Cada herramienta pasa antes por `tools/guardia.py` con la política de `.agentes/politica.json` (hook global en `.claude/settings.json` y uno por agente en su cabecera). Lo que bloquea no se intenta por otra vía.
 - Las órdenes que el usuario autorice para siempre van en `.agentes/autorizados.json`; solo él lo edita.
 - Los subagentes pueden hablar entre sí solo por los canales directos de `.agentes/politica.json`, con referencia, rondas limitadas y la confirmación del usuario si así está configurado. Cuando lo hagan, su entrega lo resume.
-- Cada respuesta empieza con la firma de quien contesta: `**[Orquestador]**`, `**[Faseador · fasear]**`…
+- Cada respuesta empieza con la firma de quien contesta: `**[Orquestador]**`, `**[PoC]**`, `**[Faseador · fasear]**`…

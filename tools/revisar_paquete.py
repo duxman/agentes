@@ -98,12 +98,24 @@ def main() -> int:
         m = re.search(r"guardia\.py ([a-z\-]+)", cabecera(f))
         if not m or m.group(1) not in roles:
             errores.append(f"{Path(f).name}: hook sin rol válido")
-        elif not (RAIZ / f"claude-code/.claude/agents/{m.group(1)}.md").is_file():
+    # Los modos de la sesión principal (orquestador y los de «sesion_principal») no son subagentes: se eligen con
+    # /<rol> (comando de Claude Code y prompt de Copilot). El resto de roles sí tiene subagente.
+    principales = {r for r, d in politica["roles"].items() if isinstance(d, dict) and d.get("sesion_principal")}
+    modos = principales | {"orquestador"}
+    for f in glob.glob(str(RAIZ / "copilot/agents/*.agent.md")):
+        m = re.search(r"guardia\.py ([a-z\-]+)", cabecera(f))
+        if m and m.group(1) in roles - modos and not (RAIZ / f"claude-code/.claude/agents/{m.group(1)}.md").is_file():
             errores.append(f"{m.group(1)}: sin subagente de Claude Code")
-    for rol in roles:
+    for rol in roles - modos:
         if not (RAIZ / f"claude-code/.claude/agents/{rol}.md").is_file():
             errores.append(f"rol {rol} sin subagente de Claude Code")
-    principales = {r for r, d in politica["roles"].items() if isinstance(d, dict) and d.get("sesion_principal")}
+    for rol in modos:
+        if (RAIZ / f"claude-code/.claude/agents/{rol}.md").is_file():
+            errores.append(f"{rol} es un modo de la sesión, no un subagente: sobra claude-code/.claude/agents/{rol}.md")
+        if not (RAIZ / f"claude-code/.claude/commands/{rol}.md").is_file():
+            errores.append(f"modo {rol} sin comando /{rol} de Claude Code")
+        if not (RAIZ / f"copilot/prompts/{rol}.prompt.md").is_file():
+            errores.append(f"modo {rol} sin prompt /{rol} de Copilot")
     faltan = roles - {"orquestador"} - principales - set(politica["roles"]["orquestador"]["llama"])
     if faltan:
         errores.append("el Orquestador no puede llamar a: " + ", ".join(sorted(faltan)))
@@ -532,7 +544,7 @@ def main() -> int:
     r = correr([PY, str(RAIZ / "tools/instalar_agentes.py"), str(repo), "--vscode", "--claude"])
     anotar("Reinstalar no cambia nada", "0 archivo(s)" in r.stdout, r.stdout.splitlines()[0] if r.stdout else r.stderr[-200:])
 
-    # 9. Modo ligero: ficha de PoC, ejemplo HTML con JSON, rol y arranque con --ligero
+    # 9. Modo PoC: ficha, ejemplo HTML con JSON, rol y los dos modos instalados
     rp = correr([PY, "tools/check_poc.py", "ejemplos/ficha-poc.md", "--raiz", "ejemplos", "--hoy", "2026-11-21"])
     fe = correr([PY, "tools/check_frontend.py", "ejemplos/poc-visor"])
     anotar("check_poc.py acepta la ficha de ejemplo y check_frontend.py el visor HTML con JSON embebido",
@@ -555,35 +567,57 @@ def main() -> int:
         "reales": ficha_poc("reales.md", {"Datos: ficticios": "Datos: reales"}),
         "sin campo": ficha_poc("sin.md", {"- Éxito:": "- Exito_no:"}),
         "fecha": ficha_poc("fecha.md", {"Caduca: 2026-12-21": "Caduca: mañana"}),
-        "oracle": ficha_poc("oracle.md", {"Tecnología: HTML+JSON": "Tecnología: Python, Oracle"}),
+        "tecnologia": ficha_poc("cobol.md", {"Tecnología: HTML+JSON": "Tecnología: Python, Cobol"}),
         "json roto": ficha_poc("json.md", {}, "- p/index.html\n"),
     }
     errores_poc = [k for k, r in casos.items() if r.returncode != 1]
+    (pz / "apex/poc-pedidos").mkdir(parents=True)
+    (pz / "apex/poc-pedidos/application.apx").write_text("application poc-pedidos\n", encoding="utf-8")
+    apex = ficha_poc("apex.md", {"Tecnología: HTML+JSON": "Tecnología: APEX, Python"}, "- apex/poc-pedidos/application.apx\n")
+    if apex.returncode != 0 or "marca" in apex.stdout:
+        errores_poc.append("APEX con .apx sin marca")
+    # mismas tecnologías que el equipo completo (decisión del usuario, 2026-11-22)
+    for tec in ("Oracle, ORDS", "Arduino", "Frontend"):
+        if ficha_poc("tec.md", {"Tecnología: HTML+JSON": "Tecnología: " + tec}).returncode != 0:
+            errores_poc.append("rechaza " + tec)
     avisos = ficha_poc("avisos.md", {"Caduca: 2026-12-21": "Caduca: 2026-01-01"}, "- p/a.py\n- p/falta.js\n")
     esperados = ("caducó", "límite 1", "no existe", "marca", "no parece ficticio")
     sin_aviso = [e for e in esperados if e not in avisos.stdout]
-    anotar("check_poc.py rechaza datos reales, campo que falta, fecha inválida, tecnología fuera del modo ligero y </script> sin escapar; avisa de caducidad, límites, "
+    anotar("check_poc.py acepta APEX (sin exigir marca en los .apx), Oracle, ORDS, Arduino y frontend, y rechaza datos reales, campo que falta, fecha inválida, tecnología desconocida y </script> sin escapar; avisa de caducidad, límites, "
            "archivo que falta, marca PoC y dato que parece real",
            not errores_poc and avisos.returncode == 0 and not sin_aviso,
            f"sin error: {errores_poc or 'ninguno'} · sin aviso: {sin_aviso or 'ninguno'}")
-    rl = politica["roles"].get("programador-ligero", {})
+    rl = politica["roles"].get("poc", {})
     ok_rol = (rl.get("sesion_principal") is True and sorted(rl.get("llama", [])) == ["cuestionador-tecnico", "probador-funcional"]
-              and "programador-ligero" not in politica["roles"]["orquestador"]["llama"]
-              and (RAIZ / "copilot/agents/programador-ligero.agent.md").is_file()
-              and (RAIZ / "copilot/instructions/modo-ligero.instructions.md").is_file())
-    anotar("El Programador ligero es sesión principal, solo llama al Probador y al Cuestionador y tiene sus fichas y su proceso", ok_rol)
-    rl_repo = tmp / "repo-ligero"
-    rl_repo.mkdir()
-    i1 = correr([PY, str(RAIZ / "tools/instalar_agentes.py"), str(rl_repo), "--claude", "--ligero"])
-    agente1 = json.loads((rl_repo / ".claude/settings.json").read_text(encoding="utf-8")).get("agent")
+              and "poc" not in politica["roles"]["orquestador"]["llama"]
+              and {"oracle", "arduino", "frontend", "java", "python"} <= set(rl.get("perfil", []))
+              and (RAIZ / "copilot/agents/poc.agent.md").is_file()
+              and (RAIZ / "copilot/instructions/poc.instructions.md").is_file()
+              and politica["alias_agentes"].get("programador ligero") == "poc")
+    anotar("El agente PoC es sesión principal, solo llama al Probador y al Cuestionador, tiene los perfiles de todas las tecnologías y sus fichas", ok_rol)
+    rl_repo = tmp / "repo-modos"
+    (rl_repo / ".claude/agents").mkdir(parents=True)
+    (rl_repo / ".claude/agents/programador-ligero.md").write_text("viejo", encoding="utf-8")   # resto de la 2.5.x
+    i1 = correr([PY, str(RAIZ / "tools/instalar_agentes.py"), str(rl_repo), "--claude", "--vscode", "--oracle", "--forzar"])
+    ajustes = json.loads((rl_repo / ".claude/settings.json").read_text(encoding="utf-8"))
+    hook = json.dumps(ajustes.get("hooks", {}))
     claude1 = (rl_repo / "CLAUDE.md").read_text(encoding="utf-8")
-    i2 = correr([PY, str(RAIZ / "tools/instalar_agentes.py"), str(rl_repo), "--claude", "--forzar"])
-    agente2 = json.loads((rl_repo / ".claude/settings.json").read_text(encoding="utf-8")).get("agent")
-    i3 = correr([PY, str(RAIZ / "tools/instalar_agentes.py"), str(rl_repo), "--vscode", "--ligero"])
-    anotar("Instalar con --ligero arranca como programador-ligero; reinstalar con --forzar vuelve al Orquestador; --ligero exige --claude",
-           (i1.returncode, i2.returncode, i3.returncode == 0) == (0, 0, False) and agente1 == "programador-ligero"
-           and "modo-ligero.instructions.md" in claude1 and (rl_repo / "tools/check_poc.py").is_file() and agente2 == "orquestador",
-           f"agente {agente1} → {agente2}")
+    piezas = ["tools/modo.py", ".claude/commands/orquestador.md", ".claude/commands/poc.md",
+              ".github/prompts/orquestador.prompt.md", ".github/prompts/poc.prompt.md", ".github/agents/poc.agent.md",
+              ".github/agents/orquestador.agent.md", "tools/check_poc.py"]
+    faltan_p = [x for x in piezas if not (rl_repo / x).is_file()]
+    retirado = not (rl_repo / ".claude/agents/programador-ligero.md").exists() and (rl_repo / ".claude/agents/programador-ligero.md.antes").is_file()
+    sobra = [x for x in (".claude/agents/orquestador.md", ".claude/agents/poc.md") if (rl_repo / x).exists()]
+    i2 = correr([PY, str(RAIZ / "tools/instalar_agentes.py"), str(rl_repo), "--claude", "--ligero"])
+    m1 = correr([PY, str(rl_repo / "tools/modo.py"), "poc"])
+    modo1 = json.loads((rl_repo / ".agentes/modo.json").read_text(encoding="utf-8"))
+    skills = any((rl_repo / ".claude/skills/apex").rglob("SKILL.md"))
+    ok_inst = (i1.returncode == 0 and "agent" not in ajustes and "guardia.py sesion" in hook and "guardia.py comun" not in hook
+               and "/orquestador" in claude1 and "/poc" in claude1 and not faltan_p and retirado and not sobra
+               and i2.returncode == 0 and "ya no hace falta" in i2.stdout and m1.returncode == 0
+               and modo1.get("modo") == "poc" and modo1.get("sesion") is None and skills)
+    anotar("Instalar deja los dos modos: sin agente fijo, hook «sesion», /orquestador y /poc en Claude Code y Copilot, retira lo de la 2.5.x con --forzar y --ligero ya no hace falta",
+           ok_inst, f"faltan {faltan_p or 'ninguna'} · sobran {sobra or 'ninguno'} · retirado {retirado} · agent {ajustes.get('agent')} · skills {skills}")
 
     shutil.rmtree(tmp, ignore_errors=True)
     ancho = max(len(n) for n, _, _ in resultados)

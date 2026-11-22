@@ -14,7 +14,7 @@ Este documento resume todo lo que se hizo en el proyecto «Agentes» de claude.a
 2. Funciona en **Claude Code** (terminal y extensión de VS Code) y en **VS Code con GitHub Copilot**. Las reglas tienen una sola fuente y valen para los dos.
 3. El **arnés determinista** (`tools/guardia.py`, hooks PreToolUse/PostToolUse) decide si cada herramienta se permite, se pregunta o se bloquea según `.agentes/politica.json`.
 4. Tecnologías: **Java, Python, Arduino/ESP32, Oracle (PL/SQL, APEX 26.1 con APEXlang, ORDS) y Power Automate** (flujos en la nube). Para el modo ligero, también **HTML con JSON embebido**.
-5. Hay dos modos: el **equipo completo**, con Orquestador, fases, comité y cierre de fase, y el **modo ligero**, con un solo agente para pruebas de concepto.
+5. Hay dos modos, **instalados siempre juntos y elegidos en la sesión con la barra**: **`/orquestador`** (equipo completo, con fases, comité y cierre de fase) y **`/poc`** (un solo agente para pruebas de concepto, con las mismas tecnologías y sin el protocolo). Sin modo, el arnés solo deja leer (2.6.0).
 6. Entorno objetivo: **Windows nativo**, `cmd`, **PowerShell bloqueado**, Python con `py -3`, **sin MCP**.
 7. Todo en **español**. Cada agente firma `**[Rol · modo]**`.
 8. Se probó en Linux con repositorios de ejemplo y en **dos sesiones reales con Claude Code en Windows** (proyecto `Esp32-gif-visualizer`).
@@ -65,6 +65,8 @@ Este documento resume todo lo que se hizo en el proyecto «Agentes» de claude.a
 | 2.3.0 | Programador Oracle en APEX 26.1 con APEXlang (fase 41 de `REESTRUCTURACION.md`). |
 | 2.3.1 | Correcciones de la sesión real del panel APEX (fase 42): entrega validada en `SubagentHandback`, circuito que bloquea, un guardián por llamada, actas enteras. |
 | 2.4.0 | APEX: skills oficiales de Oracle en el paquete, `apex_validar.py` para Windows y estilo de la empresa con `cencora-apex.css` (fase 43). |
+| 2.5.0 | APEX entra en el modo ligero: PoC de APEX 26.1 con APEXlang, `--ligero --oracle` y `check_poc.py` admite «APEX» (fase 44). |
+| 2.6.0 | Modos con barra: `/orquestador` y `/poc`, los dos instalados a la vez; el Programador ligero pasa a ser el agente **PoC** (`poc`), con las mismas tecnologías que el equipo completo (también ORDS, PL/SQL y Arduino); hook `sesion` y `tools/modo.py` (fase 45). |
 
 ---
 
@@ -100,7 +102,8 @@ Son decisiones del usuario. No se reabren sin que él lo pida.
 - **Seguridad siempre preguntada**: L1 por defecto, hasta L3, adaptada a Java, Python y Oracle. El firmware queda fuera.
 - **Comité de decisión** en el análisis inicial con seis voces independientes, sin réplica entre ellas (la opción barata): negativista, conservador con soluciones, optimista de futuro, tecnólogo complicado, operador y negocio. Un presidente sintetiza y **decide el usuario**.
 - Modelos: programadores en `opus`. Reducir el consumo de tokens.
-- **Modo ligero** para PoC y desarrollo pequeño: un agente, **sin comité**, y el Cuestionador o el Probador **solo si se invocan**. Tecnologías: **Java, Python, Power Automate y HTML + JSON**, con sus reglas básicas (2026-11-21).
+- **Modo PoC** (antes «modo ligero») para PoC y desarrollo pequeño: un agente, **sin comité**, y el Cuestionador o el Probador **solo si se invocan** (2026-11-21). Puede hacer **lo mismo que el equipo completo, sin su protocolo**: las mismas tecnologías, con sus reglas básicas (2026-11-22).
+- **Nombres que no se confunden:** los modos se invocan siempre con la barra, `/orquestador` y `/poc`, y los dos están instalados a la vez (2026-11-22).
 
 **Mantenimiento**
 - Versión del paquete: `1.9.0-home`.
@@ -131,16 +134,17 @@ Son decisiones del usuario. No se reabren sin que él lo pida.
 | Probador funcional | Pruebas adversarias y unitarias (rojo del TDD), humo y ataques contra el entorno de pruebas. | sonnet |
 | Documentador | Documentos funcional (`doc/funcional/`), de diseño (`doc/tecnica/`) y de usuario (`doc/usuario/`). | haiku (bajo) |
 | Cuestionador técnico | Solo lectura. Obligatorio en lo relevante, dos rondas como máximo, solución obligatoria. | opus (alto) |
-| **Programador ligero** | Modo ligero: un solo agente, sin Orquestador. | sonnet |
+| **PoC** (`poc`) | Modo `/poc`: un solo agente, sin Orquestador. Sesión principal. | el de la sesión |
 
 ### 4.2 Flujo del equipo completo
 
 Clasificar → (código heredado: Ingeniero inverso) → análisis funcional con seguridad → **comité** → arquitectura → fases y tareas → plan de pruebas adversario → tareas una a una con TDD → **cierre de fase** (Cuestionador en modo verificar, regresión, humo, documentación ×3, bitácora, `estado.py`, decisiones automáticas presentadas, resumen en `doc/ESTADO.md` y `/clear`) → entrega. Con un entregable funcional se añade la UAT con aceptación expresa.
 
-### 4.3 Modo ligero
+### 4.3 Modo PoC (`/poc`)
 
-- **Hecho en la 2.2.0** (fase 40 de `REESTRUCTURACION.md`). Solo Java, Python, Power Automate y HTML + JSON, con `java-basico`, `python-basico`, `power-automate` y las reglas de HTML + JSON.
-- Se instala con `py -3 tools/instalar_agentes.py <repo> --claude --ligero`. En un proyecto que ya tiene política, después `py -3 tools/aplicar_politica.py <repo>`. Para volver al equipo completo se reinstala sin `--ligero` y con `--forzar`.
+- **Hecho en la 2.2.0** como «modo ligero» (fase 40); **renombrado y abierto a todas las tecnologías en la 2.6.0** (fase 45): Java, Python, Power Automate, HTML + JSON, frontend, APEX, Oracle (PL/SQL, ORDS, migraciones) y Arduino/ESP32, cada una con su parte básica.
+- **Cómo se elige:** en la sesión, `/poc <petición>` o `/orquestador <petición>`. En Claude Code la barra ejecuta `tools/modo.py`, que escribe `.agentes/modo.json`; el hook global `guardia.py sesion` lo liga al `session_id` de la primera llamada y juzga el hilo principal con ese rol. Otra sesión (o tras `/clear`) vuelve a pedir la barra. Sin modo, solo lectura. En Copilot son prompts (`.github/prompts/`) que abren el agente.
+- Se instala siempre con el equipo completo. Desde la 2.5.x: `--forzar` (aparta los archivos viejos con `.antes`) y `aplicar_politica.py` (renombra `programador-ligero` → `poc`).
 - Lleva una ficha de PoC de una página (`doc/poc/<nombre>.md`, con la plantilla `ejemplos/ficha-poc.md`) que valida `tools/check_poc.py`. Usar datos reales da error. Caducar, pasar de 15 archivos o 1500 líneas, o que un archivo no lleve la marca PoC da aviso.
 - **Se mantiene:** el guardián, `check_seguridad_codigo.py`, `check_flujo.py`, la documentación en el código y los mínimos de seguridad, como prohibiciones.
 - **Se quita:** el Orquestador, los contratos, el análisis, el diseño, el comité, los tres documentos y el cierre de fase. El Cuestionador solo entra si el usuario lo pide.
@@ -210,7 +214,7 @@ Resultado: repositorio en la 2.1.0 con Power Automate y comité; faltaba el modo
 
 Texto original:
 
-Mira si el repositorio contiene **el parche de Power Automate y comité** y **el modo ligero**. Señales: `copilot/agents/programador-ligero.agent.md`, `copilot/instructions/modo-ligero.instructions.md`, `tools/check_poc.py`, `claude-code/CLAUDE-ligero.md`, `tools/check_comite.py` y `copilot/instructions/comite-decision.instructions.md`.
+Mira si el repositorio contiene **el parche de Power Automate y comité** y **el modo ligero**. Señales: `copilot/agents/programador-ligero.agent.md`, `copilot/instructions/poc.instructions.md`, `tools/check_poc.py`, `claude-code/CLAUDE-ligero.md`, `tools/check_comite.py` y `copilot/instructions/comite-decision.instructions.md`.
 
 > ⚠️ El modo ligero **no se empaquetó ni se entregó** en la conversación. Si no está en el repo, solo existía en el espacio de trabajo de aquella sesión y habrá que rehacerlo con la §4.3 como especificación.
 
@@ -270,7 +274,8 @@ Hecho: puntos 2 a 4 (fase 41). El Ingeniero de diseño y `revisar_paquete.py` no
 | Revisar el paquete | `py -3 tools\revisar_paquete.py` |
 | Pruebas del guardián | `py -3 tools\test_guardia.py` |
 | Instalar (equipo completo) | `py -3 tools\instalar_agentes.py "<repo>" --claude --vscode --python "py -3" [--simular] [--forzar]` |
-| Instalar (modo ligero) | `py -3 tools\instalar_agentes.py "<repo>" --claude --ligero` |
+| Elegir modo en la sesión | `/orquestador <petición>` o `/poc <petición>` |
+| Ver el modo | `py -3 tools\modo.py ver` |
 | Regenerar skills de chat | `py -3 tools\sync_claude_skill.py [--check]` |
 | Siguiente tarea | `py -3 tools\check_tareas.py doc\tareas\<doc>.md --siguiente` |
 | Estado | `py -3 tools\estado.py` |
@@ -279,7 +284,7 @@ Hecho: puntos 2 a 4 (fase 41). El Ingeniero de diseño y `revisar_paquete.py` no
 | Historial entre agentes | `py -3 tools\historial.py` |
 | Validar PoC | `py -3 tools\check_poc.py doc\poc\<nombre>.md` |
 | Reabrir circuito | `py -3 tools\reabrir_circuito.py` |
-| Arrancar como Orquestador | Automático (`agent` en `.claude/settings.json`); a mano: `claude --agent orquestador` |
+| Arrancar como Orquestador | `/orquestador` en la sesión (ya no hay agente fijo en `.claude/settings.json`) |
 
 ---
 

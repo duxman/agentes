@@ -11,6 +11,8 @@
     ".github/hooks/**",
     ".vscode/**",
     "tools/guardia.py",
+    "tools/modo.py",
+    ".github/prompts/**",
     "tools/test_guardia.py",
     ".git/**",
     "CLAUDE.md",
@@ -371,8 +373,8 @@
         "herramientas"
       ]
     },
-    "programador-ligero": {
-      "_leeme": "Modo ligero (modo-ligero.instructions.md): agente principal de la sesión cuando se instala con --ligero. Escribe código, pruebas y su ficha de PoC; solo llama a los dos ayudantes y solo si el usuario lo pide. No lo llama el Orquestador.",
+    "poc": {
+      "_leeme": "Modo PoC (poc.instructions.md): agente principal de la sesión cuando el usuario escribe /poc (queda en .agentes/modo.json). Escribe código, pruebas y su ficha de PoC; solo llama a los dos ayudantes y solo si el usuario lo pide. No lo llama el Orquestador.",
       "sesion_principal": true,
       "escribe": [
         "**"
@@ -394,7 +396,9 @@
       "perfil": [
         "java",
         "python",
+        "oracle",
         "frontend",
+        "arduino",
         "herramientas",
         "git-local"
       ]
@@ -459,8 +463,10 @@
     "voz del comite": "comite-voz",
     "presidente del comite": "comite-presidente",
     "programador de flujos": "programador-power-automate",
-    "programador ligero": "programador-ligero",
-    "modo ligero": "programador-ligero"
+    "programador ligero": "poc",
+    "programador-ligero": "poc",
+    "modo ligero": "poc",
+    "modo poc": "poc"
   },
   "herramientas_extra": {
     "_leeme": "Si tu versión de Claude Code o VS Code usa un nombre de herramienta que el arnés no conoce, añádelo aquí a su clase (lectura, escritura, ejecucion, web, agente, neutra). En modo estricto, lo desconocido se bloquea.",

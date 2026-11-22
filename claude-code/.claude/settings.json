@@ -1,5 +1,4 @@
 {
-  "agent": "orquestador",
   "env": {
     "CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH": "2"
   },
@@ -16,6 +15,7 @@
       "Edit(./.agentes/**)",
       "Edit(./.claude/**)",
       "Edit(./tools/guardia.py)",
+      "Edit(./tools/modo.py)",
       "Edit(./.github/agents/**)",
       "Edit(./.github/instructions/**)",
       "Edit(./.github/hooks/**)",
@@ -38,7 +38,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR\"/tools/guardia.py comun || exit 2",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR\"/tools/guardia.py sesion || exit 2",
             "timeout": 15
           }
         ]
@@ -50,7 +50,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR\"/tools/guardia.py comun --post",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR\"/tools/guardia.py sesion --post",
             "timeout": 15
           }
         ]

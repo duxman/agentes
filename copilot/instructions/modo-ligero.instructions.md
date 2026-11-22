@@ -1,14 +1,14 @@
 ---
 applyTo: 'doc/poc/**'
 name: "Modo ligero: pruebas de concepto sin ceremonia"
-description: "Use when working in modo ligero (prueba de concepto, PoC, maqueta, desarrollo pequeño de un solo agente): ficha de PoC de una página, límites, qué se mantiene y qué se quita del equipo completo, ayudantes a demanda (Probador y Cuestionador), comprobaciones de cierre, HTML con JSON embebido y cuándo promover al equipo completo."
+description: "Use when working in modo ligero (prueba de concepto, PoC, maqueta, desarrollo pequeño de un solo agente): ficha de PoC de una página, límites, qué se mantiene y qué se quita del equipo completo, ayudantes a demanda (Probador y Cuestionador), comprobaciones de cierre, HTML con JSON embebido, APEX con APEXlang y cuándo promover al equipo completo."
 ---
 
 # Modo ligero
 
 Para **pruebas de concepto (PoC)** y desarrollos pequeños que se pueden tirar. Un solo agente, el **Programador ligero**, hace todo de principio a fin y habla directamente con el usuario. No hay Orquestador, ni fases, ni documento de tareas, ni análisis, ni arquitectura, ni comité, ni cierre de fase. Decidido por el usuario el 2026-11-21: un agente, sin comité, y el Cuestionador (o el Probador) **solo cuando él lo invoca**.
 
-**Tecnologías del modo ligero:** Java, Python, Power Automate y HTML + JSON, con sus instrucciones **básicas**. Oracle y firmware (Arduino/ESP32) no entran: piden el equipo completo.
+**Tecnologías del modo ligero:** Java, Python, Power Automate, HTML + JSON y **APEX** (26.1 con APEXlang, con el SQL y el PL/SQL de la propia aplicación), con sus instrucciones **básicas**. Oracle sin APEX (paquetes, ORDS, migraciones de esquema) y firmware (Arduino/ESP32) no entran: piden el equipo completo. APEX añadido por el usuario el 2026-11-22.
 
 Lo que una PoC no puede hacer es colarse en producción sin pasar por el equipo completo. Por eso tiene una ficha, límites y caducidad.
 
@@ -35,7 +35,7 @@ Una página en `doc/poc/<nombre>.md`. Es lo primero que se escribe y lo último 
 - Caduca: <AAAA-MM-DD; por defecto, dentro de 30 días>
 - Datos: ficticios            # ficticios | anonimizados | de prueba. «reales» no se admite
 - Seguridad: L1               # L1 por defecto; se pregunta siempre al empezar
-- Tecnología: <Java | Python | Power Automate | HTML+JSON; puede haber varias, separadas por comas>
+- Tecnología: <Java | Python | Power Automate | HTML+JSON | APEX; puede haber varias, separadas por comas>
 - Ayudantes: ninguno          # ninguno | probador | cuestionador | probador y cuestionador
 - Estado: abierta             # abierta | cerrada
 
@@ -49,7 +49,7 @@ Una página en `doc/poc/<nombre>.md`. Es lo primero que se escribe y lo último 
 - Decisión: <tirar | repetir | promover>
 ```
 
-`check_poc.py` da **error** (no se sigue) si falta un campo, la fecha no es válida, la tecnología no es una de las cuatro del modo ligero, los datos no son ficticios, anonimizados o de prueba, un bloque JSON embebido en un HTML no se puede leer, o la ficha está cerrada sin decisión. Da **aviso** (se sigue, pero se le dice al usuario) si la PoC ha caducado, pasa de **15 archivos** o de **1500 líneas**, un archivo de la lista no existe o no lleva la marca PoC, o algo de los archivos parece un dato real (correos de dominios no ficticios, DNI o NIE, IBAN).
+`check_poc.py` da **error** (no se sigue) si falta un campo, la fecha no es válida, la tecnología no es una de las cinco del modo ligero, los datos no son ficticios, anonimizados o de prueba, un bloque JSON embebido en un HTML no se puede leer, o la ficha está cerrada sin decisión. Da **aviso** (se sigue, pero se le dice al usuario) si la PoC ha caducado, pasa de **15 archivos** o de **1500 líneas**, un archivo de la lista no existe o no lleva la marca PoC, o algo de los archivos parece un dato real (correos de dominios no ficticios, DNI o NIE, IBAN).
 
 ## Cómo trabaja el Programador ligero
 
@@ -71,7 +71,8 @@ Solo las que aplican a lo que hay en la PoC (con `py -3` en Windows):
 |---|---|
 | Siempre | `py -3 tools/check_poc.py doc/poc/<nombre>.md` |
 | Siempre que haya código | `py -3 tools/check_cabecera.py <archivos> --estampar` y `py -3 tools/check_documentacion_codigo.py <carpeta>` |
-| Java o Python | `py -3 tools/check_seguridad_codigo.py <carpeta>` |
+| Java, Python o el SQL y PL/SQL de una PoC de APEX | `py -3 tools/check_seguridad_codigo.py <carpeta>` |
+| APEX (archivos `.apx`) | `py -3 tools/apex_validar.py apex/<alias>` tras cada cambio |
 | HTML, JS o TS | `py -3 tools/check_frontend.py <carpeta>` |
 | Flujos de Power Automate | `py -3 tools/check_flujo.py <carpeta o zip>` |
 
@@ -85,6 +86,7 @@ Un **error** se corrige antes de entregar. Un aviso se cuenta al usuario.
 | Python | `python-basico.instructions.md` | Tipado estricto, patrones, logging, proyecto, versión (salvo que la PoC trate de eso) |
 | Power Automate | `power-automate.instructions.md`: ámbito de error, nombres, entorno y conexiones, y receta de montaje | La solución importable (se entrega la receta; el JSON solo si el usuario ya importa) |
 | HTML + JSON | «HTML con JSON embebido» (abajo) y, si hace falta, `frontend-seguridad.instructions.md` | `frontend.instructions.md` completo y el estilo corporativo, salvo que la PoC sea de interfaz |
+| APEX | «APEX en una PoC» (abajo) y, para cada componente, el inventario de APEXlang 26.1 de las skills de Oracle (`.claude/skills/apex/`) | `oracle-pruebas` (utPLSQL), ORDS, las funciones de IA de la 26.1, el estilo de empresa salvo que la PoC sea de interfaz y la auditoría APEX-SERT |
 
 ## Mínimos de seguridad como prohibiciones
 
@@ -110,9 +112,21 @@ Patrón para maquetas y visores sin servidor (por ejemplo, una página en ShareP
 
 Ejemplo completo en `ejemplos/poc-visor/` del paquete.
 
+## APEX en una PoC
+
+Lo básico de `oracle-apex.instructions.md`, sin la ceremonia del equipo completo. Requiere **APEX 26.1** (APEXlang) y las skills de Oracle instaladas con `--oracle`.
+
+- **Dónde.** La aplicación va en `apex/<alias>/` como APEXlang, con un alias que diga que es una PoC (por ejemplo, `poc-pedidos`). Las tablas y los datos ficticios, en scripts de `db/poc/` que se pueden volver a lanzar. Todo en la lista de «Archivos» de la ficha.
+- **Antes de escribir un `.apx`,** el componente y sus atributos se miran en el inventario de APEXlang **26.1** de las skills. Lo que no está en el inventario no se escribe. No se tocan `.apex/apexlang.json` ni los identificadores que genera la exportación.
+- **Validar tras cada cambio:** `py -3 tools/apex_validar.py apex/<alias>`. No conecta a la base de datos y está autorizado. Solo vale «Validation successful».
+- **Importar es desplegar:** `apex import` siempre pregunta, y solo contra un espacio de trabajo de **desarrollo** o personal, nunca uno compartido con negocio. Si la instancia no está en 26.1, se dice al usuario y se para: sin APEXlang no hay PoC de APEX en modo ligero.
+- **Lógica:** en una PoC vale un proceso o una validación corta en la página. Si pasa de unas pocas líneas o se repite, va a un paquete de `db/poc/`. Al promover, toda la regla de negocio pasa a paquetes.
+- **Seguridad, sin rebajas:** variables de enlace (`:P1_ITEM`), nunca la sustitución `&P1_ITEM.` dentro de SQL o PL/SQL; salida escapada; protección del estado de sesión activada; ninguna página pública (autenticación de la instancia como mínimo); sin credenciales ni URL de entorno en los `.apx`; errores al usuario sin `SQLERRM`.
+- **Estilo:** el de Universal Theme por defecto. El de la empresa (`cencora-apex.css`) solo si la PoC trata de la interfaz.
+
 ## Marca PoC en los archivos
 
-La cabecera mínima de cada archivo de código (versión, fecha y hora, función) lleva además una línea `PoC: <nombre>`, para que nadie lo confunda con código de producción. Los JSON no admiten comentarios y quedan exentos.
+La cabecera mínima de cada archivo de código (versión, fecha y hora, función) lleva además una línea `PoC: <nombre>`, para que nadie lo confunda con código de producción. Los JSON no admiten comentarios y quedan exentos, igual que los `.apx`, que se generan y validan con APEX: en APEX, la marca es el alias de la aplicación.
 
 ## Promoción al equipo completo
 

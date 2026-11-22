@@ -3,11 +3,15 @@
 
 Se ejecuta como hook PreToolUse en Claude Code y en VS Code, antes de cada herramienta:
 
-    python3 tools/guardia.py <rol>        # <rol> = orquestador, faseador, …, o «comun»
+    python3 tools/guardia.py <rol>        # <rol> = orquestador, faseador, …, «comun» o «sesion»
 
 El <rol> de la orden es el del hilo principal. Si la carga del hook trae el agente que llama
 («agent_type») y es un rol de la política, se juzga con ese rol: el hook global también se dispara
 dentro de los subagentes.
+
+«sesion» es el hook global de Claude Code. El hilo principal no tiene rol propio: lo fija el usuario con
+/orquestador o /poc (tools/modo.py escribe .agentes/modo.json y el primer hook de la sesión lo liga a su
+session_id). Sin modo fijado para esta sesión solo se permite leer: así nadie trabaja sin saber en qué modo está.
 
 Lee la llamada (JSON por stdin), aplica .agentes/politica.json y decide:
   · bloquear → salida 2 con el motivo por stderr (el agente lo ve; no se ejecuta),
@@ -37,6 +41,13 @@ POLITICA = RAIZ / ".agentes" / "politica.json"
 AUTORIZADOS = RAIZ / ".agentes" / "autorizados.json"
 REGISTRO = Path(os.environ.get("GUARDIA_REGISTRO") or RAIZ / ".agentes" / "registro" / "guardia.jsonl")
 CONVERSACIONES = Path(os.environ.get("GUARDIA_CONVERSACIONES") or RAIZ / ".agentes" / "registro" / "conversaciones.jsonl")
+MODO = Path(os.environ.get("GUARDIA_MODO") or RAIZ / ".agentes" / "modo.json")
+MODOS = {"orquestador": "orquestador", "poc": "poc"}  # lo que se escribe tras la barra → rol de la política
+# La orden que lanzan /orquestador y /poc (y nada más): python3, python o py -3, con o sin ruta, sin encadenar.
+ORDEN_MODO = re.compile(r'^\s*(?:"[^"]+"|py(?:\.exe)?(?:\s+-3)?|python3?(?:\.exe)?)\s+"?(?:\$CLAUDE_PROJECT_DIR"?[/\\])?'
+                        r'(?:\./)?tools[/\\]modo\.py"?\s+(?:orquestador|poc|ver)\s*$', re.I)
+SIN_MODO = ("no hay modo elegido en esta sesión. El usuario escribe /orquestador (equipo completo) o /poc "
+            "(prueba de concepto) y después se trabaja; hasta entonces solo se puede leer")
 
 # Nombres conocidos de herramientas (Claude Code, VS Code Local y Copilot), normalizados.
 CLASES = {
@@ -1019,6 +1030,50 @@ def revisar_entrega(rol: str, llamada: dict) -> str | None:
             + ". Lo único obligatorio es «estado» y «resultado»") if errores else None
 
 
+def modo_sesion(llamada: dict) -> str:
+    """Rol del hilo principal según .agentes/modo.json, o "" si no hay modo para esta sesión.
+
+    tools/modo.py deja {"modo": ..., "sesion": null}; el primer hook con session_id lo liga a esa sesión, y otra
+    sesión (una ventana nueva, o tras /clear si el harness cambia el id) vuelve a necesitar /orquestador o /poc.
+    Sin session_id en la carga (harness que no lo da), el modo vale tal cual."""
+    try:
+        datos = json.loads(MODO.read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError):
+        return ""
+    if not isinstance(datos, dict):
+        return ""
+    rol = MODOS.get(slug(str(datos.get("modo") or "")), "")
+    if not rol:
+        return ""
+    sid = next((str(llamada[k]) for k in ("session_id", "sessionId") if llamada.get(k)), "")
+    ligada = str(datos.get("sesion") or "")
+    if sid and ligada and ligada != sid:
+        return ""
+    if sid and not ligada:
+        datos["sesion"] = sid
+        try:
+            tmp = MODO.with_name(MODO.name + ".tmp")
+            tmp.write_text(json.dumps(datos, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            os.replace(tmp, MODO)
+        except OSError:
+            pass  # sin poder ligarlo, el modo sigue valiendo en esta llamada
+    if rol == "poc":  # política de la 2.5.x sin aplicar_politica.py: el rol se llamaba programador-ligero
+        try:
+            roles = cargar(POLITICA).get("roles", {})
+        except Bloqueo:
+            roles = {}
+        if "poc" not in roles and "programador-ligero" in roles:
+            return "programador-ligero"
+    return rol
+
+
+def es_orden_modo(llamada: dict) -> bool:
+    """La orden de /orquestador o /poc (tools/modo.py), sola y sin encadenar."""
+    entrada = llamada.get("tool_input") if isinstance(llamada.get("tool_input"), dict) else {}
+    orden = next((entrada[k] for k in CAMPOS_ORDEN if isinstance(entrada.get(k), str)), "")
+    return bool(orden) and not ENCADENA.search(orden) and bool(ORDEN_MODO.match(orden))
+
+
 def rol_efectivo(rol_hook: str, llamada: dict) -> tuple[str, str]:
     """Rol con el que se juzga la llamada y nombre del agente que la hace según el harness.
 
@@ -1028,6 +1083,11 @@ def rol_efectivo(rol_hook: str, llamada: dict) -> tuple[str, str]:
     vale el rol de la orden del hook.
     """
     real = next((llamada[k] for k in CAMPOS_ROL_REAL if isinstance(llamada.get(k), str) and llamada[k].strip()), "")
+    if rol_hook == "sesion" and not real:
+        # hilo principal de Claude Code: el modo que eligió el usuario; sin modo, «comun» (y main() solo deja leer)
+        return (modo_sesion(llamada) or "comun"), ""
+    if rol_hook == "sesion":
+        rol_hook = "comun"
     if not real:
         return rol_hook, ""
     try:
@@ -1343,7 +1403,14 @@ def main() -> int:
             base["agente"] = agente_real[:60]
         if rol != rol_hook:
             base["hook"] = rol_hook
-        decision, motivo, objetivo = decidir(rol, llamada)
+        principal = rol_hook == "sesion" and not agente_real
+        if principal and es_orden_modo(llamada):
+            decision, motivo, objetivo = "permitir", "cambio de modo (/orquestador o /poc)", objetivo_de(llamada)
+        elif principal and rol == "comun" and clase_de(base["herramienta"], cargar(POLITICA)) not in {"lectura", "neutra"}:
+            rol = base["rol"] = "sin modo"
+            raise Bloqueo(SIN_MODO)
+        else:
+            decision, motivo, objetivo = decidir(rol, llamada)
     except Bloqueo as e:
         llamada = llamada if isinstance(llamada, dict) else {}
         registrar({**base, "decision": "bloquear", "motivo": str(e), "objetivo": objetivo_de(llamada),

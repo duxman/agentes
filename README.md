@@ -1,15 +1,15 @@
-# Equipo de agentes · paquete 2.4.0 (2026-11-22)
+# Equipo de agentes · paquete 2.6.0 (2026-11-22)
 
 Equipo de agentes de IA para desarrollar Java, Python y firmware Arduino de forma determinista, con un arnés que hace cumplir las reglas. Funciona en Claude Code y en VS Code (harness Local y harness Copilot). El equipo tiene diecisiete agentes (con el Analista funcional, el Diseñador de interfaz, los programadores de frontend y Power Automate y el comité de decisión). Para pedir algo nuevo, rellena `ejemplos/plantilla-peticion.md`.
 
-Para **pruebas de concepto** hay un **modo ligero**: un solo agente (Programador ligero), sin Orquestador, fases ni comité, con Java, Python, Power Automate y HTML + JSON. Se instala con `--claude --ligero` y sus reglas están en `copilot/instructions/modo-ligero.instructions.md`.
+Hay **dos modos**, instalados siempre a la vez y elegidos en la sesión con la barra: **`/orquestador`** (equipo completo, con análisis, fases y TDD) y **`/poc`** (prueba de concepto: un solo agente, las mismas tecnologías, sin el protocolo). Sin modo elegido, el arnés solo deja leer. Las reglas de la PoC están en `copilot/instructions/poc.instructions.md`.
 
 ## Empezar en un minuto
 
 ```
 python tools/revisar_paquete.py                                   # revisión automática: 24 comprobaciones
 python tools/instalar_agentes.py <repositorio> --vscode --claude  # instalar en un repositorio (sin Python: INSTALACION-MANUAL.md)
-python tools/instalar_agentes.py <repositorio> --claude --ligero   # modo ligero para pruebas de concepto
+# en la sesión: /orquestador <petición>  o  /poc <petición>
 ```
 
 ## Documentos

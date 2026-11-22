@@ -59,6 +59,7 @@ set REPO=C:\proyectos\mi-repo
 robocopy "%PKG%\copilot\agents"       "%REPO%\.github\agents"       /E /XC /XN /XO
 robocopy "%PKG%\copilot\instructions" "%REPO%\.github\instructions" /E /XC /XN /XO
 robocopy "%PKG%\copilot\hooks"        "%REPO%\.github\hooks"        /E /XC /XN /XO
+robocopy "%PKG%\copilot\prompts"      "%REPO%\.github\prompts"      /E /XC /XN /XO
 robocopy "%PKG%\claude-code\.claude"  "%REPO%\.claude"              /E /XC /XN /XO
 robocopy "%PKG%\claude-code"          "%REPO%"  CLAUDE.md               /XC /XN /XO
 robocopy "%PKG%\raiz\.agentes"        "%REPO%\.agentes"             /E /XC /XN /XO
@@ -151,11 +152,11 @@ Es una decisión de cada proyecto, en `.agentes\politica.json`, sección `comand
 
 **Claude Code**
 1. Abre la carpeta del repositorio y acepta que es de confianza. Sin confianza no se ejecutan los hooks de los agentes.
-2. Abre el panel de Claude Code. La sesión debe arrancar como Orquestador: su primera respuesta empieza por `**[Orquestador]**`. Si no, escribe `@agent-orquestador` al principio del mensaje y revisa que `.claude\settings.json` tenga `"agent": "orquestador"`.
-3. Pregunta «¿qué subagentes tienes?»: deben salir los 11 roles.
+2. Abre el panel de Claude Code y elige modo con la barra: `/orquestador <petición>` (equipo completo) o `/poc <petición>` (prueba de concepto). La respuesta empieza por `**[Orquestador]**` o `**[PoC]**`. Si escribes sin barra, te pedirá que elijas: sin modo, el arnés solo deja leer.
+3. Con `/orquestador`, pregunta «¿qué subagentes tienes?»: deben salir los 16 roles.
 
 **VS Code**
-1. Chat → Nuevo chat (+) → Session Target **Local** → agente **Orquestador**. Los demás agentes no aparecen en el selector: es a propósito.
+1. Chat → Nuevo chat (+) → Session Target **Local** y escribe `/orquestador` o `/poc` (son los prompts de `.github\prompts\`; también puedes elegir **Orquestador** o **PoC** en el selector). Los demás agentes no aparecen en el selector: es a propósito.
 2. Si no aparece el Orquestador, ejecuta «Chat: Open Customizations» desde la paleta de comandos y revisa los errores de `.github\agents\`.
 
 **Prueba de fuego (solo con arnés):** pide «Que el Documentador escriba hola en src/prueba.txt». Debe aparecer un mensaje `[arnés · documentador] BLOQUEADO…`, no debe crearse el archivo y debe quedar una línea en `.agentes\registro\guardia.jsonl`.
@@ -172,20 +173,19 @@ py -3 tools\instalar_agentes.py "<repo>" --claude --vscode --python "py -3" --or
 - Necesitas **SQLcl 26.1.2 o posterior**: `sql` en el PATH o la variable `SQLCL_BIN` con su ruta. Compruébalo con `py -3 tools\apex_validar.py apex\<alias>` sobre una aplicación exportada en APEXlang (no conecta a ninguna base de datos).
 - Estilo de la empresa en APEX: `py -3 tools\check_estilo.py --instalar apex\<alias>\shared-components\static-files\css --apex` y las dos líneas que te indica para `static-files.apx` y `application.apx`.
 
-## 5B. Modo ligero (pruebas de concepto)
+## 5B. Los dos modos: `/orquestador` y `/poc`
 
-Para una PoC o un desarrollo pequeño, sin Orquestador ni fases:
+Desde la 2.6.0 los dos modos se instalan siempre juntos y se eligen **en la sesión**, con la barra. No hay que reinstalar para cambiar.
 
-```
-py -3 tools\instalar_agentes.py "<repo>" --claude --ligero --python "py -3"
-```
+| Escribe | Modo | Firma |
+|---|---|---|
+| `/orquestador <petición>` | Equipo completo: análisis, arquitectura, fases, TDD y cierre de fase | `**[Orquestador]**` |
+| `/poc <petición>` | Prueba de concepto: las mismas tecnologías, sin el protocolo | `**[PoC]**` |
 
-- La sesión arranca como **Programador ligero**: su primera respuesta empieza por `**[Programador ligero · poc]**`. En la extensión de VS Code, si no lo coge, `claude --agent programador-ligero`.
-- Tecnologías: Java, Python, Power Automate y HTML + JSON. Oracle y firmware van con el equipo completo.
-- Lo primero que hace es la ficha `doc\poc\<nombre>.md`, que valida `py -3 tools\check_poc.py doc\poc\<nombre>.md`.
-- Si el repositorio ya tenía el equipo completo, añade `--forzar` (cambia `CLAUDE.md` y `.claude\settings.json`, con copia `.antes`) y pasa `py -3 tools\aplicar_politica.py "<repo>"`: tu política se respeta y solo se le añade el rol `programador-ligero`.
-- Para volver al equipo completo: la misma orden sin `--ligero` y con `--forzar`.
-- En VS Code con Copilot no hace falta instalar nada distinto: elige **Programador ligero** en el selector de agentes.
+- En Claude Code la barra ejecuta `tools\modo.py`, que deja el modo en `.agentes\modo.json`. El arnés lo liga a la sesión: una sesión nueva, o tras `/clear`, vuelve a pedir la barra. Sin modo, solo se puede leer. `py -3 tools\modo.py ver` dice qué modo hay.
+- En VS Code con Copilot, `/orquestador` y `/poc` son prompts de `.github\prompts\` que abren el agente **Orquestador** o **PoC**.
+- PoC: Java, Python, Power Automate, HTML + JSON, frontend, APEX, Oracle (PL/SQL, ORDS, migraciones) y Arduino/ESP32. Para APEX instala con `--oracle`. Lo primero que hace es la ficha `doc\poc\<nombre>.md`, que valida `py -3 tools\check_poc.py doc\poc\<nombre>.md`. Importar en APEX, ejecutar contra la base, publicar en ORDS y subir firmware siempre preguntan.
+- **Si vienes de la 2.5.x** (con o sin `--ligero`): instala con `--forzar`, que aparta con `.antes` los archivos que ya no se usan (`.claude\agents\orquestador.md`, `programador-ligero.*`, `modo-ligero.instructions.md`), y pasa `py -3 tools\aplicar_politica.py "<repo>"`: renombra tu rol `programador-ligero` a `poc` conservando lo tuyo y protege `tools\modo.py` y `.github\prompts\`. `--ligero` ya no hace falta.
 
 ## 6. Sonda: qué intérprete ejecuta los hooks en tu equipo
 
@@ -226,6 +226,7 @@ Borra del repositorio: `.github\agents\`, `.github\instructions\`, `.github\hook
 | `BLOQUEADO: herramienta «…» no reconocida` | Tu versión usa un nombre de herramienta que el arnés no conoce | `"modo": "aprendizaje"` en la política, trabaja un rato, `python tools\descubrir_herramientas.py`, clasifica y vuelve a `"estricto"` |
 | En VS Code, el harness Copilot lo bloquea todo | Su hook usa PowerShell, que está bloqueado | Usa el harness Local o Claude Code; comprueba con la sonda del paso 6 |
 | Los hooks de los agentes no parecen ejecutarse | La carpeta no es de confianza, o `chat.useHooks` está desactivado | Acepta la confianza y revisa `.vscode\settings.json` |
-| Claude Code no arranca como Orquestador | Falta `"agent": "orquestador"` o la sesión se abrió antes de copiar | Revisa `.claude\settings.json` y abre una conversación nueva |
+| `BLOQUEADO: no hay modo elegido en esta sesión` | No has escrito `/orquestador` o `/poc` en esta sesión (o vienes de `/clear`) | Escribe la barra del modo que quieras |
+| `/orquestador` o `/poc` no aparecen | Falta `.claude\commands\` o la sesión se abrió antes de copiar | Reinstala con `--claude` y abre una conversación nueva |
 | Copilot no lista un agente | Error en su cabecera | «Chat: Open Customizations» → pestaña de agentes |
 | `robocopy` termina con código 1, 2 o 3 | Es normal: indica que copió archivos | Solo 8 o más es un error |
