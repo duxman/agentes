@@ -23,7 +23,7 @@ import time
 from collections import defaultdict
 from pathlib import Path
 
-ROLES = ("analista-funcional", "disenador-interfaz", "ingeniero-diseno", "ingeniero-inverso", "faseador", "probador-funcional", "documentador",
+ROLES = ("analista-funcional", "disenador-interfaz", "experto-bd", "ingeniero-diseno", "ingeniero-inverso", "faseador", "probador-funcional", "documentador",
          "programador-java", "programador-python", "programador-arduino", "programador-oracle", "programador-frontend", "programador-power-automate",
          "comite-voz", "comite-presidente", "cuestionador-tecnico", "orquestador")
 CAMPOS = ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens", "output_tokens")

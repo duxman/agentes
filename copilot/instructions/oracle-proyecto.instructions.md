@@ -23,7 +23,8 @@ En un proyecto existente manda la suya. Si no hay, esta:
 ## Herramientas y migraciones
 
 - Si el proyecto usa **SQLcl Projects** (`project init/export/stage/verify/release/gen-artifact`, con Liquibase por debajo), esa es la vía: el esquema se exporta al repositorio, los cambios se preparan (`stage`) y se liberan (`release`) generando `dist/releases/<versión>`. Una versión liberada **no se edita**: se hace otra.
-- Si no, Liquibase o Flyway. Si no hay ninguna, se propone una y se pide autorización.
+- Si no, Liquibase (la del equipo) o Flyway si el proyecto ya lo usa. **Si no hay ninguna, se sigue como el proyecto lo hace hoy** (sus scripts y su forma de desplegar): introducir Liquibase es solo por petición expresa del usuario, porque puede romper lo que ya funciona. Changesets, rollback, etiqueta `migracion-datos` y línea base de una base existente: `datos-versionado.instructions.md`.
+- **El esquema existente no se cambia ni se reestructura** aunque no siga el estándar (`datos-modelado`, §0); lo nuevo se añade al lado con su convención. Migrar datos, solo con autorización del usuario cada vez.
 - Una migración publicada no se edita: se escribe otra. Todo cambio es un script versionado y repetible, nunca una sentencia suelta.
 - El código (paquetes, vistas) se puede reaplicar sin efectos (`CREATE OR REPLACE`). Las migraciones de datos dicen si se pueden deshacer y cómo; las que borran o transforman datos llevan copia previa o vuelta atrás escrita, y se autorizan.
 - **Integridad declarativa primero:** `NOT NULL`, `CHECK`, `UNIQUE`, claves ajenas y columnas virtuales antes que un disparador. Un disparador solo para lo que no se puede declarar (auditoría, valores derivados), documentado, sin lógica de negocio ni `COMMIT`.

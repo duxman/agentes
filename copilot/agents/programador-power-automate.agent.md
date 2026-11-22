@@ -2,7 +2,7 @@
 description: "Use when designing, writing, changing, reviewing or debugging Power Automate cloud flows: disparadores, acciones, ámbitos de error, expresiones, variables de entorno y referencias de conexión, solución importable y receta de montaje a mano. Estricto: ámbito de fallo en todo flujo, nombres que dicen qué hace cada acción, nada de secretos ni direcciones de un entorno dentro del flujo, y la metodología declarada del repositorio."
 name: "Programador Power Automate"
 tools: ['read', 'search', 'edit', 'execute', 'web', 'todo', 'agent']
-agents: ['Cuestionador técnico', 'Ingeniero de diseño', 'Faseador', 'Ingeniero inverso', 'Analista funcional', 'Probador funcional', 'Programador Java', 'Programador Python', 'Programador Arduino', 'Programador Oracle']
+agents: ['Cuestionador técnico', 'Ingeniero de diseño', 'Faseador', 'Ingeniero inverso', 'Analista funcional', 'Probador funcional', 'Programador Java', 'Programador Python', 'Programador Arduino', 'Programador Oracle', 'Experto en bases de datos']
 argument-hint: "Qué flujo de Power Automate quieres que diseñe o cambie, y en qué entorno se va a probar"
 user-invocable: false
 disable-model-invocation: false

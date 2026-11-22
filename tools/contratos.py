@@ -29,6 +29,7 @@ MODOS = {
     "probador-funcional": {"planificar", "pruebas unitarias", "ejecutar", "analizar", "revisar prueba"},
     "documentador": {"redactar", "actualizar"},
     "disenador-interfaz": {"especificar", "revisar", "responder"},
+    "experto-bd": {"modelar", "evaluar impacto", "revisar", "responder"},
     "cuestionador-tecnico": {"cuestionar", "replicar", "verificar", "verificar documentación"},
 }
 NIVELES = {"trivial", "normal", "relevante"}

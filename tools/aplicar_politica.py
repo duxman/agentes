@@ -4,9 +4,11 @@
     py -3 tools\\aplicar_politica.py "C:\\ruta\\de\\tu\\proyecto"
 
 El instalador nunca pisa .agentes/politica.json (son tus decisiones). Este script, que se ejecuta desde el paquete,
-copia a tu política solo lo que el paquete trae y a ti te falta: el rol `poc` del modo PoC (sin que lo llame el Orquestador; si tenías `programador-ligero`, se renombra conservando lo tuyo), `tools/modo.py` y `.github/prompts/**` como protegidos, los roles `disenador-interfaz`, `programador-frontend`, `programador-power-automate`, `comite-voz` y `comite-presidente`,
+copia a tu política solo lo que el paquete trae y a ti te falta: el rol `poc` del modo PoC (sin que lo llame el Orquestador; si tenías `programador-ligero`, se renombra conservando lo tuyo), `tools/modo.py` y `.github/prompts/**` como protegidos, los roles `disenador-interfaz`, `experto-bd`, `programador-frontend`, `programador-power-automate`, `comite-voz` y `comite-presidente`,
 su permiso en `orquestador.llama`, sus alias, el perfil de órdenes `frontend`, las órdenes de `npm`, `npx` y similares que
-siempre preguntan, `doc/interfaz/**` como zona ajena de los programadores y las pruebas JavaScript del Probador.
+siempre preguntan, `doc/interfaz/**` y `doc/datos/**` como zonas ajenas de los programadores, los canales nuevos (como
+`consulta-datos`), las órdenes de Liquibase y Flyway que siempre preguntan (y `drop-all` y `flyway clean` prohibidos) y las
+pruebas JavaScript del Probador.
 Es repetible: lo que ya está, no se toca. Guarda antes una copia en .agentes/politica.json.antes. Solo biblioteca estándar.
 """
 from __future__ import annotations
@@ -17,9 +19,10 @@ import sys
 from pathlib import Path
 
 PAQUETE = Path(__file__).resolve().parents[1]
-ROLES_NUEVOS = ("disenador-interfaz", "programador-frontend", "programador-power-automate", "comite-voz", "comite-presidente")
+ROLES_NUEVOS = ("disenador-interfaz", "experto-bd", "programador-frontend", "programador-power-automate", "comite-voz", "comite-presidente")
 PROGRAMADORES = ("programador-java", "programador-python", "programador-arduino", "programador-oracle", "programador-frontend", "programador-power-automate")
 PALABRAS_NPM = ("npm", "npx", "yarn", "pnpm", "bun")
+PALABRAS_VERSIONADO = ("liquibase", "flyway", "lb")
 
 
 def cargar(ruta: Path) -> dict:
@@ -78,7 +81,13 @@ def fusionar(mia: dict, paquete: dict) -> list[str]:
     for nombre, canal in paquete.get("canales", {}).items():
         if not isinstance(canal, dict):
             continue
-        suyo = mia.setdefault("canales", {}).setdefault(nombre, {})
+        canales = mia.setdefault("canales", {})
+        if nombre not in canales:
+            # canal que el paquete trae y tu política no tiene (p. ej. consulta-datos): se copia entero
+            canales[nombre] = canal
+            cambios.append(f"canal {nombre}")
+            continue
+        suyo = canales[nombre]
         for lado, lista in canal.items():
             if isinstance(lista, list) and isinstance(suyo.get(lado), list):
                 for r in ROLES_NUEVOS:
@@ -96,16 +105,30 @@ def fusionar(mia: dict, paquete: dict) -> list[str]:
     if nuevos:
         perfiles.setdefault("frontend", []).extend(nuevos)
         cambios.append(f"perfil de órdenes frontend (+{len(nuevos)})")
+    nuevas_h = [o for o in paquete["comandos"]["perfil"].get("herramientas", []) if "linea_base.py" in o and o not in perfiles.get("herramientas", [])]
+    if nuevas_h:
+        perfiles.setdefault("herramientas", []).extend(nuevas_h)
+        cambios.append(f"perfil de órdenes herramientas: linea_base.py comprobar (+{len(nuevas_h)})")
     sp = mia["comandos"].setdefault("siempre_preguntar", [])
     faltan = [x for x in paquete["comandos"].get("siempre_preguntar", []) if x not in sp and any(p in x for p in PALABRAS_NPM)]
     if faltan:
         sp.extend(faltan)
         cambios.append(f"órdenes que siempre preguntan: npm, npx, yarn, pnpm (+{len(faltan)})")
+    # versionado del esquema (2.8.0): Liquibase y Flyway preguntan siempre; drop-all y flyway clean, prohibidos
+    for clave, donde in (("siempre_preguntar", mia["comandos"]), ("siempre_preguntar_todo", mia["comandos"]),
+                         ("comandos_prohibidos", mia)):
+        origen = paquete["comandos"].get(clave, []) if clave != "comandos_prohibidos" else paquete.get(clave, [])
+        lista = donde.setdefault(clave, [])
+        nuevas = [x for x in origen if x not in lista and any(p in x for p in PALABRAS_VERSIONADO)]
+        if nuevas:
+            lista.extend(nuevas)
+            cambios.append(f"{clave}: Liquibase y Flyway (+{len(nuevas)})")
     for r in PROGRAMADORES:
         nb = roles.get(r, {}).get("no_escribe")
-        if nb is not None and "doc/interfaz/**" not in nb:
-            nb.append("doc/interfaz/**")
-            cambios.append(f"{r}: doc/interfaz/** es zona ajena")
+        for zona in ("doc/interfaz/**", "doc/datos/**"):
+            if nb is not None and zona not in nb:
+                nb.append(zona)
+                cambios.append(f"{r}: {zona} es zona ajena")
     pf = roles.get("probador-funcional")
     if pf is not None and "probador-funcional" in rp:
         extra = [g for g in rp["probador-funcional"]["escribe"] if g not in pf.get("escribe", [])]

@@ -2,7 +2,7 @@
 description: "Use when the architecture of a project or of a relevant change has to be decided or evaluated: arquitectura, diseño técnico, componentes, dependencias, interfaces, modelo de datos, alternativas valoradas por simplicidad, mantenibilidad y estabilidad, decisiones de arquitectura (DA) y su reversibilidad, impacto de un cambio en la arquitectura vigente. Escribe solo el documento de arquitectura en doc/arquitectura/; no implementa."
 name: "Ingeniero de diseño"
 tools: ['read', 'search', 'edit', 'web', 'agent']
-agents: ['Cuestionador técnico', 'Ingeniero inverso', 'Analista funcional']
+agents: ['Cuestionador técnico', 'Ingeniero inverso', 'Analista funcional', 'Experto en bases de datos']
 argument-hint: "Ruta del análisis funcional, o el cambio cuyo impacto en la arquitectura hay que valorar"
 user-invocable: false
 disable-model-invocation: false
@@ -31,6 +31,7 @@ No implementas, no fases y no cambias el alcance del análisis. Solo escribes en
 | `orquestacion.instructions.md` | Quién te llama, en qué modo, canales y entrega. | Solo si usas un canal o dudas del relevo. |
 | `diseno-legacy.instructions.md` | Si hay código existente: su documento de diseño es tu punto de partida. |
 | Instrucciones de la tecnología (`java*`, `python*`, `arduino`, `oracle*`, `power-automate`) | Restricciones de plataforma, política de versiones y patrones idiomáticos. **Propones tú la versión de cada plataforma** en «Plataformas y versiones» de la arquitectura: la última LTS vigente (o, sin LTS, la última estable con soporte activo), consultando la fuente oficial y fechándola; nunca de memoria. |
+| `datos-modelado.instructions.md` (§1, «Primero, el almacén») | Qué tipo de almacén pide cada dato: relacional por defecto, NoSQL o series temporales solo con un patrón de acceso o un RNF que lo exija, y lo que ya tiene la empresa antes que un motor nuevo. El modelo detallado lo hace el Experto en bases de datos; le puedes preguntar por `consulta-datos`. | Si el desarrollo guarda datos. |
 | `graphify.instructions.md` | Qué existe y de qué depende. |
 
 ## Modos

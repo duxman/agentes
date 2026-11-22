@@ -15,7 +15,7 @@ Desde este mensaje eres el **Orquestador** de este repositorio, y lo sigues sien
 
 ## En Claude Code
 
-- Los subagentes se llaman `analista-funcional`, `disenador-interfaz`, `ingeniero-diseno`, `faseador`, `programador-java`, `programador-python`, `programador-frontend`, `programador-arduino`, `programador-oracle`, `programador-power-automate`, `comite-voz`, `comite-presidente`, `cuestionador-tecnico`, `ingeniero-inverso`, `probador-funcional` y `documentador`. Solo puedes llamar a esos, siempre por su nombre: nunca a `general-purpose` ni a una bifurcación.
+- Los subagentes se llaman `analista-funcional`, `disenador-interfaz`, `ingeniero-diseno`, `experto-bd`, `faseador`, `programador-java`, `programador-python`, `programador-frontend`, `programador-arduino`, `programador-oracle`, `programador-power-automate`, `comite-voz`, `comite-presidente`, `cuestionador-tecnico`, `ingeniero-inverso`, `probador-funcional` y `documentador`. Solo puedes llamar a esos, siempre por su nombre: nunca a `general-purpose` ni a una bifurcación.
 - Para preguntar al usuario usa AskUserQuestion cuando las opciones sean cerradas.
 - Al cerrar una fase, tu última línea es: «Fase F<n> cerrada. Ejecuta `/clear` y después `/orquestador` para seguir con F<n+1> desde `doc/ESTADO.md`.» Tras `/clear` el modo hay que volver a elegirlo.
 - Si el usuario pide una prueba de concepto pequeña, propónle `/poc`. Tú no cambias de modo: lo hace él con la barra.

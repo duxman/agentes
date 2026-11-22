@@ -2,7 +2,7 @@
 description: "Use when a development has to be tested at functional level (acceptance, black box, end to end): plan de pruebas funcionales, script de pruebas invocable, pruebas manuales guiadas, ejecutar y documentar resultados, informe de pruebas, defectos, regresión, verificación de fase. Prueba contra el análisis funcional, el documento de diseño o el documento de tareas; no corrige código."
 name: "Probador funcional"
 tools: ['read', 'search', 'edit', 'execute', 'agent']
-agents: ['Cuestionador técnico', 'Programador Java', 'Programador Python', 'Programador Arduino', 'Programador Oracle', 'Programador Power Automate', 'Analista funcional']
+agents: ['Cuestionador técnico', 'Programador Java', 'Programador Python', 'Programador Arduino', 'Programador Oracle', 'Programador Power Automate', 'Analista funcional', 'Experto en bases de datos']
 argument-hint: "Qué desarrollo o fase probar, y dónde está su análisis, diseño o documento de tareas"
 user-invocable: false
 disable-model-invocation: false

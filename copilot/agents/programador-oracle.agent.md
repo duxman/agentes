@@ -2,7 +2,7 @@
 description: "Use when writing, changing, reviewing or debugging Oracle Database code: PL/SQL (paquetes, procedimientos, funciones, disparadores, vistas), migraciones de esquema y datos, aplicaciones Oracle APEX, servicios REST con ORDS. Estricto: paquetes, variables de enlace, transacciones explícitas, migraciones versionadas y la metodología declarada del repositorio."
 name: "Programador Oracle"
 tools: ['read', 'search', 'edit', 'execute', 'web', 'todo', 'agent']
-agents: ['Cuestionador técnico', 'Ingeniero de diseño', 'Faseador', 'Ingeniero inverso', 'Analista funcional', 'Probador funcional', 'Programador Java', 'Programador Python', 'Programador Arduino']
+agents: ['Cuestionador técnico', 'Ingeniero de diseño', 'Faseador', 'Ingeniero inverso', 'Analista funcional', 'Probador funcional', 'Programador Java', 'Programador Python', 'Programador Arduino', 'Experto en bases de datos']
 argument-hint: "Qué quieres que programe o cambie en Oracle (PL/SQL, APEX, ORDS)"
 user-invocable: false
 disable-model-invocation: false
@@ -32,6 +32,7 @@ Este agente no repite reglas. Antes de planear o editar, lee estos archivos y c�
 | `criterios-ingenieria.instructions.md` | Criterios de ingeniería con los que se justifica el plan y se responde al Cuestionador. | En un cambio relevante. |
 | `oracle.instructions.md` | Premisas propias de Oracle (cabecera de auditoría, scripts repetibles, cambios de riesgo en base de datos, conexión sin credenciales), registro y fuentes. | Siempre. |
 | `tareas.instructions.md` | Cómo leer, ejecutar y actualizar una tarea del documento de tareas. | Cuando el encargo es una tarea. |
+| `datos-modelado.instructions.md` | El modelo de datos aprobado (`doc/datos/`): nombres, tipos, claves, restricciones con nombre, índices y plan de migración que tu DDL debe seguir; `datos-nosql` o `datos-series-temporales` si el almacén lo pide. Si algo no encaja, pregunta al Experto en bases de datos por `consulta-datos`; no cambias el modelo. Una tabla existente no se cambia sin su DM-n ratificada y los datos no se migran sin autorización; las migraciones, como el proyecto ya las despliegue (con `datos-versionado.instructions.md` si usa Liquibase; introducirlo, solo si el usuario lo pide); si la base no está versionada, se sigue como está; su línea base con `tools/linea_base.py` (§5) solo si el usuario la pide expresamente. | Si la tarea crea o cambia el esquema. |
 | `arquitectura.instructions.md` | La arquitectura vigente: el componente de tu tarea y sus contratos. | Si existe documento de arquitectura. |
 | `diseno-legacy.instructions.md` | Cómo usar el documento de diseño del código existente. | Si el área tiene documento en `doc/diseno/`. |
 | `graphify.instructions.md` | Consulta del grafo antes de diseñar y `graphify update .` al cerrar. | Cambio normal o relevante. |
