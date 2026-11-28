@@ -1167,3 +1167,35 @@ Primera corrección del uso real tras la congelación (`PLAN-ESTABILIZACION.md` 
 - **Corrección:** los scripts que imprimen caracteres fuera de cp1252 fuerzan UTF-8 en `stdout` y `stderr` al arrancar. Todo `subprocess.run(..., text=True)` lee con `encoding="utf-8", errors="replace"`, y `revisar_paquete.py` y `test_guardia.py` piden UTF-8 a los hijos (`PYTHONIOENCODING`): si no, en Windows el padre leería en cp1252 lo que el hijo escribe en UTF-8, y «Í» o «Á» (bytes 0x8D y 0x81) lo romperían.
 - **Pruebas:** `test_guardia.py` pasa a 63: la reapertura se ejecuta con `PYTHONIOENCODING=cp1252` y `test_salida_utf8_en_windows` falla si un script imprime fuera de cp1252 sin forzar UTF-8. `revisar_paquete.py` 71/71, también con la salida en cp1252.
 - **Sin probar:** en Windows tras el cambio (se simuló con `PYTHONIOENCODING=cp1252`).
+
+## Fase 49 · Modo express (2.9.0)
+
+Pedido por el usuario el 2026-11-28, por petición expresa y como excepción a la congelación. Lo pidió así:
+- un arnés que pase por todo y no pare salvo en el `git push`, que hace él, con un informe final de todo lo cambiado;
+- que «continúa sin parar» no pare de verdad;
+- que el Faseador genere antes todas las tareas, para elegir qué se hace;
+- que se recorran todas las fases (Cuestionador, comité, Probador, Documentador, TDD).
+
+- **`/express` no es un modo nuevo:** es el Orquestador con otra regla de paradas. El comando `.claude/commands/express.md` fija el modo `orquestador` con `tools/modo.py`, como `/orquestador`.
+- **`tools/express.py`** pasa a ser el hook PreToolUse de la sesión y envuelve a `guardia.py sesion`, en el mismo proceso (unos 25 ms más por llamada). Sin express activo para la sesión, devuelve exactamente lo mismo que el guardián. Añade los hooks `UserPromptSubmit` (órdenes), `Stop` (no deja parar), `PermissionRequest` (autoriza lo que quede, salvo el push) y PostToolUse de `Agent|Task` (evidencia).
+- **Planificación** (`/express <petición>`): el arnés funciona como siempre y puede preguntar. Se exige que hayan terminado el analista, el Cuestionador, el comité (voces y presidente, **siempre**), el Ingeniero de diseño, el Faseador y el Probador. El documento de tareas debe pasar `check_tareas.py`. Con eso, express genera `doc/tareas/seleccion-express.md` (una casilla por tarea no hecha, por fase).
+- **Ejecución** (`/express hacer …`): solo las tareas elegidas. Lo que el guardián pregunta se autoriza, salvo lo que prohíbe `permissions.deny` de `settings.json`. Lo que bloquea sigue bloqueado. `git push` se bloquea siempre y `AskUserQuestion` se rechaza: el agente decide y lo anota con `[DECISION-EXPRESS]`.
+- **Cierre de tarea:** `gestor_tareas.py estado … --estado hecha` solo pasa si, desde la tarea anterior, terminó `probador-funcional` y después el programador, cuando la ficha dice «Pruebas: tdd». Con el orden al revés, la tarea vuelve a empezar de cero. Siguen mandando las reglas de siempre (`tdd.py`, los criterios y la «Ejecución»).
+- **Cierre de fase:** `express.py fase-cerrada F<n>` exige las tareas elegidas de la fase terminadas en el documento y después el Cuestionador, el Probador y el Documentador. La fase solo se cierra también en el documento cuando se puede. Las decisiones automáticas sin ratificar, la UAT de una fase entregable y las tareas no elegidas quedan para el usuario.
+- **Stop:** no deja terminar hasta que el agente escribe `EXPRESS-TERMINADO` con todo cerrado (límite de seguridad: 100 paradas evitadas). Entonces genera `doc/revision/informe-express-<fecha>.md` y obliga a presentarlo. Un intento de push no corta el trabajo: se bloquea y el agente sigue.
+- **Sesión:** express solo actúa en la sesión que lo activó. «continúa» lo retoma en otra; `/express fin`, `/orquestador` y `/poc` lo cierran.
+- **Paquete:**
+  - `settings.json` con los hooks nuevos y `Edit(./tools/express.py)` en `deny`;
+  - `tools/express.py` protegido en la política y en `aplicar_politica.py`;
+  - el instalador lo copia y ajusta la orden de Python de todos los comandos;
+  - `CLAUDE.md` lo nombra;
+  - documentación en `EXPRESS.md`.
+- **Pruebas:**
+  - `tools/test_express.py`: 35 comprobaciones de extremo a extremo, con el instalador y el guardián reales;
+  - `revisar_paquete.py` pasa de 71 a 72 comprobaciones;
+  - `test_guardia.py` sigue en 64 pruebas;
+  - todo sin fallos, también con `PYTHONIOENCODING=cp1252`.
+- **Sin probar en Claude Code real:**
+  - que `UserPromptSubmit` reciba `/express …` tal cual (si llega expandido, se lee la línea «Orden express:»);
+  - el hook `PermissionRequest`;
+  - `subagent_type` en la carga de PostToolUse.

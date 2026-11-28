@@ -183,9 +183,10 @@ def main() -> int:
     # 8 quinquies. APEX 26.1: capa Cencora para Universal Theme y validación de APEXlang sin bash
     ap_dir = tmp / "apexapp"
     (ap_dir / "shared-components" / "static-files" / "css").mkdir(parents=True)
-    (ap_dir / "application.apx").write_text("app demo (\n    name: Demo\n)\n", encoding="utf-8")
+    # newline="\n": en Windows write_text pondría CRLF, y apex_validar.py rechaza los .apx con CRLF (SQLcl no los acepta)
+    (ap_dir / "application.apx").write_text("app demo (\n    name: Demo\n)\n", encoding="utf-8", newline="\n")
     a1 = correr([PY, "tools/check_estilo.py", str(ap_dir)])
-    (ap_dir / "application.apx").write_text("app demo (\n    name: Demo\n    css {\n        fileUrls: #APP_FILES#css/cencora-apex.css\n    }\n)\n", encoding="utf-8")
+    (ap_dir / "application.apx").write_text("app demo (\n    name: Demo\n    css {\n        fileUrls: #APP_FILES#css/cencora-apex.css\n    }\n)\n", encoding="utf-8", newline="\n")
     a2 = correr([PY, "tools/check_estilo.py", "--instalar", str(ap_dir / "shared-components" / "static-files" / "css"), "--apex"])
     a3 = correr([PY, "tools/check_estilo.py", str(ap_dir)])
     falso = tmp / ("sql.cmd" if os.name == "nt" else "sql")
@@ -199,14 +200,20 @@ def main() -> int:
     v1 = correr([PY, "tools/apex_validar.py", str(ap_dir)], env=env_ok)
     v2 = correr([PY, "tools/apex_validar.py", str(ap_dir)], env=env_mal)
     v3 = correr([PY, "tools/apex_validar.py", str(tmp / "no-existe")], env=env_ok)
+    (ap_dir / "pages").mkdir(exist_ok=True)
+    (ap_dir / "pages" / "p00001-crlf.apx").write_bytes(b"page 1 (\r\n)\r\n")
+    v4 = correr([PY, "tools/apex_validar.py", str(ap_dir)], env=env_ok)            # CRLF: falla y lo dice
+    v5 = correr([PY, "tools/apex_validar.py", str(ap_dir), "--lf"], env=env_ok)    # --lf lo arregla y valida
+    e1 = correr([PY, str(RAIZ / "tools" / "apex_empaquetar.py"), "apexapp"], cwd=tmp)   # sin supporting-objects: no empaqueta
     skills = RAIZ / "skills" / "oracle-apex" / "apex"
     sk_ok = all((skills / s / "SKILL.md").is_file() for s in ("apexlang-router", "apexlang-compile", "apexlang-deploy",
                                                                "apexlang-26-1-inventory", "apexlang-26-1-example-applications"))
     sk_ok = sk_ok and (skills / "SKILL.md").is_file() and (skills / "LICENSE.txt").is_file()
-    codigos = (a1.returncode, a2.returncode, a3.returncode, v1.returncode, v2.returncode, v3.returncode)
+    codigos = (a1.returncode, a2.returncode, a3.returncode, v1.returncode, v2.returncode, v3.returncode, v4.returncode,
+               v5.returncode, e1.returncode)
     anotar("APEX 26.1: check_estilo exige cencora-apex.css en application.apx y lo instala con --apex; apex_validar.py da por buena "
-           "solo la salida «Validation successful»; skills oficiales de Oracle (26.1, router, compile, deploy y licencia) presentes",
-           codigos == (1, 0, 0, 0, 1, 2) and sk_ok, f"códigos {codigos} · skills {'sí' if sk_ok else 'faltan'}")
+           "solo la salida «Validation successful», rechaza CRLF salvo con --lf; apex_empaquetar.py exige lo que pide el importador; skills oficiales de Oracle (26.1, router, compile, deploy y licencia) presentes",
+           codigos == (1, 0, 0, 0, 1, 2, 1, 0, 1) and sk_ok, f"códigos {codigos} · skills {'sí' if sk_ok else 'faltan'}")
     r = correr([PY, "tools/check_analisis.py", "ejemplos/analisis-empresarial-seguridad.md"])
     anotar("check_analisis.py: análisis empresarial con las 13 áreas de seguridad", r.returncode == 0 and "13 de seguridad" in r.stdout,
            r.stdout.strip().splitlines()[-1])
@@ -752,6 +759,12 @@ def main() -> int:
                and modo1.get("modo") == "poc" and modo1.get("sesion") is None and skills)
     anotar("Instalar deja los dos modos: sin agente fijo, hook «sesion», /orquestador y /poc en Claude Code y Copilot, retira lo de la 2.5.x con --forzar y --ligero ya no hace falta",
            ok_inst, f"faltan {faltan_p or 'ninguna'} · sobran {sobra or 'ninguno'} · retirado {retirado} · agent {ajustes.get('agent')} · skills {skills}")
+
+    # 13. Modo express: de la planificación al informe, con el guardián real
+    rx = correr([PY, "tools/test_express.py"])
+    ultima = (rx.stdout.strip().splitlines() or [""])[-1]
+    anotar("Modo express: transparente sin activar, exige el flujo completo, solo frena el push, respeta guardián y settings, TDD y cierre de fase comprobados, informe final",
+           rx.returncode == 0, ultima if rx.returncode == 0 else "; ".join(l for l in rx.stdout.splitlines() if l.startswith("FALLA"))[:400] or rx.stderr[-300:])
 
     shutil.rmtree(tmp, ignore_errors=True)
     ancho = max(len(n) for n, _, _ in resultados)

@@ -186,6 +186,7 @@ Todas están en `tools/`, solo usan la biblioteca estándar de Python (salvo `py
 | `instalar_agentes.py` | Instala el equipo en un repositorio sin pisar nada. | Usuario |
 | `verificar_vscode.py` | Comprueba una instalación para VS Code y hace 17 pruebas de humo. | Usuario, revisor |
 | `descubrir_herramientas.py` | Propone cómo clasificar herramientas que el arnés no reconoce. | Usuario |
+| `test_express.py` | Prueba de extremo a extremo del modo express con el instalador y el guardián reales. | Revisor |
 | `revisar_paquete.py` | Revisión automática completa del paquete (14 comprobaciones). | Revisor |
 | `check_tareas.py` | Valida un documento de tareas y dice qué tarea toca (`--siguiente`). | Orquestador, Faseador |
 | `check_diseno.py` | Valida un documento de diseño y resume lo pendiente (`--resumen`). | Ingeniero inverso |

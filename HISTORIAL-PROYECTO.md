@@ -41,6 +41,7 @@ Este documento resume todo lo que se hizo en el proyecto «Agentes» de claude.a
 | 2026-11-21 | Cierre del proyecto de claude.ai. Se continúa desde GitHub. |
 | 2026-11-21 | **Cambio de decisión:** el Programador Oracle pasa de APEX 24 a **APEX 26.1 con APEXlang**, la versión preparada para que los agentes de IA generen y modifiquen aplicaciones. Aplicado en la **2.3.0** (§7, prioridad 0 bis). |
 | 2026-11-21 | Prioridad 0 hecha: el repositorio está en la **2.1.0** (mezcla con la rama del trabajo, con Power Automate y comité) y **no tenía el modo ligero**. Se rehace sobre la 2.1.0 → **2.2.0**: 61 comprobaciones y 48 pruebas del guardián. |
+| 2026-11-28 | El usuario pide un arnés «express» que pase por todo y no pare salvo en el push (que hace él), con un informe final de lo cambiado; que el Faseador genere antes todas las tareas para elegir qué se hace; que pase por todas las fases (Cuestionador, comité, Probador, Documentador, TDD), y que se mezcle en el paquete: **2.9.0** (fase 49). |
 
 ### 2.1 Versiones del paquete
 
@@ -70,6 +71,7 @@ Este documento resume todo lo que se hizo en el proyecto «Agentes» de claude.a
 | 2.7.0 | Acceso en la empresa (fase 46): Entra ID a través de SAP APIM, mínimo privilegio y aislamiento de datos por cliente y sección (`acceso-empresa.instructions.md`); solo bajo petición («Acceso de empresa: sí»); 13.ª área SEG y `check_seguridad_codigo.py --acceso-empresa`. |
 | 2.8.0 | Experto en bases de datos (fase 47): `experto-bd`, instrucciones `datos-modelado`, `datos-nosql`, `datos-series-temporales` y `datos-versionado` (Liquibase), `check_modelo_datos.py`, `tools/linea_base.py` (línea base de solo estructura, solo por petición expresa) y canal `consulta-datos`; la base existente no se reestructura. Después, `PLAN-ESTABILIZACION.md`: congelación de funciones hasta la prueba real. |
 | 2.8.1 | Salida en UTF-8 en Windows (fase 48): los scripts que imprimen fuera de cp1252 fallaban con la salida en una tubería; primera corrección del uso real tras la congelación. |
+| 2.9.0 | **Modo express** (fase 49), por petición expresa del usuario durante la congelación: `/express` planifica con todo el flujo, el usuario elige tareas y se ejecutan sin parar; solo frena el push; flujo comprobado por el arnés e informe final (`EXPRESS.md`). |
 
 ---
 

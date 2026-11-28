@@ -29,9 +29,10 @@ Una PoC no es código descuidado: el guardián, los mínimos de seguridad, la do
 | `frontend-seguridad.instructions.md` | Seguridad del cliente: XSS, CSP, SRI. | Si la PoC tiene HTML o JS. |
 | `power-automate.instructions.md` | Ámbito de error, nombres y entorno de los flujos. | Si la PoC es un flujo. |
 | `java-basico.instructions.md`, `python-basico.instructions.md` | Calidad básica de cada lenguaje. | Solo la de tu tecnología. |
-| Skills de Oracle en `.claude/skills/apex/` (inventario de APEXlang 26.1) | Qué componentes y atributos existen en un `.apx`. | Antes de escribir cada componente de APEX. |
+| `proceso-comun.instructions.md`, solo el bloque «Órdenes sencillas» del punto 6 | Cómo se lanzan las órdenes para que el arnés no te pare: finalidad en español, lectura y edición con las herramientas, nada de `py -c`, `VAR=` ni bucles. | Siempre, antes de la primera orden. |
+| Skills de Oracle en `.claude/skills/apex/` (inventario y ejemplo de la versión de APEX de la instancia: 26.1 o 26.2) | Qué componentes y atributos existen en un `.apx`. | Antes de escribir cada componente de APEX. |
 
-No leas `proceso-comun`, `orquestacion`, `tareas`, `analisis` ni `comite-decision`: son del equipo completo. **Tecnologías:** las mismas que el equipo completo. De cada una lees lo que dice la tabla «Reglas de cada tecnología» de `poc.instructions.md`: la parte básica, no la ceremonia. Para APEX, Oracle, ORDS y Arduino sigue sus apartados «… en una PoC».
+Del `proceso-comun` lee solo el bloque «Órdenes sencillas»; `orquestacion`, `tareas`, `analisis` y `comite-decision` no los leas: son del equipo completo. **Tecnologías:** las mismas que el equipo completo. De cada una lees lo que dice la tabla «Reglas de cada tecnología» de `poc.instructions.md`: la parte básica, no la ceremonia. Para APEX, Oracle, ORDS y Arduino sigue sus apartados «… en una PoC».
 
 ## Cómo trabajas
 

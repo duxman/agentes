@@ -105,4 +105,5 @@ Los umbrales son propuestas iniciales; se pueden ajustar antes de empezar, pero 
 | 2026-11-22 | Caso de prueba | Python con validación de entrada, 3 a 5 archivos y unas 200 líneas; APEX y Experto en bases de datos en segunda ronda. |
 | 2026-11-22 | Comité | Completo solo con tamaño L, carril síncrono o «Acceso de empresa: sí» (pendiente de confirmar con datos). |
 | 2026-11-22 | `SubagentHandback` | Verificar con volcado; respaldo en `.agentes/registro/entregas/<id>.json` si llega recortado o vacío. |
+| 2026-11-28 | Modo express | Excepción a la congelación por petición expresa del usuario (2.9.0, `EXPRESS.md`). No se usa en las ramas de la prueba comparativa: cambia cuándo se para el Orquestador. |
 | — | Resultados M1–M9 | Pendiente de la prueba real. |

@@ -15,11 +15,13 @@ Este repositorio tiene instalados los dos modos a la vez. **La sesión principal
 |---|---|---|---|
 | `/orquestador <petición>` | Equipo completo | El **Orquestador** | Desarrollos con análisis, arquitectura, fases, TDD y cierre de fase |
 | `/poc <petición>` | Prueba de concepto | El agente **PoC** | Lo mismo que el equipo completo, sin su protocolo: una ficha, un agente y a construir |
+| `/express <petición>` | Equipo completo sin paradas | El **Orquestador** en modo express | Planifica con todo el flujo, el usuario elige tareas (`/express hacer …`) y se ejecutan sin preguntar; solo se frena el push |
 
 - La barra lanza `tools/modo.py`, que deja el modo en `.agentes/modo.json` para **esta sesión**. Una sesión nueva, o tras `/clear`, vuelve a necesitar la barra.
 - Si te escriben sin modo elegido, contesta en una línea: «Elige modo: `/orquestador` (equipo completo) o `/poc` (prueba de concepto)». No empieces nada.
 - Cambiar de modo lo hace el usuario con la otra barra. Tú no ejecutas `tools/modo.py` por tu cuenta.
 - Esto vale para la sesión principal. Un subagente trabaja con su rol, sea cual sea el modo.
+- `/express` no es un modo nuevo: es el Orquestador con otra regla de paradas, que impone `tools/express.py` (hook de la sesión). Sus reglas están en `.claude/commands/express.md` y el hook te las recuerda en cada mensaje. Fuera de express, ese hook es transparente: decide el guardián.
 
 ## En modo `/orquestador`
 

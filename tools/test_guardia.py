@@ -657,6 +657,8 @@ class Guardia(unittest.TestCase):
             self.caso("programador-oracle", claude("Bash", command="py -3 tools/apex_validar.py apex/empleados"), "permitir")   # APEXlang sin conexión
             self.caso("programador-oracle", claude("Bash", command="sql -S -name dev apex import -input apex/empleados"), "preguntar")   # importar sigue preguntando
             self.caso("poc", claude("Bash", command="py -3 tools/apex_validar.py apex/poc-pedidos"), "permitir")   # PoC de APEX: validar no pregunta
+            self.caso("poc", claude("Bash", command="py -3 tools/apex_validar.py apex/poc-pedidos --lf"), "permitir")
+            self.caso("poc", claude("Bash", command="py -3 tools/apex_empaquetar.py apex/poc-pedidos --sql db/poc/a.sql"), "permitir")
             self.caso("poc", claude("Bash", command="sql -S -name dev apex import -input apex/poc-pedidos"), "preguntar")   # importar es desplegar, también en una PoC
             self.caso("programador-oracle", claude("Bash", command="sql -S -name dev project deploy"), "preguntar")
             self.caso("programador-oracle", claude("Bash", command="sql -S -name dev lb update -changelog-file x.xml"), "preguntar")
@@ -939,6 +941,13 @@ class Guardia(unittest.TestCase):
         self.assertNotIn("import json", razon)
         _, texto = self.r.llamar(rol, claude("Bash", command="py -3 -c \"print(1)\""))
         self.assertIn("el agente no lo ha explicado", json.loads(texto)["hookSpecificOutput"]["permissionDecisionReason"])
+        # los tres harness: Claude Code («description»), Copilot en VS Code («explanation») y harness Copilot (toolArgs)
+        for llamada in [{"tool_name": "run_in_terminal", "tool_input": {"command": "py -3 -c \"print(1)\"", "explanation": "Contar filas"}},
+                        {"toolName": "bash", "toolArgs": json.dumps({"command": "py -3 -c \"print(1)\"", "description": "Contar filas"})}]:
+            _, texto = self.r.llamar(rol, llamada)
+            salida = json.loads(texto)
+            self.assertIn("Para qué: Contar filas", salida["hookSpecificOutput"]["permissionDecisionReason"])
+            self.assertIn("Para qué: Contar filas", salida["permissionDecisionReason"])   # formato camelCase de primer nivel
 
     def test_ordenes_de_la_sesion_real(self):
         """T-30: comprobar la identidad de Git, y un texto que menciona la subida no es la subida."""

@@ -29,9 +29,9 @@ COMUN = [("tools/guardia.py", "tools/guardia.py"), ("tools/test_guardia.py", "to
          ("tools/arnes_pruebas.py", "tools/arnes_pruebas.py"), ("tools/check_diseno.py", "tools/check_diseno.py"),
          ("tools/check_manual.py", "tools/check_manual.py"), ("tools/descubrir_herramientas.py", "tools/descubrir_herramientas.py"),
          ("tools/verificar_vscode.py", "tools/verificar_vscode.py"),
-         ("tools/valores_hostiles.py", "tools/valores_hostiles.py"), ("tools/check_plan_pruebas.py", "tools/check_plan_pruebas.py"), ("tools/check_arquitectura.py", "tools/check_arquitectura.py"), ("tools/check_analisis.py", "tools/check_analisis.py"), ("tools/check_seguridad_codigo.py", "tools/check_seguridad_codigo.py"), ("tools/historial.py", "tools/historial.py"), ("tools/check_acta.py", "tools/check_acta.py"), ("tools/check_documentacion_codigo.py", "tools/check_documentacion_codigo.py"), ("tools/check_documento.py", "tools/check_documento.py"), ("tools/check_comite.py", "tools/check_comite.py"), ("tools/check_flujo.py", "tools/check_flujo.py"), ("tools/check_umbral_comite.py", "tools/check_umbral_comite.py"), ("tools/check_estilo.py", "tools/check_estilo.py"), ("tools/apex_validar.py", "tools/apex_validar.py"), ("tools/check_frontend.py", "tools/check_frontend.py"), ("estilo", ".agentes/estilo"),
+         ("tools/valores_hostiles.py", "tools/valores_hostiles.py"), ("tools/check_plan_pruebas.py", "tools/check_plan_pruebas.py"), ("tools/check_arquitectura.py", "tools/check_arquitectura.py"), ("tools/check_analisis.py", "tools/check_analisis.py"), ("tools/check_seguridad_codigo.py", "tools/check_seguridad_codigo.py"), ("tools/historial.py", "tools/historial.py"), ("tools/check_acta.py", "tools/check_acta.py"), ("tools/check_documentacion_codigo.py", "tools/check_documentacion_codigo.py"), ("tools/check_documento.py", "tools/check_documento.py"), ("tools/check_comite.py", "tools/check_comite.py"), ("tools/check_flujo.py", "tools/check_flujo.py"), ("tools/check_umbral_comite.py", "tools/check_umbral_comite.py"), ("tools/check_estilo.py", "tools/check_estilo.py"), ("tools/apex_validar.py", "tools/apex_validar.py"), ("tools/apex_empaquetar.py", "tools/apex_empaquetar.py"), ("tools/check_frontend.py", "tools/check_frontend.py"), ("estilo", ".agentes/estilo"),
          ("tools/contratos.py", "tools/contratos.py"), ("tools/tdd.py", "tools/tdd.py"), ("tools/autorizar_tareas.py", "tools/autorizar_tareas.py"), ("tools/ahora.py", "tools/ahora.py"), ("tools/version.py", "tools/version.py"), ("tools/gestor_tareas.py", "tools/gestor_tareas.py"), ("tools/decision_auto.py", "tools/decision_auto.py"), ("tools/reabrir_circuito.py", "tools/reabrir_circuito.py"), ("tools/check_cabecera.py", "tools/check_cabecera.py"), ("tools/medir_hooks.py", "tools/medir_hooks.py"), ("tools/medir_tokens.py", "tools/medir_tokens.py"), ("tools/check_poc.py", "tools/check_poc.py"),
-         ("tools/modo.py", "tools/modo.py"),
+         ("tools/modo.py", "tools/modo.py"), ("tools/express.py", "tools/express.py"),
          ("copilot/instructions", ".github/instructions"), ("copilot/agents", ".github/agents"),
          ("copilot/prompts", ".github/prompts"),
          ("raiz/.agentes/.gitignore", ".agentes/.gitignore")]
@@ -107,7 +107,7 @@ def ajustar_python(ins: "Instalador", destino: Path, orden: str) -> None:
     cambios = [
         (sorted((destino / ".claude").glob("agents/*.md")) + [destino / ".claude/settings.json"],
          'python3 \\"', f'{orden} \\"'),
-        (sorted((destino / ".claude").glob("commands/*.md")), "python3 tools/modo.py", f"{orden} tools/modo.py"),
+        (sorted((destino / ".claude").glob("commands/*.md")), "python3 tools/", f"{orden} tools/"),
         (sorted((destino / ".github/agents").glob("*.agent.md")) + [destino / ".github/hooks/guardia.json"],
          "python tools\\\\guardia.py", f"{orden} tools\\\\guardia.py"),
         ([destino / "CLAUDE.md"], "`python3` (en Windows, la que funcione: `py -3` o `python`)", f"`{orden}`"),

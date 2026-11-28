@@ -170,7 +170,8 @@ py -3 tools\instalar_agentes.py "<repo>" --claude --vscode --python "py -3" --or
 ```
 
 - Copia las **skills oficiales de Oracle** para APEXlang (inventario y ejemplos de 26.1 y 26.2) a `.claude\skills\apex\`, que leen Claude Code y Copilot. Unos 24 MB. No uses `skills sync`: así todos tenéis la misma versión.
-- Necesitas **SQLcl 26.1.2 o posterior**: `sql` en el PATH o la variable `SQLCL_BIN` con su ruta. Compruébalo con `py -3 tools\apex_validar.py apex\<alias>` sobre una aplicación exportada en APEXlang (no conecta a ninguna base de datos).
+- Necesitas **SQLcl 26.1.2 o posterior**: `sql` en el PATH o la variable `SQLCL_BIN` con su ruta, definida **en tu entorno** y no en la orden (`setx SQLCL_BIN F:\dev\sqlcl\bin\sql.exe` y abre una sesión nueva): si el agente la pone delante de la orden, el arnés pregunta cada vez. Compruébalo con `py -3 tools\apex_validar.py apex\<alias>` sobre una aplicación exportada en APEXlang (no conecta a ninguna base de datos).
+- Si importas desde App Builder (por ejemplo, en apex.oracle.com), `py -3 tools\apex_empaquetar.py apex\<alias>` te deja el zip en `dist\`.
 - Estilo de la empresa en APEX: `py -3 tools\check_estilo.py --instalar apex\<alias>\shared-components\static-files\css --apex` y las dos líneas que te indica para `static-files.apx` y `application.apx`.
 
 ## 5B. Los dos modos: `/orquestador` y `/poc`

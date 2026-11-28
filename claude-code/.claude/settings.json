@@ -16,6 +16,7 @@
       "Edit(./.claude/**)",
       "Edit(./tools/guardia.py)",
       "Edit(./tools/modo.py)",
+      "Edit(./tools/express.py)",
       "Edit(./.github/agents/**)",
       "Edit(./.github/instructions/**)",
       "Edit(./.github/hooks/**)",
@@ -38,8 +39,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR\"/tools/guardia.py sesion || exit 2",
-            "timeout": 15
+            "command": "python3 \"$CLAUDE_PROJECT_DIR\"/tools/express.py pre || exit 2",
+            "timeout": 30
           }
         ]
       }
@@ -51,6 +52,45 @@
           {
             "type": "command",
             "command": "python3 \"$CLAUDE_PROJECT_DIR\"/tools/guardia.py sesion --post",
+            "timeout": 15
+          },
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR\"/tools/express.py post",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR\"/tools/express.py prompt",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR\"/tools/express.py stop",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "PermissionRequest": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR\"/tools/express.py permiso",
             "timeout": 15
           }
         ]

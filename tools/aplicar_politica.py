@@ -4,7 +4,7 @@
     py -3 tools\\aplicar_politica.py "C:\\ruta\\de\\tu\\proyecto"
 
 El instalador nunca pisa .agentes/politica.json (son tus decisiones). Este script, que se ejecuta desde el paquete,
-copia a tu política solo lo que el paquete trae y a ti te falta: el rol `poc` del modo PoC (sin que lo llame el Orquestador; si tenías `programador-ligero`, se renombra conservando lo tuyo), `tools/modo.py` y `.github/prompts/**` como protegidos, los roles `disenador-interfaz`, `experto-bd`, `programador-frontend`, `programador-power-automate`, `comite-voz` y `comite-presidente`,
+copia a tu política solo lo que el paquete trae y a ti te falta: el rol `poc` del modo PoC (sin que lo llame el Orquestador; si tenías `programador-ligero`, se renombra conservando lo tuyo), `tools/modo.py`, `tools/express.py` y `.github/prompts/**` como protegidos, los roles `disenador-interfaz`, `experto-bd`, `programador-frontend`, `programador-power-automate`, `comite-voz` y `comite-presidente`,
 su permiso en `orquestador.llama`, sus alias, el perfil de órdenes `frontend`, las órdenes de `npm`, `npx` y similares que
 siempre preguntan, `doc/interfaz/**` y `doc/datos/**` como zonas ajenas de los programadores, los canales nuevos (como
 `consulta-datos`), las órdenes de Liquibase y Flyway que siempre preguntan (y `drop-all` y `flyway clean` prohibidos) y las
@@ -51,7 +51,7 @@ def fusionar(mia: dict, paquete: dict) -> list[str]:
                 mia["alias_agentes"][k] = v
                 cambios.append(f"alias «{k}»")
     prot = mia.setdefault("protegidos", [])
-    for g in ("tools/modo.py", ".github/prompts/**"):
+    for g in ("tools/modo.py", "tools/express.py", ".github/prompts/**"):
         if g in paquete.get("protegidos", []) and g not in prot:
             prot.append(g)
             cambios.append(f"protegido {g}")
