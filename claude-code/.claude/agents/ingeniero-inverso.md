@@ -2,7 +2,7 @@
 name: ingeniero-inverso
 description: Hace ingeniería inversa de código heredado, poco documentado o sin comentarios. Averigua para qué sirve y qué hace, prepara preguntas sobre lo que no entiende y escribe un documento de diseño continuable en doc/diseno/. Úsalo antes de trabajar sobre código que nadie ha documentado, o para continuar un análisis anterior.
 tools: Read, Grep, Glob, Write, Edit, Bash, Agent
-model: opus
+model: sonnet
 effort: high
 color: cyan
 ---

@@ -1183,6 +1183,7 @@ Pedido por el usuario el 2026-11-28, por petición expresa y como excepción a l
 - **Cierre de tarea:** `gestor_tareas.py estado … --estado hecha` solo pasa si, desde la tarea anterior, terminó `probador-funcional` y después el programador, cuando la ficha dice «Pruebas: tdd». Con el orden al revés, la tarea vuelve a empezar de cero. Siguen mandando las reglas de siempre (`tdd.py`, los criterios y la «Ejecución»).
 - **Cierre de fase:** `express.py fase-cerrada F<n>` exige las tareas elegidas de la fase terminadas en el documento y después el Cuestionador, el Probador y el Documentador. La fase solo se cierra también en el documento cuando se puede. Las decisiones automáticas sin ratificar, la UAT de una fase entregable y las tareas no elegidas quedan para el usuario.
 - **Stop:** no deja terminar hasta que el agente escribe `EXPRESS-TERMINADO` con todo cerrado (límite de seguridad: 100 paradas evitadas). Entonces genera `doc/revision/informe-express-<fecha>.md` y obliga a presentarlo. Un intento de push no corta el trabajo: se bloquea y el agente sigue.
+- **Reutilizar (2026-11-29, a petición del usuario):** lo que ya generó `/orquestador`, `/poc` o un express anterior cuenta como paso dado y no se repite. Cuentan el análisis, la arquitectura, las voces y el acta del comité, los documentos ya cuestionados, las actas del Cuestionador, el documento de tareas y el plan de pruebas. En cada tarea cuentan también el rojo y el verde de `tdd.py`. La planificación recibe la lista de lo que hay y de lo que falta, y la orden de actualizar sobre lo existente en vez de empezar de cero. Las tareas «hecha» no salen en la selección. Una PoC es el punto de partida y su código se conserva. `/express hacer …` funciona sin planificar con express, sobre el documento de tareas que ya existe.
 - **Sesión:** express solo actúa en la sesión que lo activó. «continúa» lo retoma en otra; `/express fin`, `/orquestador` y `/poc` lo cierran.
 - **Paquete:**
   - `settings.json` con los hooks nuevos y `Edit(./tools/express.py)` en `deny`;
@@ -1191,7 +1192,7 @@ Pedido por el usuario el 2026-11-28, por petición expresa y como excepción a l
   - `CLAUDE.md` lo nombra;
   - documentación en `EXPRESS.md`.
 - **Pruebas:**
-  - `tools/test_express.py`: 35 comprobaciones de extremo a extremo, con el instalador y el guardián reales;
+  - `tools/test_express.py`: 40 comprobaciones de extremo a extremo, con el instalador y el guardián reales (5 de reutilizar);
   - `revisar_paquete.py` pasa de 71 a 72 comprobaciones;
   - `test_guardia.py` sigue en 64 pruebas;
   - todo sin fallos, también con `PYTHONIOENCODING=cp1252`.

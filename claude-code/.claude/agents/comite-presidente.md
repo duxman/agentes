@@ -2,7 +2,7 @@
 name: comite-presidente
 description: "Presidente del comité de decisión. Lee las seis voces, escribe el acta con acuerdos, choques y dos o tres opciones para el usuario con las voces a favor y en contra, y no opina ni recomienda: decide el usuario. Úsalo cuando las seis voces hayan entregado."
 tools: Read, Grep, Glob, Edit, Write, Bash
-model: sonnet
+model: haiku
 effort: medium
 color: yellow
 ---

@@ -2,7 +2,7 @@
 name: comite-voz
 description: "Una de las seis voces del comité de decisión (negativista, conservador, optimista, tecnólogo, operador, negocio). Examina un análisis o un plan desde su sensibilidad y entrega una página con hallazgos con solución, propuestas con coste y un veredicto. Trabaja sola. Úsalo en paralelo, una vez por voz, tras un análisis nuevo o un cambio relevante."
 tools: Read, Grep, Glob, Edit, Write, Bash
-model: sonnet
+model: haiku
 effort: medium
 color: yellow
 ---

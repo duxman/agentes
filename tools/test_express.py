@@ -174,6 +174,45 @@ comprobar("Express cerrado: pre vuelve a ser el guardián", decision(pre("Bash",
 hook("prompt", {"prompt": "/express otra cosa"})
 S = "sesion-2"
 comprobar("Otra sesión no hereda express (Stop libre)", hook("stop", {})[1] == {})
+shutil.rmtree(repo, ignore_errors=True)
+
+# --- reutilizar lo que ya generó /orquestador (o /poc): no se repite
+repo = Path(tempfile.mkdtemp(prefix="express-"))
+run("git", "init", "-q", cwd=repo)
+run(sys.executable, str(PKG / "tools/instalar_agentes.py"), str(repo), "--claude")
+env = {**os.environ, "CLAUDE_PROJECT_DIR": str(repo)}
+X, T, S = repo / "tools/express.py", repo / "transcripcion.jsonl", "sesion-3"
+T.write_text("")
+run(sys.executable, str(repo / "tools/modo.py"), "orquestador", cwd=repo)
+d = repo / "doc"
+for ruta, texto in {"analisis/pulsador.md": "# Análisis\n\n**Estado:** aprobado\n",
+                    "arquitectura/pulsador.md": "# Arquitectura\n\n**Estado:** aprobado\n",
+                    "comite/pulsador/voz-negativista.md": "voz\n", "comite/pulsador/acta-comite.md": "acta\n",
+                    "pruebas/pulsador/plan.md": "plan\n"}.items():
+    (d / ruta).parent.mkdir(parents=True, exist_ok=True)
+    (d / ruta).write_text(texto, encoding="utf-8")
+(d / "tareas").mkdir(parents=True, exist_ok=True)
+shutil.copy(PKG / "ejemplos/2026-11-12-boton-modos.md", d / "tareas/2026-11-20-pulsador.md")
+r = hook("prompt", {"prompt": "/express amplía el pulsador"})
+comprobar("La planificación dice qué reutilizar y que no lo repita", "REUTILIZA" in ctx(r) and "Faseador: ya hecho" in ctx(r)
+          and "Solo falta" not in ctx(r), ctx(r)[:300])
+hook("prompt", {"prompt": "/express fin"})
+r = hook("prompt", {"prompt": "/express hacer T-03"})
+comprobar("/express hacer sobre lo que dejó /orquestador: ejecuta sin replanificar", "EJECUCIÓN" in ctx(r) and "T-03" in ctx(r),
+          ctx(r)[:200])
+comprobar("… y genera la selección desde el documento existente", (d / "tareas/seleccion-express.md").exists())
+reg = d / "pruebas/unitarias/2026-11-20-pulsador/T-03.json"
+reg.parent.mkdir(parents=True, exist_ok=True)
+reg.write_text(json.dumps({"tarea": "T-03", "rojo": {"fecha": "2026-11-20", "codigo": 1}}), encoding="utf-8")
+agente("programador-arduino")
+r = pre("Bash", {"command": "python3 tools/gestor_tareas.py estado doc/tareas/2026-11-20-pulsador.md --tarea T-03 --estado hecha --rol orquestador"})
+comprobar("Una tarea con el rojo ya registrado por tdd.py no exige repetir al Probador", "Modo express:" not in json.dumps(r[1], ensure_ascii=False),
+          str(r[1])[:200])
+hook("prompt", {"prompt": "/express fin"})
+(d / "poc").mkdir(exist_ok=True)
+(d / "poc/visor.md").write_text("# PoC\n", encoding="utf-8")
+r = hook("prompt", {"prompt": "/express pasa la PoC a producción"})
+comprobar("Con una PoC, la planificación parte de ella y conserva su código", "doc/poc/visor.md" in ctx(r) and "se conserva" in ctx(r))
 print(f"\n{n_ok} de {n_ok + len(fallos)} comprobaciones de express correctas")
 shutil.rmtree(repo, ignore_errors=True)
 sys.exit(1 if fallos else 0)

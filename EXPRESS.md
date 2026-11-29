@@ -9,11 +9,29 @@ No es un modo nuevo: es `/orquestador` con otra regla de paradas, y la impone `t
 | Escribes | Pasa |
 |---|---|
 | `/express <petición>` | **Planificación.** Arnés normal: puede preguntarte. Pasa por el analista, el Cuestionador, el **comité siempre**, el diseño, el modelo de datos si aplica, el Faseador (todas las tareas) y el plan de pruebas del Probador. Al parar, valida el documento con `check_tareas.py` y genera `doc/tareas/seleccion-express.md` |
-| `/express hacer T-01 T-03` · `hacer todas` · `hacer todas menos T-04` · `hacer` (las marcadas con `[x]`) | **Ejecución sin parar**, solo de esas tareas |
+| `/express hacer T-01 T-03` · `hacer todas` · `hacer todas menos T-04` · `hacer` (las marcadas con `[x]`) | **Ejecución sin parar**, solo de esas tareas. Si no has planificado con express, usa el documento de tareas que ya existe |
 | … `forzar` | Ejecuta aunque la planificación no pasara por todos (el informe lo marca) |
 | `continúa` · `sigue` | Reanuda con la misma selección, también en otra sesión |
 | `/express fin` · `/orquestador` · `/poc` | Sale de express |
 | `python tools/express.py informe` · `estado` | Informe o estado a mano |
+
+## Lo que ya existe no se repite
+
+Express cuenta como hecho lo que ya generó `/orquestador`, `/poc` o un express anterior:
+
+| Paso | Lo da por hecho si existe |
+|---|---|
+| Analista funcional | `doc/analisis/*.md` |
+| Cuestionador | un análisis o una arquitectura en estado `cuestionado`, `aprobado` o `vigente`, o actas en `.agentes/registro/actas/` |
+| Comité | `doc/comite/<tema>/voz-*.md` y `acta-comite.md` |
+| Ingeniero de diseño | `doc/arquitectura/*.md` |
+| Faseador | el documento de `doc/tareas/` (si no hay uno nuevo, el más reciente) |
+| Probador (plan) | `doc/pruebas/**/plan.md` |
+| Probador en una tarea | el rojo registrado por `tdd.py` (`doc/pruebas/unitarias/<documento>/T-nn.json`); con verde, también el programador |
+
+Al planificar, el hook le dice al Orquestador qué hay y qué falta, y que no lo repita. Si la petición cambia algo, lo actualiza sobre el documento existente, nunca desde cero. Las tareas ya «hecha» no salen en la selección. Si hay una PoC en `doc/poc/`, es el punto de partida y su código se conserva.
+
+**Atajo:** si ya planificaste con `/orquestador`, `/express hacer todas` (o con los ID que quieras) trabaja directamente sobre ese documento de tareas, sin volver a planificar. El informe dice qué se reutilizó.
 
 ## El flujo se comprueba, no se confía
 

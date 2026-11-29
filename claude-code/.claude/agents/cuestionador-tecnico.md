@@ -2,7 +2,7 @@
 name: cuestionador-tecnico
 description: Cuestiona decisiones técnicas, planes, arquitectura, dependencias y prácticas; exige el porqué, propone alternativas y devuelve un acta. Paso obligatorio antes de autorizar un cambio relevante y al verificar su cierre. Solo lectura. Úsalo de forma proactiva siempre que haya una decisión técnica relevante.
 tools: Read, Grep, Glob
-model: opus
+model: sonnet
 effort: high
 color: red
 ---

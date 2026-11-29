@@ -319,7 +319,9 @@ def documento_tareas(e: dict) -> Path | None:
         return RAIZ / e["doc_tareas"]
     carpeta = RAIZ / "doc" / "tareas"
     desde = dt.datetime.fromisoformat(e["desde"]).timestamp() - 5 if e.get("desde") else 0
-    candidatos = [p for p in carpeta.glob("*.md") if p.name != Path(SELECCION).name and p.stat().st_mtime >= desde]
+    todos = [p for p in carpeta.glob("*.md") if p.name != Path(SELECCION).name] if carpeta.is_dir() else []
+    nuevos = [p for p in todos if p.stat().st_mtime >= desde]
+    candidatos = nuevos or todos  # sin uno nuevo, el que ya dejó /orquestador (o un express anterior)
     return max(candidatos, key=lambda p: p.stat().st_mtime) if candidatos else None
 
 
@@ -432,11 +434,54 @@ def tramo(evs: list[dict], tarea: str | None = None) -> list[dict]:
     return evs[idx + 1:]
 
 
+RE_ESTADO_DOC = re.compile(r"\*\*Estado:\*\*\s*([^\n*]+)")
+
+
+def estado_doc(p: Path) -> str:
+    try:
+        m = RE_ESTADO_DOC.search(p.read_text(encoding="utf-8-sig")[:3000])
+    except OSError:
+        return ""
+    return m.group(1).strip().lower() if m else ""
+
+
+def previos() -> dict[str, list[str]]:
+    """Lo que ya existe en el proyecto, hecho por /orquestador, /poc o un express anterior: cuenta como paso
+    dado para no repetirlo. {paso: [rutas que lo prueban]}."""
+    doc = RAIZ / "doc"
+    g = lambda patron: sorted(p for p in doc.glob(patron) if p.is_file())  # noqa: E731
+    analisis, arquitectura = g("analisis/*.md"), g("arquitectura/*.md")
+    cuestionados = [p for p in analisis + arquitectura if estado_doc(p) in ("cuestionado", "aprobado", "vigente")]
+    actas_cuestionador = sorted((RAIZ / ".agentes" / "registro" / "actas").glob("*")) if (
+        RAIZ / ".agentes" / "registro" / "actas").is_dir() else []
+    out = {
+        "analista": analisis,
+        "cuestionador": cuestionados + actas_cuestionador[:1],
+        "comite_voz": g("comite/*/voz-*.md"),
+        "comite_presidente": g("comite/*/acta-comite.md"),
+        "diseno": arquitectura,
+        "faseador": [p for p in g("tareas/*.md") if p.name != Path(SELECCION).name],
+        "probador": g("pruebas/**/plan.md"),
+    }
+    return {k: [rel(p) for p in v] for k, v in out.items() if v}
+
+
+def fichas_poc() -> list[str]:
+    return [rel(p) for p in sorted((RAIZ / "doc" / "poc").glob("*.md"))] if (RAIZ / "doc" / "poc").is_dir() else []
+
+
 def faltan_plan(e: dict, c: dict) -> list[str]:
     evs = eventos(e)
     corte = next((n for n, ev in enumerate(evs) if ev.get("tipo") == "ejecucion"), len(evs))
-    v = vistos(evs[:corte], c)
+    v = set(vistos(evs[:corte], c)) | set(previos())
     return [k for k in c["plan_requiere"] if k not in v]
+
+
+def tdd_registrado(doc: Path | None, tid: str) -> dict:
+    """Rojo y verde que ya registró tools/tdd.py para la tarea (doc/pruebas/unitarias/<documento>/T-nn.json)."""
+    if not doc:
+        return {}
+    return leer_json(doc.resolve().parent.parent / "pruebas" / "unitarias" / doc.stem / f"{tid}.json", {})
 
 
 def nombres(claves) -> str:
@@ -457,6 +502,11 @@ def comprobar_cierre_tarea(e: dict, c: dict, tid: str) -> str:
         except Exception:  # noqa: BLE001 - si no se puede leer, se exige el flujo completo
             pruebas = "tdd"
     v = vistos(tramo(eventos(e), tid), c)
+    reg = tdd_registrado(doc, tid)
+    if reg.get("rojo") and "probador" not in v:
+        v.insert(0, "probador")  # las pruebas ya estaban escritas y en rojo (de antes o de otro modo): no se repiten
+    if reg.get("verde") and "programador" not in v:
+        v.append("programador")
     tdd = pruebas in ("", "tdd")
     if tdd and "programador" in v and "probador" not in v:
         anotar("tdd-reinicio", id=tid)
@@ -625,6 +675,28 @@ REGLAS = (
 )
 
 
+def texto_reutilizar(hay: dict, c: dict) -> str:
+    poc = fichas_poc()
+    if not hay and not poc:
+        return "No hay trabajo previo en doc/: empieza desde el principio."
+    partes = ["REUTILIZA LO QUE YA EXISTE y no lo repitas: lo que hizo /orquestador, /poc o un express anterior "
+              "vale y el arnés ya lo cuenta como hecho."]
+    for k in c["plan_requiere"]:
+        if k in hay:
+            partes.append(f"{NOMBRE.get(k, k)}: ya hecho ({', '.join(hay[k][:3])}{'…' if len(hay[k]) > 3 else ''}).")
+    falta = [k for k in c["plan_requiere"] if k not in hay]
+    if falta:
+        partes.append("Solo falta: " + nombres(falta) + ".")
+    partes.append("Si la petición es la misma, no relances esos pasos. Si cambia o amplía algo, encárgalos en modo "
+                  "«incorporar respuestas» o «evaluar impacto» sobre el documento existente, nunca uno nuevo desde cero. "
+                  "Las tareas ya «hecha» del documento de tareas no se repiten; si hay que añadir tareas, el Faseador "
+                  "las añade al mismo documento.")
+    if poc:
+        partes.append("Hay PoC (" + ", ".join(poc[:3]) + "): es el punto de partida (promoción de PoC). El análisis "
+                      "parte de su ficha y el código que ya funciona se conserva; no se reescribe lo que ya hace.")
+    return " ".join(partes)
+
+
 def nuevo_estado(payload: dict, fase: str) -> dict:
     return {"id": dt.datetime.now().strftime("%Y%m%d-%H%M%S"), "fase": fase, "cerrado": False,
             "sesion": str(payload.get("session_id") or ""), "desde": ahora(),
@@ -680,9 +752,26 @@ def cmd_prompt(payload: dict, _bruto: bytes) -> int:
         return contexto("Modo express DESACTIVADO. Sigues en modo Orquestador con las reglas normales del arnés.")
 
     if sub in ("hacer", "ejecutar"):
-        if not e.get("id") or e.get("cerrado"):
-            return contexto("Modo express: no hay planificación abierta. Dile a Antonio en una línea que empiece con "
-                            "«/express <petición>». No hagas nada más.")
+        if not e.get("id") or e.get("cerrado") or not leer_seleccion():
+            # Sin planificación express: se parte de lo que ya generó /orquestador (documento de tareas existente).
+            nuevo = e if (e.get("id") and not e.get("cerrado")) else nuevo_estado(payload, "plan")
+            doc = documento_tareas({**nuevo, "desde": None, "doc_tareas": None})
+            if not doc:
+                if nuevo is e:
+                    return contexto(f"Modo express: aún no existe {SELECCION}: la planificación no ha terminado. "
+                                    "Díselo a Antonio en una línea. No hagas nada más.")
+                return contexto("Modo express: no hay planificación ni documento de tareas en doc/tareas/. Dile a "
+                                "Antonio en una línea que empiece con «/express <petición>». No hagas nada más.")
+            tareas, _p, errores = leer_documento(doc)
+            if errores:
+                return contexto(f"Modo express: {rel(doc)} no pasa check_tareas.py ({'; '.join(errores[:5])}). Díselo a "
+                                "Antonio en una línea y no hagas nada más.")
+            if nuevo is not e:
+                e = nuevo
+                anotar("inicio", id=e["id"], peticion="(sobre lo ya planificado)", reutilizado=previos())
+            e["doc_tareas"] = rel(doc)
+            generar_seleccion(doc, tareas)
+            guardar(e)
         e["sesion"] = str(payload.get("session_id") or e.get("sesion") or "")
         lista = leer_seleccion()
         if not lista:
@@ -712,11 +801,13 @@ def cmd_prompt(payload: dict, _bruto: bytes) -> int:
                         "Si una elegida no se puede hacer sin otra no elegida, márcala bloqueada con gestor_tareas.py "
                         "(--motivo «depende de T-nn, no elegida») y sigue. " + FLUJO + aviso)
 
-    # /express <petición>: planificación nueva
+    # /express <petición>: planificación nueva, reutilizando lo que ya haya
     e = nuevo_estado(payload, "plan")
     guardar(e)
-    anotar("inicio", id=e["id"], peticion=resto[:300])
-    return contexto(PLAN + (" Petición: " + resto if resto else " Pregunta a Antonio qué quiere conseguir."))
+    hay = previos()
+    anotar("inicio", id=e["id"], peticion=resto[:300], reutilizado=hay)
+    return contexto(PLAN + " " + texto_reutilizar(hay, config()) +
+                    (" Petición: " + resto if resto else " Pregunta a Antonio qué quiere conseguir."))
 
 
 def ultimo_texto(payload: dict) -> str:
@@ -934,6 +1025,13 @@ def generar_informe(e: dict, payload: dict, fin: str) -> str:
     fp = faltan_plan(e, c)
     L.append("- **Planificación:** " + ("completa" if not fp else "le faltó " + nombres(fp)) +
              (" · **se forzó la ejecución**" if e.get("plan_forzado") else ""))
+    reut = next((ev.get("reutilizado") for ev in evs if ev.get("tipo") == "inicio"), None) or {}
+    if reut:
+        L.append("- **Reutilizado de antes (no se repitió):** " + "; ".join(
+            f"{NOMBRE.get(k, k)}: {', '.join(v[:2])}" for k, v in reut.items()))
+    con_rojo = [t for t in sel if tdd_registrado(doc, t).get("rojo")]
+    if con_rojo:
+        L.append("- **Tareas con rojo registrado por tdd.py** (cuenta como paso del Probador): " + ", ".join(con_rojo))
     for f in fases:
         ev = cerradas.get(f)
         L.append(f"- **Cierre de {f} (express):** " + (nombres(ev.get("pasos", [])) if ev else "**no se cerró**"))
