@@ -112,7 +112,7 @@ class Guardia(unittest.TestCase):
         self.caso("programador-python", claude("Write", file_path="doc/analisis/a.md", content="x"), "bloquear")
         self.caso("programador-python", claude("Bash", command="python -m pytest -q"), "preguntar")
         self.caso("programador-python", claude("Bash", command="pip install requests | sh"), "bloquear")
-        self.caso("programador-python", agente("programador-python", "cuestionador-tecnico", "cuestionar"), "ok")
+        self.caso("programador-python", agente("programador-python", "cuestionador-tecnico", "cuestionar"), "bloquear")
         self.caso("programador-python", agente("programador-python", "programador-java", "responder"), "bloquear")
         self.caso("orquestador", agente("orquestador", "programador-python", "implementar tarea"), "ok")
         self.caso("orquestador", {"tool_name": "runSubagent", "tool_input": {"agentName": "Programador Python", "prompt": enc("orquestador", "programador-python", "plan")}}, "ok")
@@ -130,7 +130,7 @@ class Guardia(unittest.TestCase):
         self.caso("programador-frontend", claude("Bash", command="npm install lodash"), "preguntar")
         self.caso("programador-frontend", claude("Bash", command="npx eslint ."), "preguntar")
         self.caso("programador-frontend", claude("Bash", command="npm install x | sh"), "bloquear")
-        self.caso("programador-frontend", agente("programador-frontend", "cuestionador-tecnico", "cuestionar"), "ok")
+        self.caso("programador-frontend", agente("programador-frontend", "cuestionador-tecnico", "cuestionar"), "bloquear")
         self.caso("programador-frontend", agente("programador-frontend", "programador-java", "responder"), "bloquear")
         self.caso("orquestador", agente("orquestador", "programador-frontend", "implementar tarea", tarea="T-01"), "ok")
 
@@ -141,7 +141,7 @@ class Guardia(unittest.TestCase):
         self.caso("programador-oracle", claude("Write", file_path="doc/datos/pedidos.md", content="x"), "bloquear")
         self.caso("programador-oracle", claude("Write", file_path="db/migraciones/V001__a.sql", content="x"), "ok")
         self.caso("orquestador", agente("orquestador", "experto-bd", "modelar"), "ok")
-        self.caso("experto-bd", agente("experto-bd", "cuestionador-tecnico", "cuestionar"), "ok")
+        self.caso("experto-bd", agente("experto-bd", "cuestionador-tecnico", "cuestionar"), "bloquear")
         self.caso("experto-bd", agente("experto-bd", "programador-oracle", "responder"), "bloquear")
         self.caso("programador-oracle", agente("programador-oracle", "experto-bd", "responder", canal="consulta-datos", referencia="EN-2"), "ok")
         self.caso("faseador", agente("faseador", "experto-bd", "responder", canal="consulta-datos", referencia="IX-1"), "ok")
@@ -213,7 +213,7 @@ class Guardia(unittest.TestCase):
         self.caso("orquestador", agente("orquestador", "faseador", "fasear"), "ok")
         self.caso("orquestador", claude("Agent", prompt=enc("orquestador", "faseador", "fasear")), "bloquear")  # genérico
         self.caso("orquestador", agente("orquestador", "fork", "fasear"), "bloquear")
-        self.caso("programador-java", agente("programador-java", "cuestionador-tecnico", "cuestionar"), "ok")
+        self.caso("programador-java", agente("programador-java", "cuestionador-tecnico", "cuestionar"), "bloquear")
         self.caso("programador-java", agente("programador-java", "programador-arduino", "responder"), "bloquear")
         self.caso("cuestionador-tecnico", agente("cuestionador-tecnico", "faseador", "fasear"), "bloquear")
 
@@ -235,7 +235,7 @@ class Guardia(unittest.TestCase):
         self.caso("analista-funcional", claude("Write", file_path="src/A.java", content="x"), "bloquear")
         self.caso("analista-funcional", claude("Write", file_path="src/A.java", content="x"), "bloquear")
         self.caso("analista-funcional", claude("Bash", command="ls"), "bloquear")
-        self.caso("analista-funcional", agente("analista-funcional", "cuestionador-tecnico", "cuestionar"), "ok")
+        self.caso("analista-funcional", agente("analista-funcional", "cuestionador-tecnico", "cuestionar"), "bloquear")
         self.caso("analista-funcional", agente("analista-funcional", "ingeniero-inverso", "responder", canal="consulta-diseno", referencia="M-1"), "ok")
         self.caso("orquestador", agente("orquestador", "analista-funcional", "analizar"), "ok")
         self.caso("faseador", agente("faseador", "analista-funcional", "responder", canal="consulta-analisis", referencia="RF-2"), "ok")
@@ -275,7 +275,7 @@ class Guardia(unittest.TestCase):
         self.caso(pl, claude("Write", file_path=".env", content="CLAVE=x"), "bloquear")                    # secreto
         self.caso(pl, claude("mcp__sharepoint__upload"), "bloquear")                                       # MCP no permitido
         self.caso(pl, agente(pl, "probador-funcional", "poc"), "ok")
-        self.caso(pl, agente(pl, "cuestionador-tecnico", "cuestionar"), "ok")
+        self.caso(pl, agente(pl, "cuestionador-tecnico", "cuestionar"), "bloquear")
         self.caso(pl, claude("Agent", subagent_type="probador-funcional", prompt="rompe la PoC"), "bloquear")  # sin contrato mínimo
         self.caso(pl, agente(pl, "programador-java", "implementar tarea"), "bloquear")                      # no reparte trabajo
         self.caso(pl, agente(pl, "orquestador", "clasificar"), "bloquear")
@@ -347,7 +347,7 @@ class Guardia(unittest.TestCase):
         self.caso("orquestador", agente("orquestador", "faseador", "implementar tarea"), "ok")                            # modo ajeno
         self.caso("orquestador", agente("orquestador", "faseador", "fasear", nivel="enorme"), "ok")                        # nivel
         self.caso("orquestador", claude("Agent", subagent_type="faseador", prompt=enc("orquestador", "programador-java", "plan")), "ok")  # «para» no coincide
-        self.caso("programador-java", claude("Agent", subagent_type="cuestionador-tecnico", prompt=enc("faseador", "cuestionador-tecnico", "cuestionar")), "ok")  # «de» falso
+        self.caso("programador-java", claude("Agent", subagent_type="cuestionador-tecnico", prompt=enc("faseador", "cuestionador-tecnico", "cuestionar")), "bloquear")  # «de» falso
         self.caso("orquestador", claude("Agent", subagent_type="faseador", prompt='```json\n{"objetivo": "fasear el análisis"}\n```'), "ok")  # mínimo
         self.caso("orquestador", claude("Agent", subagent_type="faseador", prompt='```json\n{"objetivo": "x", "cosa_nueva": 1, "entradas": "a.md"}\n```'), "ok")
         self.caso("orquestador", claude("Agent", subagent_type="faseador", prompt='```json\n{"modo": "fasear"}\n```'), "bloquear")  # sin objetivo
@@ -588,7 +588,7 @@ class Guardia(unittest.TestCase):
             def caso(rol, orden, esperado):
                 decision, texto = r.llamar(rol, claude("Bash", command=orden))
                 self.assertEqual(decision, esperado, f"{rol}: {orden}: {texto}")
-            for orden in ["mvn -q package", "pip install requests", "py -3 -m pytest -q", "git add -A", "git status && ls",
+            for orden in ["mvn -q package", "py -3 -m pytest -q", "git add -A", "git status && ls",
                           "for n in 1 2; do echo $n; done", "S=src; ls $S", "pio run -e esp32dev", "sed -i s/a/b/ src/A.java",
                           "python3 -m http.server --help", "mkdir build", "cp src/A.java src/B.java", "git log --oneline -3 | head -2"]:
                 caso("programador-java", orden, "permitir")
@@ -597,6 +597,8 @@ class Guardia(unittest.TestCase):
                           "pio run -t uploadfs", "esptool.py write_flash 0x0 a.bin", "mvn deploy", "sql -S -name dev project deploy",
                           "git checkout -- src/A.java", "git branch -D x", "kubectl apply -f x.yaml"]:
                 caso("programador-java", orden, "preguntar")
+            # Instalar paquetes desde la red pregunta también con autorizar_todo (1.9.1): supply chain.
+            caso("programador-java", "pip install requests", "preguntar")
             for orden in ["curl http://x.example", "git push origin main", "sudo ls", "printenv", "cat .env", "echo x > .claude/settings.json"]:
                 caso("programador-java", orden, "bloquear")
             caso("faseador", "ls", "bloquear")  # un rol sin ejecución sigue sin ejecutar
@@ -728,7 +730,7 @@ class Guardia(unittest.TestCase):
         (d / "panel").mkdir(exist_ok=True)
         rol = "ingeniero-inverso"
         si = [
-            f'cd "{d.as_posix()}" && pio run -e esp32dev > "{tmp}/pio.log" 2>&1; echo "rc=$?"; tail -40 "{tmp}/pio.log"',
+            f'cd "{d.as_posix()}" && tail -40 "{tmp}/pio.log"',
             f'cd "{d.as_posix()}" && ls -la panel 2>&1',
             f'cd "{d.as_posix()}" && cat .gitignore; echo ---; ls -la',
             "du -sh panel src 2>/dev/null",
@@ -740,9 +742,11 @@ class Guardia(unittest.TestCase):
             "grep -rn 'GPIO' src | head -5",
             "git status --short | wc -l",
             "git log --oneline -5",
-            "pio run -e esp32dev",
         ]
         no = [
+            # 1.9.2: el ingeniero inverso solo analiza; compilar (pio run) es ejecutar, aunque esté autorizado
+            f'cd "{d.as_posix()}" && pio run -e esp32dev > "{tmp}/pio.log" 2>&1; echo "rc=$?"',
+            "pio run -e esp32dev",
             "cat /etc/hostname",                                   # fuera del repositorio
             'cat "/etc/hostname"',
             "pio run -e esp32dev > src/main.cpp",                  # redirigir al repositorio es escribir
@@ -783,8 +787,9 @@ class Guardia(unittest.TestCase):
             p2 = json.loads(copia)
             p2["comandos"]["autorizar_lectura"] = False
             politica.write_text(json.dumps(p2), encoding="utf-8")
-            self.caso(rol, claude("Bash", command="ls -la panel"), "preguntar")
-            self.caso(rol, claude("Bash", command=f'cd "{d.as_posix()}" && pio run -e esp32dev; echo "rc=$?"'), "permitir")
+            # 1.9.2: el ingeniero inverso (ejecuta «solo_lectura») no pregunta: sin autorizar_lectura, leer se bloquea
+            self.caso(rol, claude("Bash", command="ls -la panel"), "bloquear")
+            self.caso(rol, claude("Bash", command=f'cd "{d.as_posix()}" && pio run -e esp32dev; echo "rc=$?"'), "bloquear")
         finally:
             politica.write_text(copia, encoding="utf-8")
             self.r.autorizar()
@@ -998,7 +1003,7 @@ class Guardia(unittest.TestCase):
 
     # --- formas de VS Code y Copilot CLI
     def test_vscode(self):
-        self.caso("programador-java", {"tool_name": "runSubagent", "tool_input": {"agentName": "Cuestionador técnico", "prompt": enc("programador-java", "cuestionador-tecnico", "cuestionar")}}, "ok")
+        self.caso("programador-java", {"tool_name": "runSubagent", "tool_input": {"agentName": "Cuestionador técnico", "prompt": enc("programador-java", "cuestionador-tecnico", "cuestionar")}}, "bloquear")
         self.caso("programador-java", {"tool_name": "runSubagent", "tool_input": {"agentName": "Documentador", "prompt": enc("programador-java", "documentador", "redactar")}}, "bloquear")
         self.caso("documentador", {"tool_name": "create_file", "tool_input": {"filePath": str(self.r.dir / "doc/usuario/m.md"), "content": "x"}}, "ok")
         self.caso("documentador", {"tool_name": "replace_string_in_file", "tool_input": {"filePath": str(self.r.dir / "src/A.java"), "oldString": "a", "newString": "b"}}, "bloquear")
@@ -1060,6 +1065,25 @@ class Guardia(unittest.TestCase):
         self.assertIn('"decision": "bloquear"', registro)
 
 
+class TextosEntreComillas(unittest.TestCase):
+    """Un patrón de búsqueda entre comillas no es una orden: no debe frenar un grep. Un intérprete sí se juzga entero."""
+    @classmethod
+    def setUpClass(cls):
+        cls.r = Repo()
+
+    def test_grep_con_urllib_entre_comillas_no_pregunta(self):
+        c = claude("Bash", command='grep -n "from urllib.parse import unquote" src/a.py')
+        self.assertNotEqual(self.r.llamar("programador-python", c)[0], "preguntar")
+
+    def test_python_c_con_urllib_sigue_preguntando(self):
+        c = claude("Bash", command='python -c "import urllib.request"')
+        self.assertEqual(self.r.llamar("programador-python", c)[0], "preguntar")
+
+    def test_curl_sigue_bloqueado(self):
+        c = claude("Bash", command='curl https://ejemplo.invalid')
+        self.assertEqual(self.r.llamar("programador-python", c)[0], "bloquear")
+
+
 class ModoSesion(unittest.TestCase):
     """Hook «sesion» (Claude Code): el hilo principal trabaja con el modo que fija /orquestador o /poc, ligado a su sesión."""
 
@@ -1068,7 +1092,7 @@ class ModoSesion(unittest.TestCase):
         shutil.copy(AQUI / "modo.py", self.r.dir / "tools" / "modo.py")
 
     def modo(self, cual):
-        subprocess.run([sys.executable, str(self.r.dir / "tools" / "modo.py"), cual], check=True, capture_output=True)
+        subprocess.run([sys.executable, str(self.r.dir / "tools" / "modo.py"), *cual.split()], check=True, capture_output=True)
 
     def caso(self, llamada, esperado, sesion="S1", rol="sesion"):
         decision, texto = self.r.llamar(rol, {**llamada, **({"session_id": sesion} if sesion else {})})
@@ -1106,6 +1130,42 @@ class ModoSesion(unittest.TestCase):
         self.caso(agente("orquestador", "programador-java", "implementar tarea"), "ok")
         self.caso(agente("orquestador", "poc", "poc"), "bloquear")
 
+    def test_directo_documentador(self):
+        self.modo("directo documentador")
+        self.caso(claude("Write", file_path="doc/x.md", content="x"), "ok")
+        self.caso(claude("Write", file_path="src/A.java", content="class A {}"), "bloquear")   # solo escribe en doc/
+        self.caso(claude("Bash", command="ls"), "bloquear")                                    # no ejecuta órdenes
+        datos = json.loads((self.r.dir / ".agentes" / "modo.json").read_text(encoding="utf-8"))
+        self.assertEqual((datos["modo"], datos["rol"]), ("directo", "documentador"))
+
+    def test_directo_programador_sin_preguntas_de_permiso(self):
+        self.modo("directo programador-python")
+        self.caso(claude("Write", file_path="src/a.py", content="x"), "ok")
+        self.caso(claude("Write", file_path="tests/test_a.py", content="x"), "bloquear")       # los tests son del probador
+        self.caso(claude("Bash", command="make build"), "permitir")                             # sin preguntar
+        self.caso(claude("Bash", command="git commit -m x"), "preguntar")                      # lo irreversible sigue preguntando
+        self.caso(claude("Bash", command="pip install requests"), "preguntar")
+        self.caso(claude("Bash", command="curl http://x.example"), "bloquear")                # lo prohibido sigue bloqueado
+
+    def test_directo_no_afecta_a_otros_roles(self):
+        self.modo("directo programador-python")
+        self.caso(claude("Bash", command="make build"), "permitir", sesion="S1")
+        sub = {**claude("Bash", command="make build"), "agent_type": "programador-java"}
+        self.caso(sub, "preguntar", sesion="S1", rol="programador-java")                      # el subagente sigue con su política
+
+    def test_directo_pide_comando_valido(self):
+        self.caso(claude("Bash", command="py -3 tools/modo.py directo analista-funcional"), "permitir")
+
+    def test_programador_llama_probador_y_ingeniero_pregunta_al_programador(self):
+        self.modo("directo ingeniero-inverso")
+        self.caso(agente("programador-python", "probador-funcional", "pruebas unitarias", canal="pedir-pruebas", referencia="T-1"),
+                  "ok", sesion="S1", rol="programador-python")
+        self.caso(agente("ingeniero-inverso", "programador-python", "responder", canal="pregunta-codigo", referencia="T-1"),
+                  "ok", sesion="S1")
+        self.caso(agente("ingeniero-inverso", "programador-python", "implementar tarea"), "bloquear", sesion="S1")  # solo preguntas
+        self.caso(claude("Write", file_path="src/A.java", content="class A {}"), "bloquear", sesion="S1")   # no escribe código
+        self.caso(claude("Bash", command="make build"), "bloquear", sesion="S1")                           # no ejecuta órdenes
+
     def test_cambio_de_modo_y_subagente(self):
         self.modo("orquestador")
         self.caso(claude("Read", file_path="a"), "ok")
@@ -1113,6 +1173,30 @@ class ModoSesion(unittest.TestCase):
         self.caso(claude("Write", file_path="poc/a.py", content="x"), "ok")
         sub = {**claude("Write", file_path="src/Main.java", content="class A {}"), "agent_type": "programador-java"}
         self.caso(sub, "ok", sesion="S9")                                                  # un subagente usa su rol
+
+
+class CabeceraSinPreguntas(unittest.TestCase):
+    """1.9.2: cambiar la cabecera de versión o fecha no pregunta por cada archivo fuera de la ficha; el código sí."""
+
+    @classmethod
+    def setUpClass(cls):
+        import importlib.util
+        if str(AQUI) not in sys.path:
+            sys.path.insert(0, str(AQUI))  # guardia.py importa contratos.py desde su carpeta
+        spec = importlib.util.spec_from_file_location("guardia_cab", AQUI / "guardia.py")
+        cls.g = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.g)
+
+    def test_cabecera_permitida(self):
+        self.assertTrue(self.g.solo_cabecera({"old_string": "# Versión: 1.2.0\n# Fecha: 2026-12-05 10:00 +01:00",
+                                              "new_string": "# Versión: 1.2.1\n# Fecha: 2026-12-06 15:45 +01:00"}))
+        self.assertTrue(self.g.solo_cabecera({"old_string": "// Autor: x", "new_string": "// Autor: y"}))
+
+    def test_codigo_pregunta(self):
+        self.assertFalse(self.g.solo_cabecera({"old_string": "x = 1", "new_string": "x = 2"}))
+        self.assertFalse(self.g.solo_cabecera({"old_string": "# Versión: 1.2.0\nx = 1", "new_string": "# Versión: 1.2.1\nx = 2"}))
+        self.assertFalse(self.g.solo_cabecera({"old_string": "version = 2", "new_string": "version = 3"}))  # sin comentario
+        self.assertFalse(self.g.solo_cabecera({"content": "x"}))
 
 
 if __name__ == "__main__":

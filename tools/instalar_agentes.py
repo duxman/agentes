@@ -46,6 +46,9 @@ RETIRADOS = (".claude/agents/orquestador.md", ".claude/agents/programador-ligero
 # Oracle APEX 26.1 (APEXlang): skills oficiales de Oracle (github.com/oracle/skills, licencia UPL), solo con --oracle.
 # Van a .claude/skills/, que leen Claude Code y GitHub Copilot (VS Code); el router elige la versión por .apex/apexlang.json.
 ORACLE = [("skills/oracle-apex/apex", ".claude/skills/apex")]
+# Skills de terceros (alirezarezvani/claude-skills, MIT): solo la carpeta del skill, sin hooks ni agentes. Con --claude.
+TERCEROS = [("skills/terceros/agent-run-forensics", ".claude/skills/agent-run-forensics"),
+            ("skills/terceros/agent-regression-evals", ".claude/skills/agent-regression-evals")]
 
 
 class Instalador:
@@ -152,6 +155,9 @@ def main() -> int:
         ins.fusionar_ajustes_vscode()
     if a.claude:
         for o, d in CLAUDE:
+            ins.copiar(o, d)
+    if a.claude:
+        for o, d in TERCEROS:
             ins.copiar(o, d)
     if a.oracle:  # también para /poc: una PoC de APEX necesita el inventario de APEXlang
         for o, d in ORACLE:

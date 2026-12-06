@@ -729,13 +729,13 @@ def main() -> int:
            not errores_poc and avisos.returncode == 0 and not sin_aviso,
            f"sin error: {errores_poc or 'ninguno'} · sin aviso: {sin_aviso or 'ninguno'}")
     rl = politica["roles"].get("poc", {})
-    ok_rol = (rl.get("sesion_principal") is True and sorted(rl.get("llama", [])) == ["cuestionador-tecnico", "probador-funcional"]
+    ok_rol = (rl.get("sesion_principal") is True and sorted(rl.get("llama", [])) == ["probador-funcional"]
               and "poc" not in politica["roles"]["orquestador"]["llama"]
               and {"oracle", "arduino", "frontend", "java", "python"} <= set(rl.get("perfil", []))
               and (RAIZ / "copilot/agents/poc.agent.md").is_file()
               and (RAIZ / "copilot/instructions/poc.instructions.md").is_file()
               and politica["alias_agentes"].get("programador ligero") == "poc")
-    anotar("El agente PoC es sesión principal, solo llama al Probador y al Cuestionador, tiene los perfiles de todas las tecnologías y sus fichas", ok_rol)
+    anotar("El agente PoC es sesión principal, solo llama al Probador (el Cuestionador solo en arquitectura, 1.9.2), tiene los perfiles de todas las tecnologías y sus fichas", ok_rol)
     rl_repo = tmp / "repo-modos"
     (rl_repo / ".claude/agents").mkdir(parents=True)
     (rl_repo / ".claude/agents/programador-ligero.md").write_text("viejo", encoding="utf-8")   # resto de la 2.5.x
