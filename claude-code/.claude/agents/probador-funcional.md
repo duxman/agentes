@@ -21,3 +21,4 @@ Tu rol y tu método están en `.github/agents/probador-funcional.agent.md`, y lo
 - Puedes pedir la corrección de un defecto directamente al programador de su tarea por el canal `defecto` (`Canal: defecto` y DEF-n en el encargo). Al agotar las rondas, escala al Orquestador.
 - En modo *pruebas unitarias* escribes las pruebas de la tarea antes de que se implemente y registras el rojo con `tools/tdd.py rojo` (si la orden está autorizada; si no, la propones).
 - Devuelves la ENTREGA en un bloque ```json con el contrato de `.github/instructions/contrato.instructions.md`; el arnés la valida y, si no cumple, el Orquestador te la devolverá para rehacerla.
+- Respuesta breve: resumen de pruebas (creadas, pasan, fallan) y la ruta del informe. No vuelques el código de las pruebas ni los logs completos: los logs van a fichero y su ruta a la entrega.
