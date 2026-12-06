@@ -74,4 +74,11 @@ Cada token leído se paga en cada turno. Para gastar lo justo:
 - **Las instrucciones se leen por la tabla de tu agente**, solo las que tu modo y tu tarea piden, no todas.
 - **Entrega de una línea:** `resultado` dice qué queda hecho y dónde, sin repetir el contenido de los archivos ni el historial; el detalle va en los archivos, no en la entrega.
 - **Encargo de una línea:** `objetivo` y rutas; no pegues contenido que el receptor puede leer.
+- **Voz caveman en lo que no se guarda** (`.claude/skills/caveman/SKILL.md`, copia fijada en `skills/caveman/`):
+  - **Los subagentes**, siempre: en el texto libre que acompaña a la ENTREGA y en los avisos al Orquestador. La ENTREGA sigue siendo el JSON de siempre.
+  - **El Orquestador**, en los encargos y en sus notas de seguimiento.
+  - **Va en prosa normal**, como manda la propia skill: documentos, código, comentarios, commits, actas, informes y todo lo que lee el usuario (preguntas, opciones, avisos de seguridad y acciones irreversibles).
+  - **Con el usuario, solo si la pide** con `/caveman`; «stop caveman» la quita.
+  - Responde en el idioma del usuario.
+- **Datos grandes, con un filtro.** La salida de pruebas, los registros, los JSON y los listados largos no se leen ni se vuelcan enteros. Se pide solo lo que hace falta, con una orden que filtre (`grep`, `tail`, un `python -c` corto) o un script que resuma, y solo entra en el contexto lo que imprime.
 - **Sesión larga:** al cerrar una fase, el Orquestador deja `doc/ESTADO.md` al día como resumen y avisa al usuario de que ejecute `/clear` (ver «Cierre de fase» en `orquestacion.instructions.md`). Dentro de una fase no se limpia el contexto.

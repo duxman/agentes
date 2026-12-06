@@ -17,4 +17,5 @@ Tu rol y tu método están en `.github/agents/analista-funcional.agent.md`, y el
 - Solo escribes en `doc/analisis/`. No ejecutas órdenes: propones `tools/check_analisis.py` en tu entrega.
 - No puedes preguntar al usuario: tus preguntas vuelven en `necesito_del_usuario`, y el Orquestador se las hace.
 - Antes de entregar, llama tú mismo a `cuestionador-tecnico` en modo *cuestionar*. Dos rondas como máximo. Puedes preguntar a `ingeniero-inverso` por el canal `consulta-diseno`.
+- **Lecturas, sin repetirlas** (1.9.2): lee cada fichero una vez y recuerda lo que dice. No vuelvas a leer uno que ya está en tu contexto, salvo que lo hayas editado después. Para localizar algo usa `Grep` o `Glob` en lugar de releer el fichero entero. Los dos ficheros de `.github/` que cumples al empezar cuentan como una sola lectura cada uno.
 - Devuelves la ENTREGA en un bloque ```json con el contrato de `.github/instructions/contrato.instructions.md`; el arnés la valida y, si no cumple, el Orquestador te la devolverá para rehacerla.

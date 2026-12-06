@@ -45,7 +45,10 @@ MODO = Path(os.environ.get("GUARDIA_MODO") or RAIZ / ".agentes" / "modo.json")
 MODOS = {"orquestador": "orquestador", "poc": "poc"}  # lo que se escribe tras la barra → rol de la política
 # La orden que lanzan /orquestador y /poc (y nada más): python3, python o py -3, con o sin ruta, sin encadenar.
 ORDEN_MODO = re.compile(r'^\s*(?:"[^"]+"|py(?:\.exe)?(?:\s+-3)?|python3?(?:\.exe)?)\s+"?(?:\$CLAUDE_PROJECT_DIR"?[/\\])?'
-                        r'(?:\./)?tools[/\\]modo\.py"?\s+(?:orquestador|poc|ver)\s*$', re.I)
+                        r'(?:\./)?tools[/\\]modo\.py"?\s+(?:orquestador|poc|ver|directo\s+[\w-]+)\s*$', re.I)
+# Agentes que pueden ir directos (/directo-<agente>): la sesión es ese rol, sin permisos de orden que pregunten.
+DIRECTO_ROLES = frozenset({"documentador", "ingeniero-inverso", "programador-python", "analista-funcional"})
+DIRECTO = False  # lo fija modo_sesion() cuando el hilo principal trabaja en modo directo
 SIN_MODO = ("no hay modo elegido en esta sesión. El usuario escribe /orquestador (equipo completo) o /poc "
             "(prueba de concepto) y después se trabaja; hasta entonces solo se puede leer")
 
@@ -317,6 +320,21 @@ def archivos_de_tarea(rol: str) -> tuple[list[str], list[str]] | None:
 
 def _de_ficha(rel: str, patrones: list[str]) -> bool:
     return any(rel == p.rstrip("/") or rel.startswith(p.rstrip("/") + "/") or coincide(rel, [p]) for p in patrones)
+
+
+# Línea de cabecera de un archivo de código: un comentario que habla de versión, fecha, autor, función o hora.
+# Cambiarla (versionado, estampar la fecha) no es trabajo fuera de la tarea: no pregunta por cada archivo.
+CABECERA_LINEA = re.compile(r"(?i)^\s*(#|//|/\*|\*|--|;)\s*(versi[oó]n|fecha|autor|funci[oó]n|prop[oó]sito|modificad|hora)\b.*$|"
+                            r"^\s*(#|//|/\*|\*|--|;)?\s*\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}.*$")
+
+
+def solo_cabecera(entrada: dict) -> bool:
+    """Un Edit cuyo texto cambiado son solo líneas de cabecera (comentarios de versión, fecha, autor o función)."""
+    viejo, nuevo = entrada.get("old_string"), entrada.get("new_string")
+    if not isinstance(viejo, str) or not isinstance(nuevo, str):
+        return False
+    lineas = viejo.splitlines() + nuevo.splitlines()
+    return bool(lineas) and all(not l.strip() or CABECERA_LINEA.match(l) for l in lineas)
 
 
 def fuera_de_tarea(rol: str, relativas: list[str], politica: dict) -> list[str]:
@@ -935,12 +953,23 @@ def comprobar_orden(rol: str, entrada: dict, politica: dict) -> str:
         declarado = re.search(r"--rol[=\s]+[\"']?([\w-]+)", orden)
         if not declarado or declarado.group(1) != rol:
             raise Bloqueo(f"esa herramienta exige --rol {rol}: el rol declarado debe ser el que llama")
+    if politica["roles"][rol]["ejecuta"] == "solo_lectura":
+        # analista de código: solo lectura dentro del repositorio (grep, ls, git log…); lo demás se bloquea sin preguntar.
+        # Va después de los controles de secretos y de zonas protegidas, que siguen valiendo
+        if orden_compuesta_autorizada(orden, [], politica.get("comandos", {})):
+            return "allow"
+        raise Bloqueo(f"el rol «{rol}» solo lee el código: esta orden no es de lectura o puede cambiar algo")
     cfg = politica.get("comandos", {})
-    preguntar = cfg.get("siempre_preguntar_todo", []) if cfg.get("autorizar_todo") else cfg.get("siempre_preguntar", [])
+    # modo directo (/directo-<agente>): la sesión trabaja como «autorizar_todo», solo para ese agente
+    auto = bool(cfg.get("autorizar_todo")) or DIRECTO
+    preguntar = cfg.get("siempre_preguntar_todo", []) if auto else cfg.get("siempre_preguntar", [])
     global PENDIENTE
     PENDIENTE = ""
+    # Los textos entre comillas (un patrón de grep, un mensaje de commit) no se ejecutan: se juzga la orden sin ellos.
+    # sin_textos no los quita si la orden pasa código a un intérprete (python -c…).
+    sola = sin_textos(orden)
     for p in preguntar:
-        if re.search(p, orden, re.I):
+        if re.search(p, sola, re.I):
             PENDIENTE = f"coincide con «siempre_preguntar» ({p})"
             return "ask"
     datos = cargar(AUTORIZADOS, {"ordenes": []})
@@ -958,8 +987,8 @@ def comprobar_orden(rol: str, entrada: dict, politica: dict) -> str:
     # encadenada o de solo lectura: solo si cada trozo está autorizado o es lectura dentro del repositorio
     if orden_compuesta_autorizada(orden, autorizados, cfg):
         return "allow"
-    # «autorizar_todo»: lo que no es prohibido ni «siempre_preguntar» se ejecuta sin preguntar (decisión del proyecto)
-    return "allow" if cfg.get("autorizar_todo") else "ask"
+    # «autorizar_todo» o modo directo: lo que no es prohibido ni «siempre_preguntar» se ejecuta sin preguntar
+    return "allow" if auto else "ask"
 
 
 def rondas_previas(rol: str, destino: str, canal: str, referencia: str) -> int:
@@ -1095,12 +1124,25 @@ def guardar_acta(obj, destino: str, referencia: str) -> str:
     try:
         carpeta = REGISTRO.parent / "actas"
         carpeta.mkdir(parents=True, exist_ok=True)
+        contenido = acta.rstrip() + "\n"
+        base = slug(destino) or "agente"
+        # La misma entrega llega por SubagentHandback y por el PostToolUse: si ya hay un acta idéntica de este agente
+        # escrita hace menos de dos minutos, se reutiliza y no se duplica el fichero.
+        limite = dt.datetime.now().timestamp() - 120
+        for previo in carpeta.glob(f"*-{base}*.md"):
+            if previo.stat().st_mtime >= limite and previo.read_text(encoding="utf-8") == contenido:
+                return _ruta_acta(previo)
         marca = dt.datetime.now().strftime("%Y-%m-%d-%H%M%S")
-        ruta = carpeta / f"{marca}-{slug(destino) or 'agente'}{'-' + slug(referencia) if referencia not in {'', '-'} else ''}.md"
-        ruta.write_text(acta.rstrip() + "\n", encoding="utf-8")
-        return ruta.relative_to(REGISTRO.parent.parent.parent).as_posix() if REGISTRO.parent.parent.parent in ruta.parents else str(ruta)
+        ruta = carpeta / f"{marca}-{base}{'-' + slug(referencia) if referencia not in {'', '-'} else ''}.md"
+        ruta.write_text(contenido, encoding="utf-8")
+        return _ruta_acta(ruta)
     except OSError:
         return ""
+
+
+def _ruta_acta(ruta: Path) -> str:
+    """Ruta de un acta, relativa al proyecto cuando está dentro de él."""
+    return ruta.relative_to(REGISTRO.parent.parent.parent).as_posix() if REGISTRO.parent.parent.parent in ruta.parents else str(ruta)
 
 
 def lineas_registro() -> list[dict]:
@@ -1216,6 +1258,7 @@ def revisar_entrega(rol: str, llamada: dict) -> str | None:
 
 
 def modo_sesion(llamada: dict) -> str:
+    global DIRECTO
     """Rol del hilo principal según .agentes/modo.json, o "" si no hay modo para esta sesión.
 
     tools/modo.py deja {"modo": ..., "sesion": null}; el primer hook con session_id lo liga a esa sesión, y otra
@@ -1227,7 +1270,12 @@ def modo_sesion(llamada: dict) -> str:
         return ""
     if not isinstance(datos, dict):
         return ""
-    rol = MODOS.get(slug(str(datos.get("modo") or "")), "")
+    if slug(str(datos.get("modo") or "")) == "directo":
+        rol = slug(str(datos.get("rol") or ""))
+        if rol not in DIRECTO_ROLES:
+            return ""
+    else:
+        rol = MODOS.get(slug(str(datos.get("modo") or "")), "")
     if not rol:
         return ""
     sid = next((str(llamada[k]) for k in ("session_id", "sessionId") if llamada.get(k)), "")
@@ -1242,6 +1290,7 @@ def modo_sesion(llamada: dict) -> str:
             os.replace(tmp, MODO)
         except OSError:
             pass  # sin poder ligarlo, el modo sigue valiendo en esta llamada
+    DIRECTO = slug(str(datos.get("modo") or "")) == "directo"
     if rol == "poc":  # política de la 2.5.x sin aplicar_politica.py: el rol se llamaba programador-ligero
         try:
             roles = cargar(POLITICA).get("roles", {})
@@ -1374,7 +1423,7 @@ def decidir(rol: str, llamada: dict) -> tuple[str, str, str]:
         return "sin_objecion", "lectura", ""
     if clase == "escritura":
         rutas = comprobar_escritura(rol, entrada, politica, nombre)
-        fuera = fuera_de_tarea(rol, rutas, politica)
+        fuera = [] if solo_cabecera(entrada) else fuera_de_tarea(rol, rutas, politica)
         if fuera:
             aviso = (f"fuera de la tarea en curso: {', '.join(fuera)} no figura en «Archivos» de la ficha de tu tarea "
                      "(o está en «no tocar»). Si hace falta, actualiza la ficha por bloqueo/refaseo; no amplíes el alcance por tu cuenta")

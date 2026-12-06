@@ -71,6 +71,8 @@ Este documento resume todo lo que se hizo en el proyecto «Agentes» de claude.a
 | 2.7.0 | Acceso en la empresa (fase 46): Entra ID a través de SAP APIM, mínimo privilegio y aislamiento de datos por cliente y sección (`acceso-empresa.instructions.md`); solo bajo petición («Acceso de empresa: sí»); 13.ª área SEG y `check_seguridad_codigo.py --acceso-empresa`. |
 | 2.8.0 | Experto en bases de datos (fase 47): `experto-bd`, instrucciones `datos-modelado`, `datos-nosql`, `datos-series-temporales` y `datos-versionado` (Liquibase), `check_modelo_datos.py`, `tools/linea_base.py` (línea base de solo estructura, solo por petición expresa) y canal `consulta-datos`; la base existente no se reestructura. Después, `PLAN-ESTABILIZACION.md`: congelación de funciones hasta la prueba real. |
 | 2.8.1 | Salida en UTF-8 en Windows (fase 48): los scripts que imprimen fuera de cp1252 fallaban con la salida en una tubería; primera corrección del uso real tras la congelación. |
+| 2.9.2 | **Skill caveman** (fase 51): voz breve para lo que no se guarda, copiada sin cambios (v4.0.1, Apache 2.0), sin su instalador ni su MCP; regla «datos grandes, con un filtro». **context-mode** se descarta: es un servidor MCP con hooks propios. |
+| 2.9.1 | **Reparto de modelos por coste** (fase 50), con el consumo medido en `DUXMAN-LED-FIRMWARE-PLATFORMIO` (unos 81 $ de API, el 71 % en opus): Orquestador y PoC en sonnet por `settings.json`, Cuestionador e Ingeniero inverso de opus a sonnet (esfuerzo alto), comité (voces y presidente) en haiku. Ahorro estimado sobre lo medido: unos 23 $ (29 %). |
 | 2.9.0 | **Modo express** (fase 49), por petición expresa del usuario durante la congelación: `/express` planifica con todo el flujo, el usuario elige tareas y se ejecutan sin parar; solo frena el push; flujo comprobado por el arnés e informe final (`EXPRESS.md`). |
 
 ---
@@ -128,18 +130,18 @@ Son decisiones del usuario. No se reabren sin que él lo pida.
 
 | Rol | Hace | Modelo (Claude Code) |
 |---|---|---|
-| Orquestador | Agente principal. Clasifica, encarga, autoriza y cierra fases. **Único que habla con el usuario** en el equipo completo. | sonnet |
+| Orquestador | Agente principal. Clasifica, encarga, autoriza y cierra fases. **Único que habla con el usuario** en el equipo completo. | sonnet (`model` de `settings.json`; medido en opus hasta la 2.9.1) |
 | Analista funcional | Petición → análisis verificable, con la tanda de seguridad. | sonnet |
-| Comité · voz (6 modos) | Negativista, conservador, optimista, tecnólogo, operador y negocio. Escribe en `doc/comite/<tema>/`. | (ver ficha) |
-| Comité · presidente | Acta con acuerdos, choques y 2–3 opciones. No opina ni recomienda. | sonnet |
+| Comité · voz (6 modos) | Negativista, conservador, optimista, tecnólogo, operador y negocio. Escribe en `doc/comite/<tema>/`. | haiku |
+| Comité · presidente | Acta con acuerdos, choques y 2–3 opciones. No opina ni recomienda. | haiku |
 | Ingeniero de diseño | Arquitectura con alternativas y versiones LTS. | opus (alto) |
-| Ingeniero inverso | Documenta código heredado y pregunta lo que no entiende. | opus (alto) |
+| Ingeniero inverso | Documenta código heredado y pregunta lo que no entiende. | sonnet (alto) |
 | Faseador | Análisis → tareas atómicas por fases. | sonnet |
 | Programador Java / Python / Arduino / Oracle / Power Automate | Una tarea cada vez, sin tocar las pruebas. El de Oracle trabaja con APEX 26.1 y APEXlang. | opus (medio) |
 | Probador funcional | Pruebas adversarias y unitarias (rojo del TDD), humo y ataques contra el entorno de pruebas. | sonnet |
 | Documentador | Documentos funcional (`doc/funcional/`), de diseño (`doc/tecnica/`) y de usuario (`doc/usuario/`). | haiku (bajo) |
-| Cuestionador técnico | Solo lectura. Obligatorio en lo relevante, dos rondas como máximo, solución obligatoria. | opus (alto) |
-| **PoC** (`poc`) | Modo `/poc`: un solo agente, sin Orquestador. Sesión principal. | el de la sesión |
+| Cuestionador técnico | Solo lectura. Obligatorio en lo relevante, dos rondas como máximo, solución obligatoria. | sonnet (alto) |
+| **PoC** (`poc`) | Modo `/poc`: un solo agente, sin Orquestador. Sesión principal. | el de la sesión: sonnet por defecto (`/model` para cambiarlo) |
 
 ### 4.2 Flujo del equipo completo
 
@@ -253,7 +255,7 @@ Hecho: puntos 2 a 4 (fase 41). El Ingeniero de diseño y `revisar_paquete.py` no
 - Hook de Git para la cabecera.
 - `tareas.json` como fuente, solo si el Markdown se rompe.
 - `model:` en las fichas de Copilot, cuando se sepa qué modelos ofrece su suscripción.
-- Afinar el reparto de modelos: ¿compensa `opus` en los programadores?
+- Afinar el reparto de modelos: ¿compensa `opus` en los programadores? (2.9.1: medir con `medir_tokens.py` tras la primera fase de código; Ingeniero de diseño y Experto en bases de datos siguen en opus a propósito.)
 
 ### Prioridad 3 · Tareas del usuario y documentación
 

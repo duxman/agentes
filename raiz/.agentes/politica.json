@@ -114,9 +114,7 @@
       ],
       "ejecuta": "no",
       "web": false,
-      "llama": [
-        "cuestionador-tecnico"
-      ]
+      "llama": []
     },
     "ingeniero-diseno": {
       "escribe": [
@@ -135,9 +133,7 @@
       ],
       "ejecuta": "con_autorizacion",
       "web": true,
-      "llama": [
-        "cuestionador-tecnico"
-      ],
+      "llama": [],
       "no_escribe": [
         "src/test/**",
         "doc/analisis/**",
@@ -161,9 +157,7 @@
       ],
       "ejecuta": "con_autorizacion",
       "web": true,
-      "llama": [
-        "cuestionador-tecnico"
-      ],
+      "llama": [],
       "no_escribe": [
         "tests/**",
         "conftest.py",
@@ -191,9 +185,7 @@
       ],
       "ejecuta": "con_autorizacion",
       "web": true,
-      "llama": [
-        "cuestionador-tecnico"
-      ],
+      "llama": [],
       "no_escribe": [
         "test/**",
         "doc/analisis/**",
@@ -217,9 +209,7 @@
       ],
       "ejecuta": "con_autorizacion",
       "web": true,
-      "llama": [
-        "cuestionador-tecnico"
-      ],
+      "llama": [],
       "no_escribe": [
         "db/tests/**",
         "**/ut_*.pks",
@@ -246,9 +236,7 @@
       ],
       "ejecuta": "con_autorizacion",
       "web": true,
-      "llama": [
-        "cuestionador-tecnico"
-      ],
+      "llama": [],
       "no_escribe": [
         "doc/analisis/**",
         "doc/arquitectura/**",
@@ -293,23 +281,20 @@
       ],
       "ejecuta": "no",
       "web": false,
-      "llama": [
-        "cuestionador-tecnico"
-      ]
+      "llama": []
     },
     "ingeniero-inverso": {
       "escribe": [
         "doc/**"
       ],
-      "ejecuta": "con_autorizacion",
+      "ejecuta": "solo_lectura",
       "web": true,
-      "llama": [
-        "cuestionador-tecnico"
-      ],
+      "llama": [],
       "perfil": [
         "herramientas",
         "git-local"
-      ]
+      ],
+      "_leeme": "Solo análisis: lee el código heredado (grep, ls, git log…) y documenta cómo funciona en doc/. No escribe código, no ejecuta builds ni órdenes que cambien algo y no encarga trabajo; para aclarar algo al programador usa el canal pregunta-codigo (solo respuesta)."
     },
     "probador-funcional": {
       "escribe": [
@@ -340,9 +325,7 @@
       ],
       "ejecuta": "con_autorizacion",
       "web": false,
-      "llama": [
-        "cuestionador-tecnico"
-      ],
+      "llama": [],
       "perfil": [
         "java",
         "python",
@@ -359,9 +342,7 @@
       ],
       "ejecuta": "no",
       "web": false,
-      "llama": [
-        "cuestionador-tecnico"
-      ]
+      "llama": []
     },
     "cuestionador-tecnico": {
       "escribe": [],
@@ -375,9 +356,7 @@
       ],
       "ejecuta": "con_autorizacion",
       "web": false,
-      "llama": [
-        "cuestionador-tecnico"
-      ],
+      "llama": [],
       "perfil": [
         "herramientas"
       ]
@@ -389,9 +368,7 @@
       ],
       "ejecuta": "con_autorizacion",
       "web": true,
-      "llama": [
-        "cuestionador-tecnico"
-      ],
+      "llama": [],
       "perfil": [
         "herramientas"
       ]
@@ -405,8 +382,7 @@
       "ejecuta": "con_autorizacion",
       "web": true,
       "llama": [
-        "probador-funcional",
-        "cuestionador-tecnico"
+        "probador-funcional"
       ],
       "no_escribe": [
         "doc/analisis/**",
@@ -432,9 +408,7 @@
       ],
       "ejecuta": "con_autorizacion",
       "web": true,
-      "llama": [
-        "cuestionador-tecnico"
-      ],
+      "llama": [],
       "no_escribe": [
         "src/test/**",
         "doc/analisis/**",
@@ -666,6 +640,42 @@
       "max_rondas": 2,
       "confirmar": false,
       "modo": "responder"
+    },
+    "pregunta-codigo": {
+      "proposito": "El Ingeniero inverso pregunta al programador cómo funciona el código que escribió. Solo respuesta: el programador no cambia nada por esta vía.",
+      "de": [
+        "ingeniero-inverso"
+      ],
+      "a": [
+        "programador-java",
+        "programador-python",
+        "programador-arduino",
+        "programador-oracle",
+        "programador-frontend",
+        "programador-power-automate"
+      ],
+      "referencia": "T-\\d+|DA-\\d+|C-\\d+|M-\\d+|P-\\d+",
+      "max_rondas": 3,
+      "confirmar": false,
+      "modo": "responder"
+    },
+    "pedir-pruebas": {
+      "proposito": "Un programador pide al Probador las pruebas unitarias de su tarea antes de implementarla (escribe pruebas, no código de producción).",
+      "de": [
+        "programador-java",
+        "programador-python",
+        "programador-arduino",
+        "programador-oracle",
+        "programador-frontend",
+        "programador-power-automate"
+      ],
+      "a": [
+        "probador-funcional"
+      ],
+      "referencia": "T-\\d+",
+      "modo": "pruebas unitarias",
+      "max_rondas": 2,
+      "confirmar": false
     }
   },
   "comandos": {
@@ -833,19 +843,17 @@
       "\\b(rm|rmdir|rd|del|erase|unlink|shred)\\b",
       "(?i)\\bRemove-Item\\b",
       "-delete\\b",
-      "\\bgit\\s+(rm|clean)\\b",
       "\\bclean\\b",
       "\\bgit\\s+(reset|restore|checkout)\\b",
       "\\bgit\\s+branch\\s+-[dD]\\b",
       "\\bgit\\s+stash\\s+(drop|clear)\\b",
       "\\bdrop\\s+(user|table|tablespace|pluggable)\\b",
       "\\buninstall\\b",
-      "\\bformat\\s+[a-zA-Z]:",
-      "upload",
+      "\\bformat\\b(?!\\s+--check)",
       "\\b(flash|esptool|avrdude|dfu-util|openocd)\\b",
-      "\\b(deploy|publish|release)\\b",
+      "\\b(deploy|publish|release|monitor)\\b|upload",
       "\\bproject\\s+(deploy|release|stage|verify|export|import)\\b",
-      "\\blb\\s+(update|rollback|drop-all)\\b",
+      "\\blb\\s+(update|rollback|drop-all|changelog-sync|clear-checksums|generate|mark-next|execute-sql|tag|update-sql|update-to-tag)\\b",
       "\\bapex\\s+(import|export)\\b",
       "\\bsql\\b.*\\s@\\S",
       "\\bkubectl\\s+(apply|delete)\\b",
@@ -856,7 +864,17 @@
       "reabrir_circuito",
       "\\bliquibase\\b",
       "\\bflyway\\b",
-      "\\blb\\s+(changelog-sync|clear-checksums|generate|mark-next|execute-sql|tag|update-sql|update-to-tag|rollback)"
+      "\\binstall\\b",
+      "--fix",
+      "\\butplsql\\s+run\\b",
+      "(?i)\\bInvoke-Expression\\b|\\biex\\b",
+      "(^|[;&|]\\s*)(python3?|py|node|ruby|perl|php|deno|bun|pwsh|powershell|bash|sh|zsh|cmd)\\b.*\\s(-c|-e|-r|-p|-Command|-EncodedCommand|/c|--eval)(\\s|$)",
+      "\\b(npx|pnpx|bunx|uvx)\\b(?!\\s+--no-install)",
+      "\\b(pipx\\s+run|uv\\s+run)\\b",
+      "\\b(pip3?|pipx|uv|conda|poetry|gem|cargo|go|composer|apt(-get)?|yum|dnf|brew|choco|winget|scoop|pio|platformio|mvn|gradle|gradlew|mvnw)\\b.*\\b(add|get|require|update|upgrade|remove|dependency:get|--refresh-dependencies)\\b",
+      "\\b(npm|pnpm|yarn|bun)\\s+(i|ci|add|update|up|upgrade|remove|rm|dlx|exec|x|create|init|audit\\s+fix)\\b",
+      "\\b(urllib|requests|httpx|urlopen|socket|http\\.client|axios|fetch|git\\s+fetch)\\b",
+      "\\b(sqlplus|psql|mysql|sqlcmd|mongosh|redis-cli|alembic|knex|prisma\\s+migrate|rails\\s+db)\\b"
     ],
     "_liquibase": "Versionado del esquema (datos-versionado.instructions.md): toda orden de Liquibase o Flyway pregunta siempre (también validate, status y update-sql: conectan con la base), solo contra desarrollo; los cambios de datos van con la etiqueta migracion-datos y se autorizan cada vez. «drop-all» y «flyway clean» están prohibidos: si hace falta, los lanza el usuario fuera del agente."
   },
