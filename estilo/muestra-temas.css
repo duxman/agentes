@@ -1,0 +1,8 @@
+/* Lo propio de la página de muestra: va en su CSS, aparte del tema, y solo usa sus tokens. */
+
+/* Separa los grupos de componentes dentro de una sección */
+.muestra-bloque { margin-bottom: var(--cen-s6); }
+.muestra-bloque:last-child { margin-bottom: 0; }
+
+/* Los botones de ejemplo, en fila y sin pegarse al cambiar de línea */
+.muestra-fila { display: flex; flex-wrap: wrap; gap: var(--cen-s3); align-items: center; }

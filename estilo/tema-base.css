@@ -1,0 +1,158 @@
+/* ==========================================================================
+   Tema base: componentes comunes a los temas de color (claro y oscuro)
+   Mismas clases .cen-* que cencora-theme.css. Aquí no hay ningún color:
+   todos salen de los tokens que define el tema de color.
+   Uso (las dos hojas, en este orden):
+     <link rel="stylesheet" href="tema-base.css">
+     <link rel="stylesheet" href="tema-oceano.css">   (o bosque, atardecer, cereza, grafito)
+   Modo: sigue al sistema. Para fijarlo: <html data-theme="light"> o <html data-theme="dark">.
+   No se edita: lo propio de la aplicación va en un CSS aparte. Guía: TEMAS.md
+   ========================================================================== */
+
+:root {
+  /* --- Tipografía --- */
+  --cen-font: Arial, "Helvetica Neue", Helvetica, sans-serif;
+  --cen-fs-xs: 0.75rem;   /* 12 */
+  --cen-fs-sm: 0.875rem;  /* 14 */
+  --cen-fs-md: 1rem;      /* 16 */
+  --cen-fs-lg: 1.25rem;   /* 20 */
+  --cen-fs-xl: 1.75rem;   /* 28 */
+  --cen-fs-2xl: 2.25rem;  /* 36 */
+
+  /* --- Espaciado (escala de 4 px) --- */
+  --cen-s1: 4px;  --cen-s2: 8px;  --cen-s3: 12px; --cen-s4: 16px;
+  --cen-s5: 24px; --cen-s6: 32px; --cen-s7: 48px; --cen-s8: 64px;
+
+  /* --- Forma --- */
+  --cen-radius: 4px;
+  --cen-radius-lg: 8px;
+
+  /* --- Foco: anillo doble, visible sobre cualquier fondo del tema --- */
+  --cen-focus: 0 0 0 2px var(--cen-bg), 0 0 0 4px var(--cen-accent);
+
+  /* --- Nombres de cencora-theme.css, para que el código escrito con ellos sirva igual --- */
+  --cen-purple: var(--cen-primary);
+  --cen-purple-700: var(--cen-primary-hover);
+  --cen-purple-100: var(--cen-primary-soft);
+  --cen-cyan: var(--cen-accent);
+  --cen-cyan-700: var(--cen-accent-hover);
+}
+
+/* --- Base --- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { font-family: var(--cen-font); font-size: 16px; }
+
+body {
+  margin: 0;
+  font-family: var(--cen-font);
+  font-size: var(--cen-fs-md);
+  line-height: 1.5;
+  color: var(--cen-text);
+  background: var(--cen-bg);
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--cen-font);
+  font-weight: 400;
+  color: var(--cen-heading);
+  line-height: 1.2;
+  margin: 0 0 var(--cen-s4);
+}
+h1 { font-size: var(--cen-fs-2xl); }
+h2 { font-size: var(--cen-fs-xl); }
+h3 { font-size: var(--cen-fs-lg); font-weight: 700; }
+h4 { font-size: var(--cen-fs-md); font-weight: 700; }
+
+p { margin: 0 0 var(--cen-s4); }
+small, .cen-muted { font-size: var(--cen-fs-sm); color: var(--cen-gray); }
+
+a { color: var(--cen-link); text-decoration: underline; }
+a:hover { color: var(--cen-heading); }
+
+/* El contorno transparente mantiene el foco visible en el modo de contraste alto de Windows */
+:focus-visible { outline: 2px solid transparent; box-shadow: var(--cen-focus); border-radius: var(--cen-radius); }
+
+/* --- Estructura --- */
+.cen-container { max-width: 1200px; margin: 0 auto; padding: 0 var(--cen-s5); }
+.cen-section { padding: var(--cen-s7) 0; }
+.cen-section--alt { background: var(--cen-bg-alt); }
+.cen-grid { display: grid; gap: var(--cen-s5); grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+
+/* --- Cabecera y navegación --- */
+.cen-header {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--cen-s3);
+  padding: var(--cen-s3) var(--cen-s5);
+  background: var(--cen-header-bg); color: var(--cen-on-header);
+}
+.cen-header a { color: var(--cen-on-header); text-decoration: none; margin-left: var(--cen-s5); font-size: var(--cen-fs-sm); border-bottom: 2px solid transparent; }
+.cen-header a:hover, .cen-header a[aria-current="page"] { color: var(--cen-on-header); border-bottom-color: var(--cen-on-header); }
+.cen-logo { font-weight: 700; font-size: var(--cen-fs-lg); letter-spacing: 0.02em; color: var(--cen-on-header); }
+
+/* --- Portada --- */
+.cen-hero { background: var(--cen-grad-hero); color: var(--cen-on-header); padding: var(--cen-s8) 0; }
+.cen-hero h1, .cen-hero h2 { color: var(--cen-on-header); }
+
+/* --- Botones --- */
+.cen-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--cen-s2);
+  font: 700 var(--cen-fs-sm) var(--cen-font);
+  padding: var(--cen-s3) var(--cen-s5);
+  border: 2px solid var(--cen-primary); border-radius: var(--cen-radius);
+  background: var(--cen-primary); color: var(--cen-on-primary);
+  cursor: pointer; text-decoration: none;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.cen-btn:hover { background: var(--cen-primary-hover); border-color: var(--cen-primary-hover); color: var(--cen-on-primary); }
+.cen-btn--secondary { background: transparent; border-color: var(--cen-heading); color: var(--cen-heading); }
+.cen-btn--secondary:hover { background: var(--cen-primary-soft); border-color: var(--cen-heading); color: var(--cen-heading); }
+.cen-btn--accent { background: var(--cen-accent); border-color: var(--cen-accent); color: var(--cen-on-accent); }
+.cen-btn--accent:hover { background: var(--cen-accent-hover); border-color: var(--cen-accent-hover); color: var(--cen-on-accent); }
+.cen-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* --- Tarjetas --- */
+.cen-card {
+  background: var(--cen-surface); border: 1px solid var(--cen-gray-300);
+  border-top: 4px solid var(--cen-primary);
+  border-radius: var(--cen-radius-lg); padding: var(--cen-s5); box-shadow: var(--cen-shadow);
+}
+.cen-card--accent { border-top-color: var(--cen-accent); }
+.cen-card--highlight { background: var(--cen-primary); color: var(--cen-on-primary); border-color: var(--cen-primary); }
+.cen-card--highlight h3, .cen-card--highlight h4 { color: var(--cen-on-primary); }
+
+/* --- Formularios --- */
+.cen-field { display: flex; flex-direction: column; gap: var(--cen-s1); margin-bottom: var(--cen-s4); }
+.cen-label { font-size: var(--cen-fs-sm); font-weight: 700; color: var(--cen-heading); }
+.cen-input, .cen-select, .cen-textarea {
+  font: var(--cen-fs-md) var(--cen-font); color: var(--cen-text);
+  padding: var(--cen-s3); background: var(--cen-surface);
+  border: 1px solid var(--cen-gray); border-radius: var(--cen-radius);
+}
+.cen-input:focus, .cen-select:focus, .cen-textarea:focus { outline: 2px solid transparent; border-color: var(--cen-accent); box-shadow: var(--cen-focus); }
+.cen-input[aria-invalid="true"], .cen-select[aria-invalid="true"], .cen-textarea[aria-invalid="true"] { border-color: var(--cen-danger); }
+.cen-error { color: var(--cen-danger); font-size: var(--cen-fs-sm); }
+
+/* --- Tablas --- */
+.cen-table { width: 100%; border-collapse: collapse; font-size: var(--cen-fs-sm); }
+.cen-table th { background: var(--cen-header-bg); color: var(--cen-on-header); text-align: left; padding: var(--cen-s3) var(--cen-s4); font-weight: 700; }
+.cen-table td { padding: var(--cen-s3) var(--cen-s4); border-bottom: 1px solid var(--cen-gray-300); }
+.cen-table tbody tr:nth-child(even) { background: var(--cen-bg-alt); }
+.cen-table tbody tr:hover { background: var(--cen-primary-soft); }
+
+/* --- Insignias y avisos --- */
+.cen-badge { display: inline-block; padding: 2px var(--cen-s2); border-radius: 999px; font-size: var(--cen-fs-xs); font-weight: 700; background: var(--cen-primary-soft); color: var(--cen-heading); }
+.cen-badge--success { background: var(--cen-success-soft); color: var(--cen-success); }
+.cen-badge--warning { background: var(--cen-warning-soft); color: var(--cen-warning); }
+.cen-badge--danger  { background: var(--cen-danger-soft);  color: var(--cen-danger); }
+
+.cen-alert { padding: var(--cen-s4); border-radius: var(--cen-radius); border-left: 4px solid var(--cen-info); background: var(--cen-info-soft); color: var(--cen-text); }
+.cen-alert--success { border-left-color: var(--cen-success); background: var(--cen-success-soft); }
+.cen-alert--warning { border-left-color: var(--cen-warning); background: var(--cen-warning-soft); }
+.cen-alert--danger  { border-left-color: var(--cen-danger);  background: var(--cen-danger-soft); }
+
+/* --- Pie --- */
+.cen-footer { background: var(--cen-bg-alt); color: var(--cen-gray); font-size: var(--cen-fs-xs); padding: var(--cen-s5); border-top: 1px solid var(--cen-gray-300); }
+
+/* --- Movimiento y pantallas pequeñas --- */
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+@media (max-width: 640px) { h1 { font-size: var(--cen-fs-xl); } .cen-section { padding: var(--cen-s6) 0; } .cen-header a { margin-left: 0; margin-right: var(--cen-s4); } }

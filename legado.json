@@ -1,0 +1,721 @@
+{
+".agentes/estilo/CENCORA-STYLE-GUIDE.md": [
+"554616f9d4a7895a"
+],
+".agentes/estilo/cencora-apex.css": [
+"bcc0097a060a4984"
+],
+".agentes/estilo/cencora-bootstrap.css": [
+"9de7ac75a23ab08e"
+],
+".agentes/estilo/cencora-theme.css": [
+"18f6376badd5e5ff"
+],
+".claude/agents/analista-funcional.md": [
+"7f5d16cfdb3ddcf4",
+"8e88174cf7ea4957",
+"cdba72a55d5c4232"
+],
+".claude/agents/comite-presidente.md": [
+"4a84dc85a58b86f1",
+"d0c6aac795113550",
+"d68f8eeaad8e2d73"
+],
+".claude/agents/comite-voz.md": [
+"647645417ee3e490",
+"a9db86b03e27a483",
+"be15affe449673da"
+],
+".claude/agents/cuestionador-tecnico.md": [
+"64e04ca6b09101fb",
+"840a23c64b7f8c6d",
+"8b5e7776a802aab9",
+"8c5abbfb60140931",
+"ffd177afbcafcbc9"
+],
+".claude/agents/disenador-interfaz.md": [
+"cba6c48a3d00398f",
+"fbd6b3674553d165"
+],
+".claude/agents/documentador.md": [
+"245b72931f19051d",
+"f162ebf2f16fcca8"
+],
+".claude/agents/experto-bd.md": [
+"445661a7f5e5cb5d",
+"6dc0cbde18becaac",
+"718e4306867c2e89"
+],
+".claude/agents/express.md": [
+"d27bf2278639a7c5"
+],
+".claude/agents/faseador.md": [
+"c994e37906cd877a",
+"fb771ec3d6ffde73"
+],
+".claude/agents/ingeniero-diseno.md": [
+"162440e4ee1b2c5c",
+"74c15e61573a461c"
+],
+".claude/agents/ingeniero-inverso.md": [
+"219067c6c04101f4",
+"aedc7dbf8799d402",
+"c9d17c7c63a540c2"
+],
+".claude/agents/orquestador.md": [
+"965d20afc1123221",
+"d979ffdd06588903"
+],
+".claude/agents/probador-funcional.md": [
+"7503d56209b8eea9",
+"a77de7d237d524d1",
+"a77fdb66884ad984",
+"cc975cd4427f9d2a"
+],
+".claude/agents/programador-arduino.md": [
+"5ed7e8cd8b0384f9",
+"5f53489018da7e45"
+],
+".claude/agents/programador-frontend.md": [
+"0cfd010b2f88f275",
+"b5f72cc3991168cd"
+],
+".claude/agents/programador-java.md": [
+"a4f04ac789126749",
+"e07aa4e33bc27469"
+],
+".claude/agents/programador-ligero.md": [
+"34d15219b5078c6c"
+],
+".claude/agents/programador-oracle.md": [
+"0b9a8378bd2a8f0e",
+"4c331648b349006a"
+],
+".claude/agents/programador-power-automate.md": [
+"5a38d0666a9e3e72",
+"d87d9ea74a7bd298"
+],
+".claude/agents/programador-python.md": [
+"569ce6402988f4db",
+"7c8820043a41e474"
+],
+".claude/commands/directo-analista-funcional.md": [
+"12949c37d4420180"
+],
+".claude/commands/directo-documentador.md": [
+"9c34b7e1e1f91c19"
+],
+".claude/commands/directo-ingeniero-inverso.md": [
+"14a13833cbf203af"
+],
+".claude/commands/directo-programador-python.md": [
+"c96be954924bcd14"
+],
+".claude/commands/express.md": [
+"6804ec25ff786ecd"
+],
+".claude/commands/orquestador.md": [
+"8baefe7253444dd1",
+"b9e4ff4a1c17424e"
+],
+".claude/commands/poc.md": [
+"539dd91c147e5b97",
+"db4d81246d3d4c3e"
+],
+".claude/settings.json": [
+"1fce2ffedc47a70b",
+"cab75f1300276cc3",
+"eaaa3de5d0a4700b"
+],
+".claude/skills/agent-regression-evals/SKILL.md": [
+"fa7075051ff2b224"
+],
+".claude/skills/agent-regression-evals/assets/ci_eval_gate.example.yml": [
+"9f66fa0fe9da6043"
+],
+".claude/skills/agent-regression-evals/assets/eval_case_spec.example.json": [
+"c9a01c133b7eef5c"
+],
+".claude/skills/agent-regression-evals/assets/sample_baseline.jsonl": [
+"93d47360483d213e"
+],
+".claude/skills/agent-regression-evals/assets/sample_candidate.jsonl": [
+"c786f9e5de8b7859"
+],
+".claude/skills/agent-regression-evals/references/eval_statistics.md": [
+"b4f2319801a2d344"
+],
+".claude/skills/agent-regression-evals/references/flaky_cases_and_quarantine.md": [
+"657b8179550d6e5d"
+],
+".claude/skills/agent-regression-evals/references/trajectory_grading.md": [
+"0746fa6fdcf1ddeb"
+],
+".claude/skills/agent-regression-evals/scripts/flake_detector.py": [
+"45acebc266b9e34f"
+],
+".claude/skills/agent-regression-evals/scripts/regression_gate.py": [
+"2f395c293341267c"
+],
+".claude/skills/agent-regression-evals/scripts/trajectory_checker.py": [
+"3534137e307d964c"
+],
+".claude/skills/agent-run-forensics/SKILL.md": [
+"ca7ee92baccad378"
+],
+".claude/skills/agent-run-forensics/assets/claims_example.txt": [
+"4fd9a310b71522cf"
+],
+".claude/skills/agent-run-forensics/assets/forensic_answer_template.md": [
+"cf105febcedf9382"
+],
+".claude/skills/agent-run-forensics/references/claim_verification.md": [
+"d767f2fb15c9e3ca"
+],
+".claude/skills/agent-run-forensics/references/recorded_vs_inferred.md": [
+"59bb9cc44b0d2725"
+],
+".claude/skills/agent-run-forensics/references/trace_sources.md": [
+"4db32135622dcbd4"
+],
+".claude/skills/agent-run-forensics/scripts/claim_checker.py": [
+"55f51f2e42e59e4a"
+],
+".claude/skills/agent-run-forensics/scripts/trace_core.py": [
+"05a582f24d751460"
+],
+".claude/skills/agent-run-forensics/scripts/trace_finder.py": [
+"63c03f954be2df0c"
+],
+".claude/skills/agent-run-forensics/scripts/trace_timeline.py": [
+"97002f4ec637568a"
+],
+".claude/skills/caveman/LICENSE": [
+"2b8b815229aa8a61"
+],
+".claude/skills/caveman/NOTICE": [
+"3292928c06b6d5ba"
+],
+".claude/skills/caveman/SKILL.md": [
+"1b862c65fff4dfb7"
+],
+".github/agents/analista-funcional.agent.md": [
+"37e4adcfcaa9c5cf",
+"7370d392902b7d9e"
+],
+".github/agents/comite-presidente.agent.md": [
+"cc42ccef8bf7a3aa"
+],
+".github/agents/comite-voz.agent.md": [
+"8770af593d8ee42e"
+],
+".github/agents/cuestionador-tecnico.agent.md": [
+"7fdaa11a2936b466",
+"83e3ea1af03eb2e8",
+"fbe8ae1b91324eb6",
+"fcc893d7f3b2303c"
+],
+".github/agents/disenador-interfaz.agent.md": [
+"04172199ed8399b1",
+"fced32306c108f04"
+],
+".github/agents/documentador.agent.md": [
+"e5618ee946175f36"
+],
+".github/agents/experto-bd.agent.md": [
+"0f08662ed5842783",
+"115e2425b51bdd39",
+"db78e5a0518ac0e8"
+],
+".github/agents/faseador.agent.md": [
+"a445cf13b7503b32",
+"c74fa4a86b8cc5b0",
+"d1b6444ed1beb431",
+"f79f5617e9afb933"
+],
+".github/agents/ingeniero-diseno.agent.md": [
+"4d42ed092289dd17",
+"8e6adddc25c13176",
+"9a3e271c6bb4d955",
+"ad0edc34ec4536e5"
+],
+".github/agents/ingeniero-inverso.agent.md": [
+"13cff2c8163d0880"
+],
+".github/agents/orquestador.agent.md": [
+"0b70335b59819852",
+"3da3d7be438f8c6d",
+"b96d41e598e081d9",
+"c5111d1ada429ddd"
+],
+".github/agents/poc.agent.md": [
+"529916b90f9aeab6",
+"ac0089a86a1872c3",
+"da1c0a0983065ddd"
+],
+".github/agents/probador-funcional.agent.md": [
+"16f1a0749f4ecb83",
+"32eb5378a05d1628",
+"65e28443ce2bf8d8",
+"b730ef3e15907740",
+"ebfa54e39f3d6e6b",
+"fd4b92394817eed3"
+],
+".github/agents/programador-arduino.agent.md": [
+"2e7dbbb59568bf61",
+"cbfed6217b83e9c3"
+],
+".github/agents/programador-frontend.agent.md": [
+"0b262c1716c6504b",
+"26c6babb6d76fe4f",
+"69936aabf27aa2e5",
+"f29d09cf5b61554f"
+],
+".github/agents/programador-java.agent.md": [
+"995729021db1f3cb",
+"9abc51127749a0fe",
+"cac04b247c6915b3",
+"cc8a1bc202ef9a8f",
+"dde59d0f90329903"
+],
+".github/agents/programador-ligero.agent.md": [
+"3b5492ec062ba2c1",
+"530caf159666e6a9"
+],
+".github/agents/programador-oracle.agent.md": [
+"2bbfd2b0de6a7d66",
+"2dfcbc3bf8efb5f1",
+"5349640575e0b85c",
+"54d603654d321f88",
+"56e1d647b492d85b",
+"9cf8a326ab6c1afe",
+"b11690da646ff363",
+"b6299850660e453d"
+],
+".github/agents/programador-power-automate.agent.md": [
+"20acca7d91706f12",
+"aa816a91aa64d7fd",
+"aacda4a4160f155a",
+"de7e44906c64bf13"
+],
+".github/agents/programador-python.agent.md": [
+"078d06ab546f26df",
+"2499f0a289884a1e",
+"323245a273b59931",
+"982cb389b771b014",
+"e67e5c59a98b3586"
+],
+".github/hooks/guardia.json": [
+"de585a8f12f00b08"
+],
+".github/instructions/acceso-empresa.instructions.md": [
+"c9e61137e878c76e"
+],
+".github/instructions/analisis.instructions.md": [
+"abec6a66e0784110",
+"d4a1fcfbde7e4f30"
+],
+".github/instructions/arduino.instructions.md": [
+"296051fb73a2443d"
+],
+".github/instructions/arquitectura.instructions.md": [
+"e10515ef70e79f51",
+"f8e29a8ab679d96a"
+],
+".github/instructions/comite-decision.instructions.md": [
+"0a6fb575dffd16f4"
+],
+".github/instructions/contrato.instructions.md": [
+"10f70bfd89f7a9d9",
+"119e27e591ac3152",
+"fb462125270088d1"
+],
+".github/instructions/criterios-ingenieria.instructions.md": [
+"12d18bbab12b0617"
+],
+".github/instructions/datos-modelado.instructions.md": [
+"8b6201cba32ddfed",
+"c4569511ad1aabc8"
+],
+".github/instructions/datos-nosql.instructions.md": [
+"fd6d2005446ab8b9"
+],
+".github/instructions/datos-series-temporales.instructions.md": [
+"dfec9d23044b6ce6"
+],
+".github/instructions/datos-versionado.instructions.md": [
+"323fd5b1b625ed57",
+"c325e44c48573844",
+"dd223d4789d1558e"
+],
+".github/instructions/diseno-legacy.instructions.md": [
+"174709f71f5e8832"
+],
+".github/instructions/documentacion-codigo.instructions.md": [
+"4e2fc06be5e9673f"
+],
+".github/instructions/documentacion-proyecto.instructions.md": [
+"6ff50154db4244da"
+],
+".github/instructions/documentacion-usuario.instructions.md": [
+"3f8a9bc68ceb0937"
+],
+".github/instructions/frontend-seguridad.instructions.md": [
+"60697300dd765d76"
+],
+".github/instructions/frontend.instructions.md": [
+"38b055973c05e074"
+],
+".github/instructions/graphify.instructions.md": [
+"6935966717657683"
+],
+".github/instructions/interfaz-cencora.instructions.md": [
+"0360685ee9e17fe2",
+"f1db2e4408affe96"
+],
+".github/instructions/java-basico.instructions.md": [
+"e9488c42fea9fc07"
+],
+".github/instructions/java-junit.instructions.md": [
+"f3588d45d8342e77"
+],
+".github/instructions/java-logging.instructions.md": [
+"4b92ecc71a8a5d04"
+],
+".github/instructions/java-patrones.instructions.md": [
+"0b5cc5d9d7cfddb3"
+],
+".github/instructions/java-pruebas-externas.instructions.md": [
+"0324d446df47eeb2"
+],
+".github/instructions/java-pruebas.instructions.md": [
+"13ad98c43c828011"
+],
+".github/instructions/java-spring-data.instructions.md": [
+"e17d5e7ed2a17362",
+"e8a64138204134ae",
+"f3bbc0fa5e59c60b"
+],
+".github/instructions/java-spring.instructions.md": [
+"ff5ee596618c3fd1"
+],
+".github/instructions/java-version.instructions.md": [
+"0da4f861093da3f3"
+],
+".github/instructions/java.instructions.md": [
+"88c454c5e7a00511"
+],
+".github/instructions/modo-ligero.instructions.md": [
+"1714e75359c297a8",
+"3908fc4e018a4c8e"
+],
+".github/instructions/observabilidad.instructions.md": [
+"b4c5f63a82bd80de"
+],
+".github/instructions/oracle-apex.instructions.md": [
+"18e0dd42801bcf81",
+"1f99b15a08650c31",
+"4f5a04c007040a2b",
+"553bf650d506d74a"
+],
+".github/instructions/oracle-ords.instructions.md": [
+"1f72556330adf31e"
+],
+".github/instructions/oracle-plsql.instructions.md": [
+"ef25b547aa967c37"
+],
+".github/instructions/oracle-proyecto.instructions.md": [
+"720028b1383766ca",
+"9670ab5b1a969973",
+"f7d54ef9ade9150e"
+],
+".github/instructions/oracle-pruebas.instructions.md": [
+"8100ef226e1ee19d"
+],
+".github/instructions/oracle.instructions.md": [
+"0a5f76e288c1e9eb",
+"6dfaa7c7cc2cb078",
+"7f09b863dc088c85"
+],
+".github/instructions/orquestacion.instructions.md": [
+"00bcf60bd11e3b51",
+"43fa17a2f9fc5cfa",
+"631863346acdb2b1",
+"e9bcd38afb20f145",
+"f2bffe47448ef4ad"
+],
+".github/instructions/poc.instructions.md": [
+"301b410a7a976e6d",
+"48f3d2aa9f697257",
+"847322d37c773c42",
+"8a4112bd51d05b4e",
+"bad89b4fcb482ef1",
+"bfa95ad7e8e2c0a7"
+],
+".github/instructions/power-automate.instructions.md": [
+"0cddb361d38858a4"
+],
+".github/instructions/proceso-comun.instructions.md": [
+"01c0ac3455b4a874",
+"6599eed95303e2a9",
+"fdb4deeb4e8acdc9"
+],
+".github/instructions/pruebas-funcionales.instructions.md": [
+"01a28d95d5540075",
+"e5e5adf7c1d77550"
+],
+".github/instructions/python-basico.instructions.md": [
+"8e112c5d5676a631"
+],
+".github/instructions/python-logging.instructions.md": [
+"03c883aca50034fc"
+],
+".github/instructions/python-patrones.instructions.md": [
+"7e0bca188a0a4792"
+],
+".github/instructions/python-proyecto.instructions.md": [
+"788a3872ba252631"
+],
+".github/instructions/python-pruebas.instructions.md": [
+"c245079131171e89"
+],
+".github/instructions/python-seguridad.instructions.md": [
+"19fec3aea3618811"
+],
+".github/instructions/python-tipado.instructions.md": [
+"21896939403ba593"
+],
+".github/instructions/python-version.instructions.md": [
+"affc8d4c4656edde"
+],
+".github/instructions/python.instructions.md": [
+"c01b8384fc329c68"
+],
+".github/instructions/seguridad-minimos.instructions.md": [
+"27bc60ca43a42163",
+"2ab0126397658189",
+"48444f898b3730ba"
+],
+".github/instructions/tareas.instructions.md": [
+"901d4bc2ad1281fb"
+],
+".github/prompts/orquestador.prompt.md": [
+"85273388f1a44c73"
+],
+".github/prompts/poc.prompt.md": [
+"4f7c62f4fcd5ddbb"
+],
+"CLAUDE.md": [
+"1ace7cc3d510c1db",
+"217e8f17080fcf02",
+"4293bd2ab058a3f2",
+"630de1839026f1cd",
+"7bece959fec0f238",
+"860426382b382ecf",
+"8f5e0a1e656a01bd",
+"fe3359b656894bd8"
+],
+"tools/ahora.py": [
+"421a44aba0e5270a"
+],
+"tools/apex_empaquetar.py": [
+"656d137e63d0c72a"
+],
+"tools/apex_validar.py": [
+"2856f89bd898f04b",
+"289ea34b3bbbf5f5",
+"cb5bc42b2a46c285"
+],
+"tools/aplicar_politica.py": [
+"0e1f23495ec34b9a",
+"30d728ced6cf2762",
+"9d2f1e15107b0fbc",
+"a7f15e5031998b1e",
+"ca59b09e333c4014",
+"d62f54d290c20e27",
+"da3932561ed372f2"
+],
+"tools/arnes_pruebas.py": [
+"097f8ac1c6b75b92",
+"ed630cde508b6a1e"
+],
+"tools/autorizar_tareas.py": [
+"17109bd7d2249e8a"
+],
+"tools/check_acta.py": [
+"b88eafd43e4af8f1"
+],
+"tools/check_analisis.py": [
+"e97cb46e72b9867c",
+"ef431241d5611616"
+],
+"tools/check_arquitectura.py": [
+"1a45eec667b82aa2",
+"e61ee868a4331007"
+],
+"tools/check_cabecera.py": [
+"a47b62eaf581f8df",
+"a4896dfd4ad8a858"
+],
+"tools/check_comite.py": [
+"1f1b48fd0207da91"
+],
+"tools/check_diseno.py": [
+"d6c805574e757aa3"
+],
+"tools/check_documentacion_codigo.py": [
+"21f6aa8fac6d5761",
+"2f4abfc36445f49e"
+],
+"tools/check_documento.py": [
+"60216676b636cbbe"
+],
+"tools/check_estilo.py": [
+"51fa143edf95c885",
+"5418fb6c685fd985",
+"f458b55f30125df9"
+],
+"tools/check_flujo.py": [
+"45fbc156b9bf3bc9"
+],
+"tools/check_frontend.py": [
+"0ffdcaa8b057d6d2"
+],
+"tools/check_manual.py": [
+"ca150aa0cdb4963f"
+],
+"tools/check_modelo_datos.py": [
+"1a6275d03c92ac18",
+"5619d52cce84a80a",
+"a13aa39f7b28b991"
+],
+"tools/check_plan_pruebas.py": [
+"d75078ac6dacebff"
+],
+"tools/check_poc.py": [
+"0e908b396d08572f",
+"225763a8678817d4",
+"6a8d7dfe41595643"
+],
+"tools/check_seguridad_codigo.py": [
+"54d5376e3cec5183",
+"6c357275c4ae4087"
+],
+"tools/check_tareas.py": [
+"089e0cd1ea4f08a1",
+"592e089dbc17e61d"
+],
+"tools/check_umbral_comite.py": [
+"9aa62629550da62b"
+],
+"tools/contratos.py": [
+"99cf653cff5717cc",
+"e38880b27d8f8a21"
+],
+"tools/decision_auto.py": [
+"b0fc8564394a7dfc"
+],
+"tools/descubrir_herramientas.py": [
+"dfa2f0c02ca65eb3"
+],
+"tools/estado.py": [
+"4c9ea3497fa4abe9",
+"7d528261ff98c98a"
+],
+"tools/express.py": [
+"2b4d8336702cdbed",
+"8de9483816a15d08"
+],
+"tools/gestor_tareas.py": [
+"604f054f8bf8676d",
+"ab167023a647f127"
+],
+"tools/guardia.py": [
+"1519ab5cea789558",
+"afddf915b8dd0f51",
+"b1783ab796051bbb",
+"ba16a91f488238c3",
+"d1bee9fe245cfbee"
+],
+"tools/historial.py": [
+"7ea45502093b90cc",
+"b62fd84c964354de",
+"f21dee960849f1a0"
+],
+"tools/instalar_agentes.py": [
+"29fa706fac811b40",
+"48e628cd29d3d156",
+"aceee333966a4d3b",
+"dd0e912431171b49",
+"e48bdd02af51b100",
+"e7be85f8ae56911d"
+],
+"tools/linea_base.py": [
+"616e278d14656494",
+"d8ffa4c5401a3c74"
+],
+"tools/medir_hooks.py": [
+"66ba94582414f985",
+"abfbb46c86928f8e"
+],
+"tools/medir_tokens.py": [
+"4268aa7299e7955e",
+"7ae8dd14ad3a16fa"
+],
+"tools/modo.py": [
+"16be4c443c42cafc",
+"d4466ab6eb551112"
+],
+"tools/reabrir_circuito.py": [
+"854f5616f0b84a64",
+"ebba600c9d5250e7"
+],
+"tools/revisar_paquete.py": [
+"1e7592b6f9a11fc9",
+"615efd4425714ee5",
+"62f5d8eb0eefa112",
+"7cadd4c1c10e3880",
+"8186354c3e7ba101",
+"95cd2f232ce4bab8",
+"993dfb6a13ff9a3f",
+"bb2c3e87954a86a2",
+"c5c3a457223660d4",
+"e88950f41ace017f",
+"efdb10b2a114ce86",
+"f6d3251f5ad2cfdc"
+],
+"tools/sync_claude_skill.py": [
+"cf523020d62e8049"
+],
+"tools/tdd.py": [
+"360cce43da927437",
+"83f772972b429d1d"
+],
+"tools/test_express.py": [
+"65b16236f84a14f6",
+"e10504613f459445"
+],
+"tools/test_guardia.py": [
+"002a6e8a4ca83c7e",
+"097faf86502a0c44",
+"11115c4becf5c66b",
+"6073ba87beb215b9",
+"6cf9116922b293d0",
+"899b0c69ef83ed27",
+"9aba478e4f5e91e3",
+"a56c75d6d132953a",
+"c4c6a6ebba90080a",
+"fab580886f59be37"
+],
+"tools/valores_hostiles.py": [
+"dab48f375244ec0f"
+],
+"tools/verificar_vscode.py": [
+"1b105b6d711d5707",
+"7d454ca046b08093",
+"bfbf5b3ef8498d9c"
+],
+"tools/version.py": [
+"92f62c761553e896"
+]
+}

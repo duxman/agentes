@@ -1,0 +1,109 @@
+/* ==========================================================================
+   Tema Grafito: gris neutro con acento verde azulado. Claro y oscuro.
+   Solo define colores; los componentes están en tema-base.css. Uso:
+     <link rel="stylesheet" href="tema-base.css">
+     <link rel="stylesheet" href="tema-grafito.css">
+   Modo: sigue al sistema. Para fijarlo: <html data-theme="light"> o <html data-theme="dark">.
+   No se edita. Los dos bloques del modo oscuro tienen que ser iguales. Guía: TEMAS.md
+   ========================================================================== */
+
+/* --- Claro --- */
+:root {
+  color-scheme: light;
+  --cen-primary: #27272a;            /* botón primario, borde de tarjeta, bloque destacado */
+  --cen-primary-hover: #18181b;      /* al pasar o pulsar */
+  --cen-primary-soft: #e4e4e7;       /* fondo suave: fila al pasar, insignia, botón secundario al pasar */
+  --cen-on-primary: #ffffff;         /* texto sobre primary */
+  --cen-heading: #18181b;            /* títulos, etiquetas, botón secundario */
+  --cen-accent: #0f766e;             /* foco, botón de acento, variante de tarjeta */
+  --cen-accent-hover: #115e59;
+  --cen-on-accent: #ffffff;          /* texto sobre accent */
+  --cen-header-bg: #18181b;          /* cabecera y cabecera de tabla */
+  --cen-on-header: #ffffff;          /* texto sobre header-bg y sobre la portada */
+  --cen-link: #0f766e;               /* enlaces */
+  --cen-text: #27272a;               /* cuerpo */
+  --cen-gray: #52525b;               /* texto secundario, borde de campos */
+  --cen-gray-300: #d4d4d8;           /* bordes */
+  --cen-bg: #ffffff;                 /* fondo de página */
+  --cen-bg-alt: #f4f4f5;             /* secciones alternas, filas pares, pie */
+  --cen-surface: #ffffff;            /* tarjetas y campos */
+  --cen-success: #166534;            /* éxito (texto y borde) */
+  --cen-success-soft: #dcfce7;       /* fondo de éxito */
+  --cen-warning: #92400e;            /* aviso */
+  --cen-warning-soft: #fef3c7;       /* fondo de aviso */
+  --cen-danger: #b91c1c;             /* error */
+  --cen-danger-soft: #fee2e2;        /* fondo de error */
+  --cen-info: #0369a1;               /* información */
+  --cen-info-soft: #e0f2fe;          /* fondo de información */
+  --cen-shadow: 0 1px 3px rgba(24, 24, 27, 0.12);
+  --cen-shadow-lg: 0 6px 20px rgba(24, 24, 27, 0.16);
+  --cen-grad-hero: linear-gradient(135deg, #18181b 0%, #3f3f46 60%, #0f766e 130%);
+}
+
+/* --- Oscuro: lo pide el sistema y la página no ha fijado el claro --- */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --cen-primary: #e4e4e7;
+    --cen-primary-hover: #fafafa;
+    --cen-primary-soft: #2e2e33;
+    --cen-on-primary: #18181b;
+    --cen-heading: #f4f4f5;
+    --cen-accent: #2dd4bf;
+    --cen-accent-hover: #5eead4;
+    --cen-on-accent: #042f2e;
+    --cen-header-bg: #27272a;
+    --cen-on-header: #fafafa;
+    --cen-link: #5eead4;
+    --cen-text: #e4e4e7;
+    --cen-gray: #a1a1aa;
+    --cen-gray-300: #3f3f46;
+    --cen-bg: #111113;
+    --cen-bg-alt: #18181b;
+    --cen-surface: #212124;
+    --cen-success: #4ade80;
+    --cen-success-soft: #0f2e1c;
+    --cen-warning: #fbbf24;
+    --cen-warning-soft: #3a2a08;
+    --cen-danger: #f87171;
+    --cen-danger-soft: #3b1414;
+    --cen-info: #38bdf8;
+    --cen-info-soft: #0c2d48;
+    --cen-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+    --cen-shadow-lg: 0 6px 20px rgba(0, 0, 0, 0.6);
+    --cen-grad-hero: linear-gradient(135deg, #09090b 0%, #27272a 60%, #115e59 130%);
+  }
+}
+
+/* --- Oscuro: lo fija la página --- */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --cen-primary: #e4e4e7;
+  --cen-primary-hover: #fafafa;
+  --cen-primary-soft: #2e2e33;
+  --cen-on-primary: #18181b;
+  --cen-heading: #f4f4f5;
+  --cen-accent: #2dd4bf;
+  --cen-accent-hover: #5eead4;
+  --cen-on-accent: #042f2e;
+  --cen-header-bg: #27272a;
+  --cen-on-header: #fafafa;
+  --cen-link: #5eead4;
+  --cen-text: #e4e4e7;
+  --cen-gray: #a1a1aa;
+  --cen-gray-300: #3f3f46;
+  --cen-bg: #111113;
+  --cen-bg-alt: #18181b;
+  --cen-surface: #212124;
+  --cen-success: #4ade80;
+  --cen-success-soft: #0f2e1c;
+  --cen-warning: #fbbf24;
+  --cen-warning-soft: #3a2a08;
+  --cen-danger: #f87171;
+  --cen-danger-soft: #3b1414;
+  --cen-info: #38bdf8;
+  --cen-info-soft: #0c2d48;
+  --cen-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+  --cen-shadow-lg: 0 6px 20px rgba(0, 0, 0, 0.6);
+  --cen-grad-hero: linear-gradient(135deg, #09090b 0%, #27272a 60%, #115e59 130%);
+}

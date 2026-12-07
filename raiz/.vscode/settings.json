@@ -1,7 +1,0 @@
-{
-  "chat.editor.localAgent.enabled": true,
-  "chat.defaultToCopilotHarness": false,
-  "chat.editor.preferCopilotHarness": false,
-  "chat.useHooks": true,
-  "chat.subagents.allowInvocationsFromSubagents": true
-}

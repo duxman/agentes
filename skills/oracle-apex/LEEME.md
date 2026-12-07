@@ -12,17 +12,16 @@ Copia sin cambios de la carpeta `apex/` del repositorio público de Oracle **git
 
 ## Qué hay
 
-- `apex/SKILL.md` y `apex/apexlang-router/`: eligen la versión por `mmdVersion` de `.apex/apexlang.json`. En este equipo, si no se sabe, manda **26.1** (`oracle-apex.instructions.md`), no la 26.2 que propone el router.
+- `apex/SKILL.md` y `apex/apexlang-router/`: eligen la versión por `mmdVersion` de `.apex/apexlang.json`. En este equipo, si no se sabe, manda **26.1**, no la 26.2 que propone el router.
 - `apex/apexlang-26-1-inventory/` y `apex/apexlang-26-2-inventory/`: cada componente de APEXlang con sus propiedades y valores válidos.
 - `apex/apexlang-26-1-example-applications/` y `apex/apexlang-26-2-example-applications/`: aplicaciones completas de ejemplo en `.apx`.
-- `apex/apexlang-compile/` y `apex/apexlang-deploy/`: sus scripts son de **bash** y no funcionan con `cmd`. En Windows se valida con `py -3 tools/apex_validar.py apex/<alias>`; importar es desplegar y se pregunta siempre.
+- `apex/apexlang-compile/` y `apex/apexlang-deploy/`: sus scripts son de **bash** y no funcionan con `cmd`. En Windows se valida con `apex validate` de SQLcl; importar es desplegar.
 
 ## Cómo se instala
 
-`py -3 tools\instalar_agentes.py "<proyecto>" --claude --vscode --oracle` copia `apex/` a `.claude/skills/apex/` del proyecto. Esa carpeta la leen Claude Code y GitHub Copilot en VS Code. No se usa `skills sync` de SQLcl: así todos los equipos tienen la misma versión, la del paquete.
+Copia `apex/` a `.claude/skills/apex/` del proyecto.
 
 ## Cómo se actualiza
 
-1. Clonar o descargar `github.com/oracle/skills` y sustituir `skills/oracle-apex/apex/` por su carpeta `apex/` **sin editarla** (mantener `LICENSE.txt`).
+1. Sustituir `skills/oracle-apex/apex/` por la carpeta `apex/` de `github.com/oracle/skills` **sin editarla** (mantener `LICENSE.txt`).
 2. Apuntar aquí el commit y la fecha nuevos.
-3. Pasar `py -3 tools\revisar_paquete.py` y reinstalar en los proyectos con `--oracle --forzar`.

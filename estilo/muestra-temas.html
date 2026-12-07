@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Muestra de los temas de color</title>
+  <!-- Los componentes, y después el tema de color. muestra-temas.js cambia el segundo. -->
+  <link rel="stylesheet" href="tema-base.css">
+  <link rel="stylesheet" href="tema-oceano.css" id="tema-color">
+  <link rel="stylesheet" href="muestra-temas.css">
+  <script src="muestra-temas.js" defer></script>
+</head>
+<body>
+  <header class="cen-header">
+    <span class="cen-logo">Muestra de temas</span>
+    <nav aria-label="Secciones">
+      <a href="#elegir" aria-current="page">Elegir</a>
+      <a href="#componentes">Componentes</a>
+      <a href="#formulario">Formulario</a>
+      <a href="#tabla">Tabla</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Portada: degradado del tema con el texto de la cabecera -->
+    <section class="cen-hero">
+      <div class="cen-container">
+        <h1>Tema <span id="nombre-tema">Océano</span></h1>
+        <p>Cinco temas de color, cada uno con modo claro y oscuro. Las clases son las mismas en todos: solo cambia la hoja de colores.</p>
+      </div>
+    </section>
+
+    <!-- Selector de tema y de modo -->
+    <section class="cen-section cen-section--alt" id="elegir">
+      <div class="cen-container">
+        <h2>Elegir tema y modo</h2>
+        <form class="cen-grid">
+          <div class="cen-field">
+            <label class="cen-label" for="elegir-tema">Tema de color</label>
+            <select class="cen-select" id="elegir-tema" name="tema">
+              <option value="oceano">Océano: azul con acento turquesa</option>
+              <option value="bosque">Bosque: verde con acento ámbar</option>
+              <option value="atardecer">Atardecer: naranja con acento índigo</option>
+              <option value="cereza">Cereza: frambuesa con acento violeta</option>
+              <option value="grafito">Grafito: gris neutro con acento verde azulado</option>
+            </select>
+          </div>
+          <div class="cen-field">
+            <label class="cen-label" for="elegir-modo">Modo</label>
+            <select class="cen-select" id="elegir-modo" name="modo">
+              <option value="sistema">El del sistema</option>
+              <option value="light">Claro</option>
+              <option value="dark">Oscuro</option>
+            </select>
+          </div>
+        </form>
+        <p class="cen-muted">Hoja cargada: <code id="archivo-tema">tema-oceano.css</code>, después de <code>tema-base.css</code>. También se elige en la dirección: <code>muestra-temas.html?tema=bosque&amp;modo=dark</code>.</p>
+      </div>
+    </section>
+
+    <!-- Tarjetas, botones, insignias y avisos -->
+    <section class="cen-section" id="componentes">
+      <div class="cen-container">
+        <h2>Componentes</h2>
+        <div class="cen-grid muestra-bloque">
+          <article class="cen-card">
+            <h3>Tarjeta</h3>
+            <p>Texto de cuerpo sobre la superficie del tema, con un <a href="#tabla">enlace de ejemplo</a>.</p>
+            <p class="cen-muted">Texto secundario, para ayudas y metadatos.</p>
+            <button type="button" class="cen-btn">Guardar</button>
+          </article>
+          <article class="cen-card cen-card--accent">
+            <h3>Tarjeta de acento</h3>
+            <p>El borde superior usa el color de acento, igual que el foco y este botón.</p>
+            <button type="button" class="cen-btn cen-btn--accent">Acción de acento</button>
+          </article>
+          <article class="cen-card cen-card--highlight">
+            <h3>Bloque destacado</h3>
+            <p>Fondo del color primario para una llamada que no debe pasar inadvertida.</p>
+          </article>
+        </div>
+
+        <h3>Botones</h3>
+        <p class="muestra-fila muestra-bloque">
+          <button type="button" class="cen-btn cen-btn--secondary">Secundario</button>
+          <button type="button" class="cen-btn cen-btn--accent">Acento</button>
+          <button type="button" class="cen-btn cen-btn--secondary" disabled>Desactivado</button>
+        </p>
+
+        <h3>Insignias</h3>
+        <p class="muestra-fila muestra-bloque">
+          <span class="cen-badge">Borrador</span>
+          <span class="cen-badge cen-badge--success">Aprobado</span>
+          <span class="cen-badge cen-badge--warning">Pendiente</span>
+          <span class="cen-badge cen-badge--danger">Rechazado</span>
+        </p>
+
+        <h3>Avisos</h3>
+        <div class="cen-grid">
+          <div class="cen-alert" role="status">Información: el pedido se revisará mañana.</div>
+          <div class="cen-alert cen-alert--success" role="status">Correcto: el pedido se ha guardado.</div>
+          <div class="cen-alert cen-alert--warning" role="status">Atención: faltan dos líneas por confirmar.</div>
+          <div class="cen-alert cen-alert--danger" role="alert">Error: no se ha podido guardar el pedido.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Campos, con uno en error -->
+    <section class="cen-section cen-section--alt" id="formulario">
+      <div class="cen-container">
+        <h2>Formulario</h2>
+        <form class="cen-grid">
+          <div class="cen-field">
+            <label class="cen-label" for="cliente">Cliente</label>
+            <input class="cen-input" id="cliente" name="cliente" type="text" value="Cliente Uno" autocomplete="off">
+          </div>
+          <div class="cen-field">
+            <label class="cen-label" for="correo">Correo de contacto</label>
+            <input class="cen-input" id="correo" name="correo" type="email" value="contacto@" aria-invalid="true" aria-describedby="correo-error" autocomplete="off">
+            <span class="cen-error" id="correo-error">Escribe una dirección completa, por ejemplo nombre@empresa.com.</span>
+          </div>
+          <div class="cen-field">
+            <label class="cen-label" for="notas">Notas</label>
+            <textarea class="cen-textarea" id="notas" name="notas" rows="3">Entregar por la mañana.</textarea>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Tabla con filas alternas -->
+    <section class="cen-section" id="tabla">
+      <div class="cen-container">
+        <h2>Tabla</h2>
+        <table class="cen-table">
+          <thead>
+            <tr><th scope="col">Pedido</th><th scope="col">Cliente</th><th scope="col">Estado</th><th scope="col">Importe</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>1001</td><td>Cliente Uno</td><td><span class="cen-badge cen-badge--success">Aprobado</span></td><td>1.250,00</td></tr>
+            <tr><td>1002</td><td>Cliente Dos</td><td><span class="cen-badge cen-badge--warning">Pendiente</span></td><td>830,50</td></tr>
+            <tr><td>1003</td><td>Cliente Tres</td><td><span class="cen-badge cen-badge--danger">Rechazado</span></td><td>96,00</td></tr>
+            <tr><td>1004</td><td>Cliente Cuatro</td><td><span class="cen-badge">Borrador</span></td><td>2.410,75</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="cen-footer">Página de muestra. Datos ficticios.</footer>
+</body>
+</html>
