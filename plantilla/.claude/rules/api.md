@@ -83,14 +83,14 @@ MCP (*Model Context Protocol*) es el estándar con el que un agente de IA usa he
 
 El objetivo, dicho por el usuario el 2026-12-07, es **un MCP interno**: un servidor MCP nuestro, dentro de la empresa, por el que los agentes usan lo que construimos. Por eso toda API se deja preparada.
 
-**Cómo se monta está por decidir:** si es uno central para todas las API o uno por proyecto, con qué tecnología, dónde corre y cómo se autentica. Mientras no esté escrito en el `CLAUDE.md` del proyecto o en su arquitectura, nadie monta uno por su cuenta: es una pregunta para el usuario. Cada proyecto deja hecho lo que no depende de eso: la API preparada y, en «Interfaces y contratos», qué operaciones se ofrecen.
+**Cómo se monta** (decidido por el usuario el 2026-12-12): **uno central**, por HTTP, que agrupa las API de la empresa (OpenAPI de SAP APIM, API sin especificación y ORDS), en **Python o Java**, y de **solo lectura** al principio. Llama a las API con una **credencial técnica** y usa la **identidad del usuario** (token de Entra ID) para autorizar: qué clientes y secciones ve, según las tablas internas de permisos. Cómo se construye está en la skill `mcp-gateway-corporativo`. Dónde corre y la tecnología concreta de cada despliegue siguen siendo una pregunta para el usuario mientras no estén escritas en el `CLAUDE.md` o la arquitectura de ese proyecto. Aparte del central, nadie monta uno por su cuenta: un proyecto ofrece sus API a través del central. Cada proyecto deja hecho lo que no depende de eso: la API preparada y, en «Interfaces y contratos», qué operaciones se ofrecen.
 
 Se monte como se monte, cumple esto:
 
 - **Es interno:** se llega a él solo desde dentro de la empresa. No se publica en internet ni se apoya en un servicio de terceros.
-- **Es una capa fina sobre el mismo servicio,** sin reglas propias. Cada herramienta es una operación del contrato, con su mismo nombre.
+- **Es una capa fina sobre el mismo servicio,** sin reglas de negocio propias: solo autoriza, limita el tamaño y limpia la respuesta. Cada herramienta es una operación del contrato, con su mismo nombre.
 - **Se elige qué se ofrece.** Las lecturas, por defecto. Lo que escribe, borra o cuesta dinero, solo con decisión escrita y marcado como tal.
-- **Con la identidad y los permisos de quien usa el agente,** nunca con un usuario de servicio que lo ve todo. Por HTTP, el token va en `Authorization: Bearer` y tiene que estar emitido para ese servidor: no se acepta ni se reenvía el de otro.
+- **Con los permisos de quien usa el agente.** El servidor llama a las API con una credencial técnica, pero cada llamada se autoriza con la identidad del usuario: antes de llamar comprueba que puede ver el cliente o la sección pedidos, y después filtra lo que no puede ver. Como la credencial técnica lo ve todo, se deniega por defecto: una herramienta sin regla de autorización no se ofrece. (Sustituye, el 2026-12-12, a «nunca con un usuario de servicio que lo ve todo».) Por HTTP, el token del usuario va en `Authorization: Bearer` y tiene que estar emitido para ese servidor: no se acepta el de otro ni se reenvía a las API.
 - **El error de una herramienta va en su resultado** (`isError`), con un texto que dice qué corregir.
 - **Transporte:** los de la especificación, `stdio` (el agente lo lanza en el mismo equipo) o HTTP. Cuál, y la versión del SDK, los propone el arquitecto con su fuente oficial; nunca de memoria.
 - **Se prueba y se documenta como el resto,** y lo que un agente hace por él queda en el registro, con su traza.
