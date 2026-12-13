@@ -1,0 +1,53 @@
+# Catálogo de API del gateway MCP. Una entrada por API.
+# Nunca pongas secretos aquí: solo referencias a variables de entorno o al almacén de secretos.
+
+gateway:
+  claim_usuario: oid                # claim del token Entra ID que casa con las tablas de permisos
+  permisos_ttl_segundos: 300
+  max_filas_por_defecto: 50
+  max_filas: 500
+  cabeceras_reenviadas: [x-correlation-id]
+
+apis:
+  - prefijo: pedidos
+    nombre: Pedidos de venta
+    origen: openapi                 # openapi | manual | ords
+    spec: specs/pedidos.json        # descargada de SAP APIM
+    base_url_env: APIM_BASE_URL
+    credencial:
+      tipo: client_credentials      # client_credentials | api_key
+      client_id_env: APIM_CLIENT_ID
+      client_secret_env: APIM_CLIENT_SECRET
+      scope_env: APIM_SCOPE
+      cabecera_suscripcion_env: APIM_SUBSCRIPTION_KEY   # opcional
+    operaciones:                    # lista blanca de operationId (solo consultas)
+      - getSalesOrders
+      - getSalesOrderById
+    renombrados:                    # solo si el operationId no sirve (API de terceros); las propias no se renombran
+      getSalesOrders: listarPedidos
+      getSalesOrderById: obtenerPedido
+    autorizacion:
+      modo: por_cliente             # por_cliente | sin_filtro
+      parametro: customerId         # parámetro de entrada que identifica al cliente
+      campo_respuesta: customerId   # campo de cada registro para filtrar la respuesta
+
+  - prefijo: clientes
+    nombre: Maestro de clientes
+    origen: manual
+    base_url_env: APIM_BASE_URL
+    credencial: { tipo: client_credentials, client_id_env: APIM_CLIENT_ID, client_secret_env: APIM_CLIENT_SECRET, scope_env: APIM_SCOPE }
+    autorizacion:
+      modo: por_cliente
+      parametro: codigo_cliente
+      campo_respuesta: codigo_cliente
+
+  - prefijo: almacen
+    nombre: Stock de almacén (ORDS)
+    origen: ords
+    spec: https://ords.interno/ords/almacen/open-api-catalog/stock/   # si vuestra instancia lo publica
+    base_url_env: ORDS_ALMACEN_URL
+    credencial: { tipo: client_credentials, client_id_env: ORDS_CLIENT_ID, client_secret_env: ORDS_CLIENT_SECRET }
+    operaciones: [getStockByArticle]
+    autorizacion:
+      modo: sin_filtro
+      justificacion: El stock por artículo no contiene datos de clientes.
