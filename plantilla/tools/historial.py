@@ -43,7 +43,7 @@ NOMBRES = {
     "disenador-grafico": "Diseñador gráfico", "programador-java": "Programador Java", "programador-oracle": "Programador Oracle",
     "programador-frontend": "Programador frontend", "programador-arduino": "Programador de firmware",
     "programador-power-automate": "Programador Power Automate", "programador-salesforce": "Programador Salesforce",
-    "programador-c": "Programador de C heredado",
+    "programador-c": "Programador de C heredado", "programador-perl": "Programador Perl", "programador-php": "Programador PHP y MySQL",
 }
 EVENTOS_ARNES = {"bloquear": "bloqueó", "entrega rechazada": "rechazó una entrega", "circuito cortado": "cortó el circuito",
                  "aviso contrato": "avisó del contrato", "circuito reabierto": "reabrió el circuito"}

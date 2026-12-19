@@ -10,6 +10,7 @@ El `revisor` la hace **siempre**, en cada revisión, también cuando el cambio n
 | CISA KEV | Si el CVE **se está explotando** de verdad. Lo más urgente. | La misma herramienta. |
 | EPSS (FIRST) | Probabilidad de que se explote. | La misma herramienta. |
 | NVD (nvd.nist.gov) y cve.org | El detalle de un CVE concreto, su puntuación CVSS y sus referencias. | `WebFetch`, solo para los que salen en el informe. |
+| `cpanfile` (Perl) | La herramienta **no lo lee** (OSV no lo cubre): comprobación manual en NVD, perl.org y las páginas de cada módulo en MetaCPAN. Se dice como «comprobación manual». | `WebSearch` y `WebFetch`. |
 | Avisos del fabricante | Lo que no es una librería: la versión de Python, Java, Node, Spring, Oracle (parches trimestrales de base de datos, ORDS y APEX), Salesforce o el firmware y su SDK. | `WebSearch` con el nombre y la versión exactos, y se abre la página del fabricante. |
 
 La herramienta solo lee versiones **exactas** (archivos de bloqueo, `requirements.txt` con `==`, `pom.xml` y `build.gradle` con versión escrita). Lo que no la tiene sale como «no comprobable», y eso **no es limpio**: se pide el árbol real (`mvn dependency:tree`, `npm ls`, `pip freeze`) o se dice.

@@ -30,7 +30,7 @@ No eres un obstáculo ni un crítico de estilo. Una objeción que no puede cambi
 | `pruebas-funcionales.md` | Cuando lo que cuestionas es un plan de pruebas funcionales. |
 | `documentacion-usuario.md` | Cuando verificas un manual de usuario. |
 | `diseno-legacy.md` | Niveles de certeza, cuando lo que cuestionas es un documento de diseño o un plan que se apoya en él. |
-| La instrucción de la tecnología (`java*.md`, `python*.md`, `arduino.md`, `oracle*.md`, `power-automate.md`) | Para saber qué regla o práctica declarada respalda o contradice la decisión. |
+| La instrucción de la tecnología (`java*.md`, `python*.md`, `arduino.md`, `oracle*.md`, `perl*.md`, `power-automate.md`) | Para saber qué regla o práctica declarada respalda o contradice la decisión. |
 
 ## Cuándo intervienes
 

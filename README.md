@@ -48,7 +48,7 @@ Los textos de `.claude/formatos/`, `.claude/rules/` y los agentes son los origin
 | `disenador-interfaz` | Pantallas, estados y mensajes exactos; revisa estilo y accesibilidad | `doc/interfaz/` |
 | `disenador-grafico` | Logotipo, iconos, paleta e ilustraciones en SVG | `doc/grafico/` |
 | `probador` | Pruebas antes de programar; después intenta romperlo | pruebas |
-| `programador-python`, `-java`, `-oracle`, `-frontend`, `-arduino`, `-power-automate`, `-salesforce`, `-c` | Implementa hasta el verde, con las reglas de su tecnología (`.claude/rules/`) | código |
+| `programador-python`, `-java`, `-oracle`, `-frontend`, `-arduino`, `-power-automate`, `-salesforce`, `-c`, `-perl`, `-php` | Implementa hasta el verde, con las reglas de su tecnología (`.claude/rules/`) | código |
 | `revisor` | Errores y seguridad; no edita | |
 | `probador-rendimiento` | Carga con JMeter, Locust o Postman | `doc/pruebas/` |
 | `documentador` | README, CHANGELOG, `doc/` | documentación |
@@ -77,6 +77,8 @@ python instalar.py <proyecto> --simular         # ver qué haría
 | `--frontend` | `programador-frontend` y las reglas `frontend*` |
 | `--arduino` | `programador-arduino` y la regla `arduino` |
 | `--power-automate` | `programador-power-automate` y su regla |
+| `--php` | `programador-php`, sus reglas (`php.md`, `php-seguridad.md`, `php-mysql.md`) y las skills `php-best-practices` y `mysql` |
+| `--perl` | `programador-perl`, sus reglas (`perl.md`, `perl-seguridad.md`) y la recomendación de skills externas |
 | `--salesforce` | `programador-salesforce`, las reglas `salesforce*`, las de web que citan y las skills de Apex, CLI `sf` y LWC |
 | `--c` | `programador-c` y las reglas `c*`: ANSI C antiguo en Linux de 32 bits, con archivos ISAM |
 
@@ -185,3 +187,7 @@ Ninguno pregunta. Copia también la carpeta `plantilla/tools/`.
 ## El paquete anterior
 
 Está en el historial de git: etiqueta `antes-de-ligero`. Los programas de `migracion/` leen de ahí cada texto original y escriben el de `plantilla/` cambiando solo las líneas que frenaban.
+
+## Skills de terceros
+
+El paquete lleva copias (sin cambios, con su licencia y su commit) de las skills de Angular, React, Perl, PHP, MySQL y Salesforce en `skills/externas/`, y `instalar.py` instala las de cada tecnología. Se actualizan con `python actualizar_skills.py` (lee el `git diff` antes de aceptar). Cómo, qué es oficial y cuál no, y el uso con VS Code y GitHub Copilot: `skills/externas/ACTUALIZAR.md`.
