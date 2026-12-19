@@ -34,6 +34,10 @@ class ControlTest(unittest.TestCase):
             input=json.dumps(event or {}).encode(), capture_output=True,
         )
 
+    def note(self):
+        """Anota el trabajo en doc/MEMORIA.md, como exige el hook de cierre cuando cambia algo."""
+        self.run_script("tools/memoria.py", None, "añadir", "--modo", "directo", "--hecho", "Cambio de prueba", "--siguiente", "Nada")
+
     def stop(self, **extra):
         return self.run_script(".claude/hooks/verificar.py", {"hook_event_name": "Stop", **extra})
 
@@ -55,6 +59,7 @@ class ControlTest(unittest.TestCase):
     def test_documented_code_with_readme_passes(self):
         self.write("app.py", '"""Suma importes de un pedido."""\n')
         self.write("README.md", "# Pedidos\n")
+        self.note()
         result = self.stop()
         self.assertEqual(result.returncode, 0, result.stderr)
 
@@ -68,6 +73,7 @@ class ControlTest(unittest.TestCase):
         self.write("doc/poc/x.md", "# PoC · leer csv\n\n- Pregunta: ¿se puede leer?\n- Éxito: imprime 3 filas\n- Caduca: 2099-01-01\n"
                    "- Datos: ficticios\n- Seguridad: L1\n- Tecnología: Python\n- Ayudantes: ninguno\n- Estado: abierta\n")
         self.write("poc.py", '''"""PoC: lee un CSV de ejemplo."""\n''')
+        self.note()
         result = self.stop()
         self.assertEqual(result.returncode, 0, result.stderr)
 
@@ -314,6 +320,7 @@ class ControlTest(unittest.TestCase):
         code, out = self.check("check_api.py", "doc/api/openapi.json")
         self.assertEqual(code, 0, out)
         self.assertIn("2 operación(es) · 0 error(es) · 0 aviso(s)", out)
+        self.note()
         self.assertEqual(self.stop().returncode, 0)  # el verificador no devuelve un contrato que cumple
 
         bad = json.loads(json.dumps(good))

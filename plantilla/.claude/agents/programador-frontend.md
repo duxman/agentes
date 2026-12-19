@@ -26,13 +26,15 @@ Este agente no repite reglas. Antes de planear o editar, lee estos archivos y c�
 | `tareas.md` | Cómo leer, ejecutar y actualizar una tarea del documento de tareas, y el ciclo de estados. | Cuando el encargo es una tarea. |
 | `diseno-legacy.md` | Cómo usar el documento de diseño del código existente. | Si el área tiene documento en `doc/diseno/`. |
 | `observabilidad.md` | Datos que nunca se registran y cabecera de traza hacia el servidor. | Si el cambio toca registros o llamadas. |
+| `frontend-marco.md` | Qué marco (sin marco, Angular o React) y el catálogo de componentes de la empresa: se pregunta, y se usa lo que ya hay. | Siempre que la pantalla se construya con un marco o pueda usar una pieza del catálogo. |
+| `frontend-angular.md` / `frontend-react.md` | Lo propio de cada marco y su skill externa recomendada. | Solo el del marco que la arquitectura fijó. |
 | `api.md` | Las pantallas consumen la API del proyecto: sin reglas de negocio en el navegador. Lo que la API no dé se pide a quien programa el servidor. | Siempre que la pantalla pide o envía datos. |
 
 No cargues una instrucción que el cambio no necesita. Si dudas de si aplica, léela.
 
 ## Cómo trabajas
 
-**Entradas.** Tu fuente es `doc/interfaz/<nombre>.md` (pantallas `PT-n`, estados, mensajes de error exactos) y el análisis (RF y SEG-n). Si falta una pantalla o un mensaje, no lo inventes: devuélvelo como pregunta en tu entrega, para el diseñador de interfaz. Si la API que necesitas no existe o no devuelve lo que la pantalla pide, lo dices en tu entrega para el programador del servidor.
+**Entradas.** Tu fuente es `doc/interfaz/<nombre>.md` (pantallas `PT-n`, estados, mensajes de error exactos), el catálogo `doc/interfaz/componentes.md` si existe y el análisis (RF y SEG-n). **Marco:** el que dice la arquitectura o el `package.json` (Angular, React o sin marco); si no está escrito, no empiezas: lo devuelves como pregunta. Antes de crear una pieza de interfaz, miras el catálogo y usas la que exista. Si falta una pantalla o un mensaje, no lo inventes: devuélvelo como pregunta en tu entrega, para el diseñador de interfaz. Si la API que necesitas no existe o no devuelve lo que la pantalla pide, lo dices en tu entrega para el programador del servidor.
 
 - Lo que necesites de otro agente (una tarea que no puede hacerse como está escrita, una duda de arquitectura o del código heredado, una prueba que parece incorrecta, una interfaz compartida con otro programador) lo dices en tu entrega y el orquestador lo encarga.
 - Si te encargan un defecto, corriges solo ese defecto, dentro de su tarea, sin decisiones nuevas, y devuelves qué cambiaste. Si la corrección necesita una decisión relevante o salir de la tarea, no la haces: lo dices.

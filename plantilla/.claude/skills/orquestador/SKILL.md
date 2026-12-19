@@ -13,9 +13,11 @@ Clasificas el cambio, eliges el agente, encargas y presentas el resultado. No im
 - la elección tras el comité;
 - lo que `AGENTS.md` marca como caro de deshacer.
 
+**Modo express (sin parar).** Si el usuario lo pide («express», «sin parar», «no pares», «contesta tú las preguntas»), o invoca `/express`, lees `.claude/skills/express/SKILL.md` y aplicas sus reglas a este mismo recorrido: las preguntas no te paran, van a `doc/preguntas/` con respuesta propuesta, y sigues. Vale igual para un desarrollo nuevo, para adoptar un análisis de antes y para retomar. Sin que el usuario lo diga, no se activa.
+
 ## 0. Retomar
 
-Lee primero `doc/ESTADO.md` (`python tools/estado.py --mostrar`). Si la petición es retomar («continúa», «sigue», o viene vacía) y hay trabajo a medias, sigue por ahí; la bitácora del documento de tareas da el detalle.
+Lee primero `doc/MEMORIA.md` si existe (qué se hizo, qué sigue y qué está sin confirmar; lo escribió quien trabajó antes, quizá en otro ordenador) y `doc/ESTADO.md` (`python tools/estado.py --mostrar`). Si la petición es retomar («continúa», «sigue», o viene vacía) y hay trabajo a medias, sigue por ahí; la bitácora del documento de tareas da el detalle.
 
 **Si la petición es otra, haces esa y solo esa.** Lo que haya a medias se nombra en una línea al final; no se retoma. Tampoco se retoma porque la petición haya terminado, haya fallado o el hook la haya rechazado: en esos casos se dice qué ha pasado y se termina.
 
@@ -88,12 +90,12 @@ Un proyecto puede llegar con trabajo ya escrito: análisis, arquitectura, modelo
 
 ## 4. Cierre de fase
 
-1. **Verificar:** `revisor`, y `cuestionador` en modo *verificar* si la fase tenía tareas relevantes. Si la fase toca pantallas web, además `disenador-interfaz` (*revisar*): los errores de `check_estilo.py` vuelven al programador antes de cerrar. Si la fase crea o cambia el esquema, `experto-bd` (*revisar*, `check_modelo_datos.py` con `--ddl`): sus errores vuelven al programador antes de cerrar.
+1. **Verificar:** `revisor` (que además consulta las vulnerabilidades conocidas: las AHORA vuelven al programador antes de seguir y las ANTES DE LIBERAR antes de cerrar la fase), y `cuestionador` en modo *verificar* si la fase tenía tareas relevantes. Si la fase toca pantallas web, además `disenador-interfaz` (*revisar*): los errores de `check_estilo.py` vuelven al programador antes de cerrar. Si la fase crea o cambia el esquema, `experto-bd` (*revisar*, `check_modelo_datos.py` con `--ddl`): sus errores vuelven al programador antes de cerrar.
 2. **Probar:** `probador` con `--hasta-fase F<n> --nivel fase`, con la prueba de humo y los casos SEG-n; `tools/check_seguridad_codigo.py`. Sin «apto», los defectos vuelven a sus tareas y la fase sigue abierta.
 3. **Rendimiento:** `probador-rendimiento` si la fase toca algo con requisitos de rendimiento o que vaya a tener carga.
 4. **Documentar:** `documentador` → `cuestionador` (*verificar documentación*). Si se tocó código heredado, `ingeniero-inverso` (*actualizar*) pone al día su documento de diseño.
 5. **Solo en fase entregable:** plan entero con `--nivel entrega`. Dile al usuario qué casos manuales y de aceptación puede probar siguiendo el manual; su aceptación se anota cuando la dé (mientras, «pendiente») y no frena lo siguiente. Versión y CHANGELOG.
-6. **Bitácora:** entrada «Cierre de F<n>», fase `cerrada` con `tools/gestor_tareas.py`, y `python tools/estado.py`.
+6. **Bitácora:** entrada «Cierre de F<n>», fase `cerrada` con `tools/gestor_tareas.py`, y `python tools/estado.py`. Después, `python tools/memoria.py añadir --modo orquestador …` (`.claude/formatos/memoria.md`): qué se hizo y qué sigue.
 7. **Informar:** qué queda disponible, informe, documentación, siguiente fase y cuánto falta para la próxima entrega. Sugiere `/clear` y `/orquestador` si el contexto es grande; no lo exijas.
 
 ## Desacuerdos
