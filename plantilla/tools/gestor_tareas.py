@@ -35,7 +35,7 @@ ESTADOS = ["pendiente", "en curso", "por verificar", "hecha", "bloqueada", "desc
 CON_MOTIVO = {"bloqueada", "descartada"}
 ESTADOS_FASE = ["pendiente", "en curso", "cerrada"]
 PROGRAMADORES = {"programador-java", "programador-python", "programador-arduino", "programador-oracle", "programador-frontend", "programador-power-automate",
-                 "programador-salesforce", "programador-c"}
+                 "programador-salesforce", "programador-c", "programador-perl", "programador-php"}
 # transiciones que puede hacer el programador de la tarea
 TRANSICIONES = {
     "pendiente": {"en curso", "bloqueada"},

@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(os.environ.get("CLAUDE_PROJECT_DIR") or ".").resolve()
 DOCUMENTED = (".py", ".java", ".sql", ".pks", ".pkb", ".cls", ".trigger")  # lo que revisa check_documentacion_codigo
-CODE = DOCUMENTED + (".js", ".ts", ".tsx", ".ino", ".cpp", ".h", ".c")
+CODE = DOCUMENTED + (".pl", ".pm", ".php", ".js", ".ts", ".tsx", ".ino", ".cpp", ".h", ".c")
 SKIP = re.compile(r"^(\.claude|\.agentes|tools|referencias|node_modules|target|build|dist)/|(^|/)(tests?|pruebas)/|(^|/)test_[^/]*$|_test\.\w+$|Test\.java$|Tests?\.cls$")
 
 # Carpeta de documentación -> validador y argumentos que van delante de la ruta.

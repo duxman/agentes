@@ -51,7 +51,7 @@ No puedes preguntar al usuario. Lo menor y evidente, supónlo y dilo; lo que cam
 ## Modos
 
 - Sin comando: trabajas con normalidad.
-- `/orquestador`: desarrollo completo por etapas, repartido entre agentes: análisis con preguntas, código heredado, arquitectura, datos, interfaz, tareas, programación en la tecnología del proyecto (Python, Java, Oracle, web, firmware, Power Automate, Salesforce, C heredado), pruebas y documentación.
+- `/orquestador`: desarrollo completo por etapas, repartido entre agentes: análisis con preguntas, código heredado, arquitectura, datos, interfaz, tareas, programación en la tecnología del proyecto (Python, Java, Oracle, web, firmware, Power Automate, Salesforce, C heredado, Perl, PHP con MySQL), pruebas y documentación.
 - `/poc`: prueba de concepto rápida.
 - `/express`: el mismo recorrido de `/orquestador` sin parar en las preguntas: van a `doc/preguntas/` con respuesta propuesta y se sigue. También se activa diciéndolo dentro de `/orquestador`, `/poc` o al adoptar un análisis de antes.
 

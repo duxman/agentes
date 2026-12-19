@@ -1,0 +1,36 @@
+{
+  "_comentario": "De dónde sale cada grupo de skills de terceros. Lo lee actualizar_skills.py. 'skills': lista de carpetas, o '*' para todas las de 'ruta'. 'nucleo': las que se instalan por defecto en un proyecto (el resto, solo con --skills-todas).",
+  "angular": {
+    "repo": "angular/skills", "ruta": "", "oficial": "Sí: Angular (Google)",
+    "skills": ["angular-developer", "angular-new-app"], "licencia_archivo": null,
+    "licencia": "MIT, declarada en el SKILL.md de cada skill (el repositorio no trae archivo LICENSE)"
+  },
+  "react": {
+    "repo": "vercel-labs/agent-skills", "ruta": "skills", "oficial": "No hay skill del equipo de React. Es de Vercel Labs",
+    "skills": ["react-best-practices", "composition-patterns", "web-design-guidelines"], "licencia_archivo": null,
+    "licencia": "MIT, declarada en el SKILL.md de cada skill (el repositorio no trae archivo LICENSE)"
+  },
+  "perl": {
+    "repo": "affaan-m/everything-claude-code", "ruta": "skills", "oficial": "No hay skill oficial de Perl. Es de un tercero",
+    "skills": ["perl-patterns", "perl-testing", "perl-security"], "licencia_archivo": "LICENSE", "licencia": "MIT"
+  },
+  "php": {
+    "repo": "asyrafhussin/agent-skills", "ruta": "skills", "oficial": "No hay skill oficial de PHP. Es de un tercero",
+    "skills": ["php-best-practices"], "licencia_archivo": "LICENSE", "licencia": "MIT"
+  },
+  "mysql": {
+    "repo": "planetscale/database-skills", "ruta": "skills", "oficial": "Del proveedor PlanetScale (no de Oracle ni de MySQL)",
+    "skills": ["mysql"], "licencia_archivo": "LICENSE", "licencia": "MIT"
+  },
+  "salesforce": {
+    "repo": "forcedotcom/sf-skills", "ruta": "skills", "oficial": "Sí: Salesforce",
+    "skills": "*", "licencia_archivo": "LICENSE.txt", "licencia": "Apache-2.0",
+    "nucleo": ["platform-apex-generate", "platform-apex-test-generate", "platform-apex-test-run", "platform-apex-logs-debug",
+               "platform-soql-query", "platform-metadata-deploy", "platform-metadata-retrieve", "platform-metadata-discovery-get",
+               "platform-custom-object-generate", "platform-custom-field-generate", "platform-permission-set-generate",
+               "platform-validation-rule-generate", "platform-data-manage", "platform-docs-get", "automation-flow-generate",
+               "experience-lwc-generate", "experience-lwc-base-components-integrate", "experience-lwc-security-validate",
+               "experience-lwc-accessibility-jest-run", "dx-code-analyzer-run", "dx-code-analyzer-configure",
+               "design-systems-slds-apply", "design-systems-slds-validate"]
+  }
+}

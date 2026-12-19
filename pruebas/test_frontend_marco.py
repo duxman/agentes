@@ -54,7 +54,9 @@ class MarcoTest(unittest.TestCase):
             for name in ("frontend-marco", "frontend-angular", "frontend-react"):
                 self.assertTrue((project / ".claude/rules" / f"{name}.md").is_file(), name)
             self.assertTrue((project / ".claude/formatos/catalogo-componentes.md").is_file())
-            self.assertIn("npx skills add", out)
+            for skill in ("angular-developer", "angular-new-app", "react-best-practices", "composition-patterns", "web-design-guidelines"):
+                self.assertTrue((project / ".claude/skills" / skill / "SKILL.md").is_file(), skill)
+            self.assertIn("actualizar_skills.py", out)
 
     def test_a_python_only_install_does_not_bring_the_frontend_rules(self):
         with tempfile.TemporaryDirectory() as temp:

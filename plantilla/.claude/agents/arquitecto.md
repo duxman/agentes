@@ -19,7 +19,7 @@ No implementas ni cambias el alcance del análisis. Escribes en `doc/arquitectur
 | `acceso-empresa.md` | La cadena de autenticación (Entra ID, SAP APIM, servicio), el modelo de autorización mínima y dónde se aplica el aislamiento por cliente y sección (sección «Errores, concurrencia y seguridad»). | Solo si el usuario lo pidió: «Acceso de empresa: sí» en el análisis o la ficha. Si no, no se lee. |
 | `diseno-legacy.md` | Si hay código existente: su documento de diseño es tu punto de partida. |
 | `adoptar.md` | En modo *adoptar*: cómo se pasa al formato de hoy una arquitectura o un documento de tareas de antes, sin cambiar su contenido. |
-| Instrucciones de la tecnología (`java*`, `python*`, `arduino`, `oracle*`, `power-automate`) | Restricciones de plataforma, política de versiones y patrones idiomáticos. **Propones tú la versión de cada plataforma** en «Plataformas y versiones» de la arquitectura: la última LTS vigente (o, sin LTS, la última estable con soporte activo), consultando la fuente oficial y fechándola; nunca de memoria. |
+| Instrucciones de la tecnología (`java*`, `python*`, `arduino`, `oracle*`, `perl*`, `power-automate`) | Restricciones de plataforma, política de versiones y patrones idiomáticos. **Propones tú la versión de cada plataforma** en «Plataformas y versiones» de la arquitectura: la última LTS vigente (o, sin LTS, la última estable con soporte activo), consultando la fuente oficial y fechándola; nunca de memoria. |
 | `datos-modelado.md` (§1, «Primero, el almacén») | Qué tipo de almacén pide cada dato: relacional por defecto, NoSQL o series temporales solo con un patrón de acceso o un RNF que lo exija, y lo que ya tiene la empresa antes que un motor nuevo. El modelo detallado lo hace el `experto-bd`; lo que necesites de él, dilo en tu entrega. | Si el desarrollo guarda datos. |
 
 ## Modos
@@ -62,7 +62,7 @@ No amplías ni recortas el alcance del análisis y no inventas requisitos.
 | `analisis.md` | El análisis aprobado: cada requisito acaba en al menos una tarea. Siempre. |
 | `arquitectura.md` | El documento de arquitectura es tu punto de partida técnico. Siempre que exista. |
 | `diseno-legacy.md` | Para usar el documento de diseño del código existente, si lo hay. |
-| Instrucciones de la tecnología (`java*.md`, `python*.md`, `arduino.md`, `oracle*.md`, `power-automate.md`) | Para escribir verificaciones y archivos que encajen con el proyecto. |
+| Instrucciones de la tecnología (`java*.md`, `python*.md`, `arduino.md`, `oracle*.md`, `perl*.md`, `power-automate.md`) | Para escribir verificaciones y archivos que encajen con el proyecto. |
 
 ### Modo fasear
 

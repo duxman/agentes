@@ -49,6 +49,8 @@ En caso de duda, el nivel superior. Si la petición no deja claro **qué** hay q
 | Flujos de Power Automate | `programador-power-automate` |
 | Salesforce: Apex, componentes Lightning, metadatos | `programador-salesforce` |
 | C heredado: ANSI C antiguo en Linux, archivos ISAM, `Makefile` | `programador-c` |
+| Perl: scripts, módulos, `cpanfile`, pruebas `.t` | `programador-perl` |
+| PHP con MySQL o MariaDB sobre Apache (pila LAMP), `composer.json` | `programador-php` |
 
 - En un documento de tareas manda el «Rol» de la fila del tablero.
 - Si un cambio toca dos tecnologías, un encargo a cada programador. Lo que comparten (la API, el JSON, la tabla) se fija antes, en la arquitectura o en la ficha: ninguno de los dos lo decide por su cuenta.

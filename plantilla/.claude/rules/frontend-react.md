@@ -20,7 +20,8 @@ No hay una skill de React mantenida por el propio equipo de React; la más usada
 | **`composition-patterns`** | Cómo diseñar la API de los componentes para que escalen: componentes compuestos, no acumular `props` booleanas. |
 | **`web-design-guidelines`** | Revisión de la interfaz contra más de cien reglas de accesibilidad, rendimiento y usabilidad. Útil para el `revisor`; la accesibilidad de este equipo (`frontend.md`) manda si difieren. |
 
-Instalación (la hace el usuario; ejecuta código de un tercero, así que antes se lee cada `SKILL.md`):
+**El paquete lleva una copia** (`skills/externas/react/`, con su origen y commit en `ORIGEN.md`) y `instalar.py --frontend` la instala en `.claude/skills/`; VS Code con GitHub Copilot también las lee de ahí. Se actualiza con `python actualizar_skills.py --solo react` leyendo el cambio antes de aceptarlo (`skills/externas/ACTUALIZAR.md`). Vía sin el paquete, a cargo del usuario:
+
 
 ```
 npx skills add vercel-labs/agent-skills
