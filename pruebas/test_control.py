@@ -448,7 +448,7 @@ class ControlTest(unittest.TestCase):
     def test_every_programmer_has_its_rule(self):
         folder = self.project / ".claude"
         programmers = sorted((folder / "agents").glob("programador-*.md"))
-        self.assertEqual(len(programmers), 8)
+        self.assertEqual(len(programmers), 10)
         for path in programmers:
             text = path.read_text(encoding="utf-8")
             technology = path.stem.removeprefix("programador-")

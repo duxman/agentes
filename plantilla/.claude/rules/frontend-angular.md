@@ -15,7 +15,8 @@ Solo si la arquitectura (o el `package.json`) dice Angular ([frontend-marco.md](
 
 **`angular-developer`**, del equipo de Angular (repositorio `angular/skills`, la lista oficial está en angular.dev/ai/agent-skills; consultada el 2026-12-19). Cubre componentes, servicios, HTTP, reactividad con signals, formularios, inyección de dependencias, rutas, SSR, accesibilidad, animaciones, estilos, pruebas y la CLI, y carga sus guías por partes según la tarea. Para empezar un proyecto, la misma fuente ofrece `angular-new-app`.
 
-Instalación (la hace el usuario; descarga y ejecuta código de un tercero, así que antes se lee el `SKILL.md`):
+**El paquete lleva una copia** (`skills/externas/angular/`, con su origen y commit en `ORIGEN.md`) y `instalar.py --frontend` la instala en `.claude/skills/`; VS Code con GitHub Copilot también las lee de ahí. Se actualiza con `python actualizar_skills.py --solo angular` leyendo el cambio antes de aceptarlo (`skills/externas/ACTUALIZAR.md`). Vía sin el paquete, a cargo del usuario:
+
 
 ```
 npx skills add https://github.com/angular/skills

@@ -35,7 +35,7 @@ Este agente no repite reglas. Antes de planear o editar, lee estos archivos y c�
 
 No cargues una instrucción que el cambio no necesita. Si dudas de si aplica, léela.
 
-Si el proyecto tiene instaladas las skills `sf-apex-development`, `sf-cli-deployment` o `sf-lwc-development`, sirven de consulta (ejemplos y catálogo de componentes). Son de terceros: donde contradigan las reglas de la tabla, mandan las reglas.
+Si el proyecto tiene instaladas las skills oficiales de Salesforce (`platform-apex-generate`, `platform-apex-test-generate`, `experience-lwc-generate`, etc.), se usan; donde contradigan las reglas de la tabla, mandan las reglas (`salesforce.md`, «Skill oficial de Salesforce»).
 
 ## Cómo trabajas
 

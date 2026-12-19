@@ -123,21 +123,30 @@ class InstallerTest(unittest.TestCase):
     def test_all_technologies(self):
         self.run_script("instalar.py", "--todo", *FAST)
         agents, rules = self.technologies()
-        self.assertEqual(agents, ["arduino", "c", "frontend", "java", "oracle", "power-automate", "python", "salesforce"])
-        self.assertEqual(rules, ["arduino", "c", "frontend", "java", "oracle", "power", "python", "salesforce"])
+        self.assertEqual(agents, ["arduino", "c", "frontend", "java", "oracle", "perl", "php", "power-automate", "python", "salesforce"])
+        self.assertEqual(rules, ["arduino", "c", "frontend", "java", "oracle", "perl", "php", "power", "python", "salesforce"])
         self.assertTrue((self.project / ".claude/skills/apex/SKILL.md").is_file())
-        self.assertTrue((self.project / ".claude/skills/sf-apex-development/SKILL.md").is_file())
+        self.assertTrue((self.project / ".claude/skills/platform-apex-generate/SKILL.md").is_file())
 
     def test_salesforce_brings_its_skills_and_the_rules_it_cites(self):
         skills = self.project / ".claude/skills"
         self.run_script("instalar.py", "--salesforce", *FAST)
         self.assertEqual(self.technologies(), (["salesforce"], ["frontend", "salesforce"]))  # reglas web sí, su programador no
-        for skill in ("sf-apex-development", "sf-cli-deployment", "sf-lwc-development"):
+        for skill in ("platform-apex-generate", "platform-apex-test-generate", "experience-lwc-generate"):
             for name in ("SKILL.md", "LICENSE"):
                 self.assertTrue((skills / skill / name).is_file(), f"{skill}/{name}")
+        bundled = {d.name for d in (PACKAGE / "skills/externas/salesforce").iterdir() if d.is_dir()}
+        self.assertEqual(len({d.name for d in skills.iterdir() if d.is_dir()} & bundled), 23)  # el núcleo, no las 275
+        self.assertFalse((skills / "service-omni-queue-deploy").exists())
         self.assertFalse((skills / "apex").exists())
         self.run_script("desinstalar.py")
-        self.assertFalse((skills / "sf-lwc-development").exists())
+        self.assertFalse((skills / "experience-lwc-generate").exists())
+
+    def test_all_skills_flag_brings_every_salesforce_skill(self):
+        self.run_script("instalar.py", "--salesforce", "--skills-todas", *FAST)
+        skills = self.project / ".claude/skills"
+        self.assertGreater(len([d for d in skills.iterdir() if d.is_dir()]), 275)
+        self.assertTrue((skills / "service-omni-queue-deploy/SKILL.md").is_file())
 
     def test_legacy_c_is_one_letter_and_takes_only_its_own(self):
         """«c» es una sola letra: no debe arrastrar las reglas de otra tecnología ni las comunes que empiezan por c."""
