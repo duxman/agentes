@@ -45,13 +45,14 @@ Antes de planear, se clasifica el cambio y se dice en la primera línea de la re
 
 ### Memoria del repositorio
 
-«Memoria» son tres cosas distintas, cada una con un único sitio. No hay más ubicaciones:
+«Memoria» son cuatro cosas distintas, cada una con un único sitio. No hay más ubicaciones:
 
 | Memoria | Qué guarda | Dónde | Quién la escribe |
 |---|---|---|---|
 | **Estructural** | Qué existe y de qué depende (módulos, llamadas, herencia). | `graphify-out/` | Solo `graphify update .`. Es salida generada: nunca se edita a mano ni se escriben decisiones en ella. |
 | **Descriptiva** | Qué hace hoy el código existente y para qué (ingeniería inversa). | `doc/diseno/` | El Ingeniero inverso (`diseno-legacy.md`). |
 | **De decisiones** | Qué se decidió y por qué. | Un único archivo por repositorio: el que declare el proyecto en su `CLAUDE.md`, su README o su contexto. Si no declara ninguno, `doc/decisiones.md`. | El agente, al cerrar cada cambio relevante. |
+| **De traspaso** | Qué se hizo, qué sigue y qué está sin confirmar, para continuar en otro ordenador o por otra persona. | `doc/MEMORIA.md` | Solo `python tools/memoria.py añadir` (`memoria.md`). |
 
 - Es decisión importante, y va a la memoria de decisiones: arquitectura, patrón, dependencias, flujo de trabajo, criterio técnico, supuestos, integración, elección de placa, esquema de pines, protocolo, consumo, configuración, riesgo de hardware y estrategia de memoria.
 - Cada entrada es el bloque de cierre (punto 10) con su fecha (AAAA-MM-DD) y, si la hubo, la alternativa descartada. Las entradas se añaden; no se reescriben las anteriores. Si una decisión sustituye a otra, la nueva lo dice.

@@ -330,7 +330,12 @@ def main() -> int:
                   + ". Sin eso no hay protección: repite con --orden-python <ruta completa de python.exe>.")
             return 1
         print("Hook de seguridad comprobado: rechaza.")
-    print("\nAbre una sesión nueva en el proyecto. /orquestador para un desarrollo, /poc para una prueba rápida.")
+    if "frontend" in technologies and not dry:
+        print("\nSi el proyecto usa Angular o React, instala su skill (descarga código de un tercero: lee su SKILL.md antes):\n"
+              "  Angular: npx skills add https://github.com/angular/skills\n"
+              "  React:   npx skills add vercel-labs/agent-skills\n"
+              "  Detalle en .claude/rules/frontend-angular.md y frontend-react.md.")
+    print("\nAbre una sesión nueva en el proyecto. /orquestador para un desarrollo (o /express para que no pare en las preguntas), /poc para una prueba rápida.")
     return 0
 
 
