@@ -41,7 +41,9 @@ Ojo al escribir programas desde la terminal: un script de Python metido en un *h
 | 3 · Resto de etapas | Hecha. Código heredado, datos, interfaz y gráfico, dentro del orquestador |
 | 4 · Resto de tecnologías | Hecha. Java, Oracle, frontend, Arduino, Power Automate, Salesforce (nuevo) y C heredado (nuevo) |
 
-Qué hay en `plantilla/`: 21 agentes, 43 reglas, 19 formatos, 4 skills, 32 herramientas, 3 hooks y 2 ejemplos.
+Qué hay en `plantilla/`: 21 agentes, 43 reglas, 19 formatos, 4 skills, 34 herramientas, 3 hooks y 2 ejemplos.
+
+**Panel (2026-12-22, pedido por el usuario):** `tools/panel.py` y `tools/panel.html` generan `doc/panel/` a partir de lo ya escrito, sin tocar agentes. Pruebas en `pruebas/test_panel.py`. Pendiente: probarlo en un proyecto real y decidir quién rellena `doc/seguridad/vulnerabilidades.md`.
 
 ## Primera prueba real (2026-12-07)
 

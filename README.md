@@ -136,6 +136,7 @@ Ninguno pregunta. Copia también la carpeta `plantilla/tools/`.
 | `python tools/historial.py` | La conversación entre agentes en formato de chat |
 | `python tools/medir_tokens.py` | Gasto de tokens (solo Claude Code) |
 | `python tools/estado.py` | `doc/ESTADO.md`: dónde está el trabajo |
+| `python tools/panel.py --abrir` | Panel visual en `doc/panel/` (con `--vigilar` se actualiza solo): RF, RNF, UAT, fases, tareas, pruebas, vulnerabilidades, horas y tokens. No gasta tokens. Coste: precios por millón en `.agentes/panel-precios.json` |
 | `python tools/check_*.py` | Validadores de documentos, código (Python, Java, Apex y Oracle), diseño y seguridad |
 | `python tools/tdd.py` | Registra rojo y verde, y comprueba que las pruebas no cambiaron entre medias |
 | `python tools/arnes_pruebas.py` | Base para pruebas funcionales con informe (usa `valores_hostiles.py`) |
