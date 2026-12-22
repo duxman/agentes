@@ -10,7 +10,8 @@ uso que existen; palabras vagas sin dato; y que un análisis «aprobado» no ten
 ni supuestos sin confirmar. En M y L: UAT por requisito; con más de 10 RF: trazabilidad completa. Y la seguridad: nivel
 (L1, L2, L3 o «no aplica (firmware)») y una fila SEG-n por área, con requisito verificable y origen confirmado por el usuario.
 
-Con --cerrado falla si el análisis no está «aprobado» (sin preguntas abiertas ni supuestos sin confirmar): es lo que
+Con --cerrado falla si el análisis no está «aprobado» (en «Modo: express» basta «cuestionado» con sus supuestos
+registrados en doc/preguntas/, y avisa de lo que el usuario no ha confirmado) (sin preguntas abiertas ni supuestos sin confirmar): es lo que
 comprueba el orquestador antes de pasar a diseñar o programar.
 
 Formato y reglas: .claude/formatos/analisis.md
@@ -111,6 +112,17 @@ def tabla(lineas: list[str]) -> list[dict[str, str]]:
             continue
         out.append(dict(zip(cab, c + [""] * (len(cab) - len(c)))))
     return out
+
+
+def preguntas_express(ruta: Path) -> list[dict[str, str]]:
+    """Filas del documento de preguntas de este análisis (doc/preguntas/<mismo nombre>.md), si existe."""
+    destino = ruta.resolve().parent.parent / "preguntas" / ruta.name
+    try:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import check_preguntas
+        return check_preguntas.leer(destino)
+    except (ImportError, OSError):
+        return []
 
 
 def main() -> int:
@@ -221,6 +233,9 @@ def main() -> int:
         avisos.append(f"Palabra vaga «{v}»: sustitúyela por un dato o conviértela en pregunta")
 
     abiertas = [p for p in tabla(sec.get("preguntas abiertas", [])) if p.get("ID", "").startswith("PA-")]
+    express = bool(re.search(r"\*\*Modo:\*\*\s*express", cab, re.I))
+    if not express and re.search(r"express\s+PE-\d+", "\n".join(sec.get("supuestos", [])) + "\n".join(sec.get("preguntas abiertas", [])), re.I):
+        errores.append("Hay referencias «express PE-n» pero la cabecera no dice «Modo: express»")
     sin_confirmar = [p for p in tabla(sec.get("supuestos", [])) if p.get("Confirmado", "").strip().lower() not in {"sí", "si"}]
     if estado == "aprobado":
         if abiertas:
@@ -232,7 +247,22 @@ def main() -> int:
             avisos.append(f"{len(abiertas)} pregunta(s) abierta(s): bloquean la aprobación")
         if sin_confirmar:
             avisos.append(f"{len(sin_confirmar)} supuesto(s) sin confirmar: bloquean la aprobación")
-        if cerrado:
+        if cerrado and express:
+            # Modo express: vale como cerrado si no quedan preguntas abiertas, pasó por el cuestionador y cada
+            # supuesto sin confirmar es una propuesta registrada en doc/preguntas/. No sustituye a la aprobación.
+            if abiertas or estado != "cuestionado":
+                errores.append(f"No está cerrado en express: estado «{estado or '—'}» (debe ser «cuestionado») y "
+                               f"{len(abiertas)} pregunta(s) abierta(s) (debe haber 0: las dudas van a doc/preguntas/)")
+            ids = {f.get("ID", "") for f in preguntas_express(ruta)}
+            for s in sin_confirmar:
+                ref = re.search(r"express\s+(PE-\d+)", s.get("Confirmado", ""), re.I)
+                if not ref or ref.group(1).upper() not in ids:
+                    errores.append(f"{s.get('ID', '?')}: sin confirmar y no es una propuesta de doc/preguntas/{ruta.name} "
+                                   "(«Confirmado» debe decir «express PE-n» con ese PE-n en el documento)")
+            if not errores:
+                avisos.append(f"Cerrado en express: {len(sin_confirmar)} supuesto(s) sin confirmar por el usuario; "
+                              "el análisis sigue sin estar «aprobado»")
+        elif cerrado:
             errores.append(f"No está cerrado: estado «{estado or '—'}», {len(abiertas)} pregunta(s) abierta(s) y "
                            f"{len(sin_confirmar)} supuesto(s) sin confirmar. Antes de diseñar o programar, se le preguntan "
                            "al usuario y él aprueba el análisis")

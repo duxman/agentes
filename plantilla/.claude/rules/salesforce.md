@@ -107,4 +107,17 @@ Se consultan solo si hace falta, citando la fuente; no sustituyen a estas instru
 - Componentes: Lightning Web Components Developer Guide (lwc.dev) y la biblioteca de componentes; Lightning Design System (SLDS).
 - Metadatos: Metadata API Developer Guide.
 - Seguridad: Secure Coding Guide de Salesforce; OWASP para lo que no es propio de la plataforma.
-- Si están instaladas (`instalar.py --salesforce`), las skills `sf-apex-development`, `sf-cli-deployment` y `sf-lwc-development` de `.claude/skills/`: ejemplos y catálogo de componentes. Son de terceros y de 2025: donde contradigan estas reglas, mandan estas reglas.
+- Las skills oficiales de Salesforce que instala `instalar.py --salesforce` en `.claude/skills/` (ver abajo).
+
+## Skill oficial de Salesforce
+
+Salesforce publica su biblioteca de skills (`forcedotcom/sf-skills`, Apache-2.0, más de 60 skills) y un plugin oficial para Claude Code (consultado el 2026-12-19, developer.salesforce.com). Es la que se usa para Apex, pruebas, LWC, flujos y metadatos. El paquete **lleva una copia** (`skills/externas/salesforce/`, con su origen y commit en `ORIGEN.md`) y `instalar.py --salesforce` copia 23 del núcleo a `.claude/skills/` (`--skills-todas` copia las 275). Para actualizarlas, en el paquete: `python actualizar_skills.py --solo salesforce` (lee el cambio antes de aceptarlo). Alternativa sin el paquete, a cargo del usuario (descarga código; antes se lee cada `SKILL.md`):
+
+```
+claude plugin install salesforce-development@claude-plugins-official
+npx skills add forcedotcom/sf-skills
+```
+
+La primera instala el plugin con todas las skills; la segunda solo las skills y pide Node.js 22.20 o posterior. Cuatro (`platform-destructive-deploy`, `platform-environment-validate`, `platform-capability-search` y `platform-lsp-integrate`) necesitan el plugin. Se piden las tareas por acción, objeto y resultado, no por nombre de skill.
+
+**Precedencia:** lo que pide el usuario → las reglas de este equipo → la skill oficial. Aunque sea oficial, no manda sobre lo que este archivo fija: organización de desarrollo con `--target-org`, consulta antes de desplegar a una que no sea de desarrollo, producción la despliega el usuario, y los cambios de riesgo. Si la skill propone otra cosa, gana la regla y se dice. Anota en la memoria de decisiones qué versión o commit se instaló.

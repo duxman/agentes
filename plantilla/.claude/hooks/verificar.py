@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(os.environ.get("CLAUDE_PROJECT_DIR") or ".").resolve()
 DOCUMENTED = (".py", ".java", ".sql", ".pks", ".pkb", ".cls", ".trigger")  # lo que revisa check_documentacion_codigo
-CODE = DOCUMENTED + (".js", ".ts", ".tsx", ".ino", ".cpp", ".h", ".c")
+CODE = DOCUMENTED + (".pl", ".pm", ".php", ".js", ".ts", ".tsx", ".ino", ".cpp", ".h", ".c")
 SKIP = re.compile(r"^(\.claude|\.agentes|tools|referencias|node_modules|target|build|dist)/|(^|/)(tests?|pruebas)/|(^|/)test_[^/]*$|_test\.\w+$|Test\.java$|Tests?\.cls$")
 
 # Carpeta de documentación -> validador y argumentos que van delante de la ruta.
@@ -32,9 +32,13 @@ VALIDATORS = [
     (r"^doc/comite/.+/acta-comite\.md$", "check_comite.py", ["acta"], "comite-decision"),
     (r"^doc/poc/.+\.md$", "check_poc.py", [], "poc"),
     (r"^doc/decisiones[^/]*\.md$", "check_acta.py", [], "criterios-ingenieria"),
+    (r"^doc/preguntas/.+\.md$", "check_preguntas.py", [], "preguntas"),
+    (r"^doc/MEMORIA\.md$", "check_memoria.py", [], "memoria"),
     (r"^doc/api/.+\.(json|ya?ml)$", "check_api.py", [], "rules/api"),  # el contrato de la API; su regla no es un formato
 ]
 
+# Lo que no cuenta como «trabajo» al pedir la memoria de traspaso (formatos/memoria.md).
+NOT_WORK = re.compile(r"^(\.claude|\.agentes|tools|referencias|graphify-out|\.venv|node_modules)/|^doc/(MEMORIA|ESTADO)\.md$|^(\.gitignore|AGENTS\.md|CLAUDE\.md)$")
 ORIGIN = re.compile(r"\*\*Análisis de origen:\*\*.*?(doc/analisis/[^\s`)]+\.md)")
 # Documentos de antes, guardados tal como llegaron (.claude/formatos/adoptar.md): no se validan ni se devuelven.
 KEPT_AS_IS = re.compile(r"^doc/(.+/)?original/")
@@ -79,8 +83,24 @@ def run(tool, arguments):
     return (result.stdout + result.stderr).strip()[:1500] if result.returncode == 1 else ""
 
 
+def memory_stale(files):
+    """True si el trabajo cambió después de la última entrada de doc/MEMORIA.md (o esta no existe)."""
+    has_tool = any(p.is_file() for p in (ROOT / "tools" / "memoria.py", Path(__file__).resolve().parents[1] / "tools" / "memoria.py"))
+    work = [ROOT / f for f in files if not NOT_WORK.search(f) and not KEPT_AS_IS.search(f)]
+    if not has_tool or not work:
+        return False
+    memory = ROOT / "doc" / "MEMORIA.md"
+    return not memory.is_file() or memory.stat().st_mtime < max(w.stat().st_mtime for w in work)
+
+
 def problems(files):
     found = []
+    if memory_stale(files):
+        found.append(
+            "Falta anotar lo hecho para quien continúe en otro ordenador: "
+            "python tools/memoria.py añadir --modo <modo> --agentes \"…\" --hecho \"…\" --siguiente \"…\" "
+            "(.claude/formatos/memoria.md). Una línea basta."
+        )
     code = [f for f in files if f.endswith(CODE) and not SKIP.search(f)]
     documented = [f for f in code if f.endswith(DOCUMENTED)]
     if documented:

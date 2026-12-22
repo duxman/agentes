@@ -135,6 +135,16 @@ Una fila por cada área de `seguridad-minimos.md`: Nivel, Usuarios y exposición
 ## Cambios
 ````
 
+### Modo express
+
+Cuando el usuario pide express («sin parar»), el análisis no se detiene en las dudas (`.claude/skills/express/SKILL.md`):
+
+- La cabecera añade `- **Modo:** express`.
+- Cada duda se escribe en `doc/preguntas/<mismo nombre>.md` (`preguntas.md`) con su respuesta propuesta. «Preguntas abiertas» queda vacía.
+- Cada respuesta propuesta que se usa entra en «Supuestos» como SP-n con `Confirmado` = `express PE-n`, y las filas que dependen de ella llevan origen `express PE-n`.
+- El análisis pasa por el `cuestionador` y queda `cuestionado`, nunca `aprobado` hasta que el usuario confirme. `check_analisis.py --cerrado` lo da por cerrado para seguir y avisa de lo que falta por confirmar.
+- Lo caro de deshacer y el código heredado sin entender no se suponen: quedan `pendiente` en el documento de preguntas y bloquean sus tareas.
+
 ### Secciones según el tamaño
 
 | Tamaño | Criterio | Obligatorias |

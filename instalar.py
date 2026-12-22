@@ -7,12 +7,13 @@
     python instalar.py <proyecto> --simular       # solo dice qué haría
     python instalar.py <proyecto> --limpiar-viejo # quita antes el paquete anterior
 
-Tecnologías: --python --java --oracle --frontend --arduino --power-automate --salesforce --c.
-Cada una copia su programador, sus reglas y, si las tiene, sus skills (Oracle APEX, Salesforce).
+Tecnologías: --python --java --oracle --frontend --arduino --power-automate --salesforce --c --perl --php.
+Cada una copia su programador, sus reglas y, si las tiene, sus skills (Oracle APEX y las de terceros de skills/externas/).
 Se suman a las que el proyecto ya tenga: para añadir una basta con repetir la orden con ella.
 
     … --orden-python "py -3"   orden o ruta de Python para los hooks (si no, se detecta sola)
     … --forzar                 sustituye archivos distintos que ya existan (guarda copia .antes)
+    … --skills-todas           instala todas las skills de terceros (Salesforce trae 275; por defecto, las 23 del núcleo)
     … --sin-venv  --sin-grafo  --sin-gitignore
 
 No sobrescribe archivos tuyos. Anota lo instalado en .agentes/instalado.json para que
@@ -60,7 +61,7 @@ def read_manifest(project: Path) -> dict:
         return {}
 
 
-TECHNOLOGIES = ("python", "java", "oracle", "frontend", "arduino", "power-automate", "salesforce", "c")
+TECHNOLOGIES = ("python", "java", "oracle", "frontend", "arduino", "power-automate", "salesforce", "c", "perl", "php")
 # Reglas de otra tecnología que los textos de esta citan: van con ella, sin su programador.
 ALSO_RULES = {"salesforce": ("frontend",)}
 TECH_FILE = re.compile(r"\.claude/(agents/programador-|rules/)(.+)\.md")
@@ -93,7 +94,35 @@ def present(project: Path, previous: dict) -> list[str]:
     return found
 
 
-def package_files(technologies=TECHNOLOGIES) -> list[tuple[Path, str]]:
+# Skills de terceros (skills/externas/, las trae actualizar_skills.py) que lleva cada tecnología
+EXTERNAL_SKILLS = {"frontend": ("angular", "react"), "perl": ("perl",), "php": ("php", "mysql"), "salesforce": ("salesforce",)}
+
+
+def external_skills(technologies, all_skills=False) -> list[tuple[Path, str]]:
+    """(archivo, ruta en el proyecto) de las skills externas. De cada grupo, las del núcleo si FUENTES.json lo define; todas con all_skills."""
+    base = PACKAGE / "skills" / "externas"
+    try:
+        sources = json.loads((base / "FUENTES.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    pairs, seen = [], set()
+    for technology in technologies:
+        for group in EXTERNAL_SKILLS.get(technology, ()):
+            if group in seen or not (base / group).is_dir():
+                continue
+            seen.add(group)
+            core = None if all_skills else sources.get(group, {}).get("nucleo")
+            for skill in sorted(d for d in (base / group).iterdir() if d.is_dir()):
+                if core is not None and skill.name not in core:
+                    continue
+                target = f".claude/skills/{skill.name}/"
+                pairs += [(f, target + f.relative_to(skill).as_posix()) for f in sorted(skill.rglob("*")) if f.is_file()]
+                if (base / group / "LICENSE").is_file():
+                    pairs.append((base / group / "LICENSE", target + "LICENSE"))  # la licencia viaja con cada copia
+    return pairs
+
+
+def package_files(technologies=TECHNOLOGIES, all_skills=False) -> list[tuple[Path, str]]:
     """Lo común y lo de las tecnologías indicadas: (archivo del paquete, ruta en el proyecto)."""
     pairs = [(f, f.relative_to(TEMPLATE).as_posix()) for f in sorted(TEMPLATE.rglob("*"))
              if f.is_file() and "__pycache__" not in f.parts and ".agentes" not in f.parts]
@@ -103,12 +132,7 @@ def package_files(technologies=TECHNOLOGIES) -> list[tuple[Path, str]]:
     if "oracle" in technologies:
         base = PACKAGE / "skills" / "oracle-apex" / "apex"
         pairs += [(f, ".claude/skills/apex/" + f.relative_to(base).as_posix()) for f in sorted(base.rglob("*")) if f.is_file()]
-    if "salesforce" in technologies:
-        base = PACKAGE / "skills" / "salesforce"
-        for skill in sorted(folder for folder in base.iterdir() if folder.is_dir()):
-            target = f".claude/skills/{skill.name}/"
-            pairs += [(f, target + f.relative_to(skill).as_posix()) for f in sorted(skill.rglob("*")) if f.is_file()]
-            pairs.append((base / "LICENSE", target + "LICENSE"))  # la licencia viaja con cada copia
+    pairs += external_skills(technologies, all_skills)
     return pairs
 
 
@@ -249,7 +273,7 @@ def main() -> int:
     # --help enseña las instrucciones enteras, no solo la primera línea
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("proyecto", type=Path)
-    for flag in ("simular", "todo", *TECHNOLOGIES, "forzar", "limpiar-viejo", "sin-venv", "sin-grafo", "sin-gitignore"):
+    for flag in ("simular", "todo", *TECHNOLOGIES, "forzar", "limpiar-viejo", "skills-todas", "sin-venv", "sin-grafo", "sin-gitignore"):
         parser.add_argument("--" + flag, action="store_true")
     parser.add_argument("--orden-python", help='orden o ruta de Python para los hooks: "py -3" o C:\\Python312\\python.exe')
     args = parser.parse_args()
@@ -279,7 +303,7 @@ def main() -> int:
     technologies = [t for t in TECHNOLOGIES if args.todo or getattr(args, t.replace("-", "_")) or t in already]
     print("Tecnologías: " + (", ".join(technologies) if technologies else
                              "ninguna, solo lo común. Para añadirlas: " + " ".join("--" + t for t in TECHNOLOGIES) + ", o --todo"))
-    installed, copied, skipped = copy_files(project, package_files(technologies), previous.get("archivos", {}), args.forzar, dry, python)
+    installed, copied, skipped = copy_files(project, package_files(technologies, args.skills_todas), previous.get("archivos", {}), args.forzar, dry, python)
     print(("SIMULACIÓN · " if dry else "") + f"{len(copied)} archivo(s) instalados o actualizados en {project}")
     for name in retire_files(project, previous.get("archivos", {}), installed, dry):
         print(f"  - retirado (ya no es parte del paquete): {name}")
@@ -330,7 +354,10 @@ def main() -> int:
                   + ". Sin eso no hay protección: repite con --orden-python <ruta completa de python.exe>.")
             return 1
         print("Hook de seguridad comprobado: rechaza.")
-    print("\nAbre una sesión nueva en el proyecto. /orquestador para un desarrollo, /poc para una prueba rápida.")
+    if not dry and any(t in EXTERNAL_SKILLS for t in technologies):
+        print("\nSkills de terceros instaladas en .claude/skills/ (VS Code con GitHub Copilot también las lee desde ahí). "
+              "Para actualizarlas, en el paquete: python actualizar_skills.py --comprobar. Detalle en skills/externas/ACTUALIZAR.md.")
+    print("\nAbre una sesión nueva en el proyecto. /orquestador para un desarrollo (o /express para que no pare en las preguntas), /poc para una prueba rápida.")
     return 0
 
 

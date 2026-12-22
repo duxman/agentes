@@ -41,9 +41,9 @@ Ojo al escribir programas desde la terminal: un script de Python metido en un *h
 | 3 · Resto de etapas | Hecha. Código heredado, datos, interfaz y gráfico, dentro del orquestador |
 | 4 · Resto de tecnologías | Hecha. Java, Oracle, frontend, Arduino, Power Automate, Salesforce (nuevo) y C heredado (nuevo) |
 
-Qué hay en `plantilla/`: 21 agentes, 43 reglas, 19 formatos, 4 skills, 34 herramientas, 3 hooks y 2 ejemplos.
+Qué hay en `plantilla/`: 23 agentes, 51 reglas, 23 formatos, 6 skills, 38 herramientas, 3 hooks y 2 ejemplos.
 
-**Panel (2026-12-22, pedido por el usuario):** `tools/panel.py` y `tools/panel.html` generan `doc/panel/` a partir de lo ya escrito, sin tocar agentes. Pruebas en `pruebas/test_panel.py`. Pendiente: probarlo en un proyecto real y decidir quién rellena `doc/seguridad/vulnerabilidades.md`.
+**Panel (2026-12-22, pedido por el usuario):** `tools/panel.py` y `tools/panel.html` generan `doc/panel/` a partir de lo ya escrito, sin tocar agentes. Pruebas en `pruebas/test_panel.py`. La tabla `doc/seguridad/vulnerabilidades.md` la rellenan `/vulnerabilidades` y el `revisor`. Pendiente: probarlo en un proyecto real.
 
 ## Primera prueba real (2026-12-07)
 
@@ -61,6 +61,7 @@ El usuario lo instaló en un repositorio suyo de Arduino y Python que tenía el 
 ## Lo que falta, en orden
 
 - [ ] **Probar en una sesión real de Claude Code** un `/orquestador` de principio a fin (no se ha hecho nunca). Qué mirar: que el análisis pregunta por rondas y no sigue sin aprobar; que los encargos llegan a los agentes y vuelven con los cuatro apartados; que el hook rechaza sin preguntar; que `verificar.py` devuelve una sola vez.
+- [ ] **Probar la instalación global y el plugin en una sesión real de Claude Code** (`instalar_global.py`, `desinstalar_global.py`, `crear_plugin.py`; 27 pruebas automáticas en `pruebas/test_global.py` y `test_plugin.py`, en Linux). Qué mirar: que `~/.claude/agents/` y `/orquestador` se ven en un proyecto activado y en uno sin activar; que el hook rechaza en el activado y no hace nada en el otro; que los agentes encuentran `formatos/` y `tools/` por la ruta absoluta; en Windows, que `--orden-python` y los hooks por Git Bash funcionan con la ruta del usuario; del plugin, que el hook de arranque (`preparar.py`) cambia la marca `@@AGENTES@@` y que los nombres con prefijo (`/agentes:orquestador`, `agentes:analista`) los entiende el orquestador.
 - [ ] **Probar en Copilot (VS Code).** Dudas abiertas: si manda `agent_type` a los hooks (de eso depende que un programador no pueda tocar pruebas en rojo; `tdd.py` lo comprueba igualmente al pasar a verde) y si carga `.claude/rules/` por rutas. El modo local de agentes de VS Code deja de existir en febrero de 2027.
 - [ ] **Probar con herramientas reales** lo que aquí no hay instalado: Maven, npm, `sf`, SQLcl, JMeter. En esta máquina solo están `python`, `git` y `pio`. Lo de Salesforce no se ha ejecutado contra ninguna organización.
 - [ ] Que el usuario revise las reglas de Salesforce (`rules/salesforce*.md`): son nuevas, no tienen original.
@@ -101,7 +102,7 @@ De las tecnologías:
 De Salesforce (todo nuevo):
 
 - Cuatro reglas propias en español (`salesforce.md`, `-apex`, `-pruebas`, `-lwc`), sacadas de las tres skills que dejó el usuario y de la documentación oficial consultada el 2026-12-06 y 07.
-- Las tres skills originales están copiadas sin cambios en `skills/salesforce/` (licencia MIT, con su `LEEME.md`) y se instalan con `--salesforce`, junto con su programador y sus reglas, igual que las de Oracle con `--oracle`. **Están preparadas en git** (`git add`); si no se quieren en el repositorio: `git rm -r --cached skills/salesforce`.
+- Las skills de terceros viven en `skills/externas/` (ver el apartado «Skills de terceros»). Las tres de 2025 de `skills/salesforce/` se retiraron el 2026-12-19 en favor de las oficiales de Salesforce.
 - Donde las skills van por detrás de la documentación oficial manda la regla: `lwc:if` en vez de `if:true`, la clase `Assert` en vez de `System.assert…`, y nada de `WITH SECURITY_ENFORCED` en código nuevo.
 - TDD en Apex: como compila en el servidor, el programador escribe antes el esqueleto; la orden de rojo y verde despliega solo las clases de la tarea con `--test-level RunSpecifiedTests`.
 
@@ -201,4 +202,40 @@ Del instalador y las herramientas (arreglos encontrados al probar):
 - Git: último commit `618e1db` («actulizacion general del formato»). Hay cambios sin confirmar posteriores a ese commit (CONTINUAR.md, README.md, instalar.py, pythonorden.py, desinstalar.py, legado.json). No se ha hecho commit ni push: no está pedido.
 - No se pudo ejecutar `git status`, ni `python -m unittest discover -s pruebas` ni nada más en el equipo: la sesión no tiene terminal en el equipo. Las pruebas en verde figuran en estas notas, pero no se han vuelto a comprobar hoy.
 - No hay trabajo pendiente que se pueda hacer sin el usuario. Los puntos abiertos de arriba dependen de una sesión real de Claude Code, de Copilot, de herramientas no instaladas (Maven, npm, sf, SQLcl, JMeter) y de la revisión del usuario sobre las reglas de Salesforce.
-- Decisión pendiente para el usuario: si se confirma el commit y si las skills de Salesforce (`skills/salesforce/`) entran en el repositorio.
+- Decisión pendiente para el usuario: si se confirma el commit y si las skills de terceros (`skills/externas/`, 68 MB casi todo Salesforce) entran en el repositorio tal cual.
+
+## Modo express y memoria de traspaso (2026-12-19)
+
+- `/express` (skill `express`) y la orden «express» / «sin parar» dentro de `/orquestador`, `/poc` o al adoptar un análisis de antes: las preguntas van a `doc/preguntas/<nombre>.md` (formato `preguntas.md`) con respuesta propuesta y el trabajo sigue. El análisis queda `cuestionado`, nunca `aprobado`; `check_analisis.py --cerrado` lo acepta si cada supuesto es `express PE-n` registrado. Lo caro de deshacer y el código heredado sin entender quedan `pendiente` y bloquean sus tareas.
+- `doc/MEMORIA.md` (formato `memoria.md`): se escribe solo con `python tools/memoria.py añadir …`, que rechaza rutas del ordenador y entradas largas. El hook de cierre pide la entrada si hay trabajo más nuevo que ella. `python tools/memoria.py subido` dice si otro ordenador verá los cambios (commit y push los hace el usuario).
+- El `/express` del paquete 2.x no estaba en GitHub: se ha reconstruido para 3.0.0; el nombre se puede cambiar.
+- [ ] Probarlo en una sesión real de Claude Code (no se ha hecho): sobre todo que el orquestador lea la skill `express` al pedírselo dentro de `/orquestador`.
+
+## Frontend con Angular y React (2026-12-19)
+
+- Reglas nuevas `frontend-marco.md` (el marco se pregunta; primero el catálogo de componentes de la empresa; las skills externas ayudan pero no mandan), `frontend-angular.md` y `frontend-react.md`; formato `catalogo-componentes.md` (`doc/interfaz/componentes.md`). Se instalan con `--frontend`, que además imprime los comandos de las skills.
+- Skills elegidas (búsqueda del 2026-12-19): Angular, `angular-developer` de `angular/skills` (oficial, la lista está en angular.dev/ai/agent-skills); React, `react-best-practices`, `composition-patterns` y `web-design-guidelines` de `vercel-labs/agent-skills` (MIT; hecha para React y Next.js). No hay una skill oficial del equipo de React.
+- [ ] Instalar las dos skills en una sesión real y anotar el commit; no se han ejecutado aquí.
+- [ ] **Pregunta al usuario:** cómo se proporcionan los portales, plugins y componentes (registro npm propio, repositorio, documentación) para rellenar el catálogo real y decidir si el instalador debe copiarlo.
+
+## Revisión de vulnerabilidades (2026-12-19)
+
+- El `revisor` consulta siempre las vulnerabilidades (`formatos/vulnerabilidades.md`): `tools/check_vulnerabilidades.py` lee versiones exactas y consulta OSV, el catálogo KEV de CISA y EPSS; además el revisor tiene `WebSearch` y `WebFetch` para NVD y los avisos del fabricante. Prioridades AHORA / ANTES DE LIBERAR / PLANIFICAR: el umbral (KEV; gravedad alta o EPSS >= 0,10) es criterio nuestro, no de las fuentes. Sin red sale con 3 y nunca se da por limpio.
+- Probado con servidores falsos; **no contra los servicios reales** (aquí no hay acceso). Verificado en la documentación: `POST /v1/querybatch` y `GET /v1/vulns/{id}` de OSV, la lista de CISA y el endpoint de EPSS. Sin verificar: los campos exactos de la respuesta de EPSS y el tamaño máximo de lote de OSV.
+- [ ] Ejecutarla una vez contra un proyecto real y ajustar el umbral si da demasiado ruido.
+
+## Perl (2026-12-19)
+
+- Tecnología nueva `--perl`: `programador-perl`, `rules/perl.md` y `rules/perl-seguridad.md`. No hay skill oficial de Perl (ni de perl.org ni de la Perl Foundation); se recomiendan `perl-patterns`, `perl-testing` y `perl-security` de `affaan-m/everything-claude-code` (MIT), con alternativas para Perl anterior a 5.36.
+- Lo escrito sobre Perl (`strict`, `warnings`, `open` de tres argumentos, `DBI` con parámetros, taint, `perlcritic`, `perltidy`, `prove`, `cpanfile`) es práctica general de Perl que no se ha contrastado con la documentación oficial en esta sesión: revisarlo con alguien que programe Perl.
+- Límites conocidos: `check_documentacion_codigo.py` y `check_cabecera.py` no leen Perl, y `check_vulnerabilidades.py` no lee `cpanfile` (OSV no lo cubre): lo cubre el `revisor` a mano.
+- [ ] Probar `programador-perl` con un script real, y decidir si hacen falta validadores propios.
+
+## Skills de terceros (2026-12-19)
+
+- Copias sin cambios en `skills/externas/<grupo>/`, con `ORIGEN.md` (repositorio, commit, fecha, licencia) y su `LICENSE`. Grupos: `angular` (2), `react` (3), `perl` (3), `php` (1), `mysql` (1), `salesforce` (275, 68 MB). Orígenes en `skills/externas/FUENTES.json`.
+- `python actualizar_skills.py --comprobar | --solo <grupo> | (todo)`: solo copia archivos, no ejecuta nada de lo descargado. Después: leer `git diff`, pasar pruebas, commit. Guía completa, vías oficiales y VS Code/Copilot en `skills/externas/ACTUALIZAR.md`.
+- `instalar.py` copia a `.claude/skills/` las de cada tecnología (`--frontend`: Angular y React; `--perl`; `--php`: PHP y MySQL; `--salesforce`: 23 del núcleo, o las 275 con `--skills-todas`). VS Code con Copilot lee `.claude/skills/`; los agentes, hooks y `/orquestador` son de Claude Code.
+- **No hay skill oficial de Perl ni de PHP.** La de MySQL es de PlanetScale (no de Oracle) y trae recomendaciones de su alojamiento. Angular y Salesforce sí son oficiales; para React no hay del equipo de React.
+- Pendiente: no se ha probado nada de esto en una sesión real de Claude Code ni de Copilot; las 275 skills de Salesforce traen scripts (`.sh`, `.py`, `.mjs`) que el agente puede ejecutar en el proyecto: el hook de seguridad sigue mandando, pero revisa las que vayas a usar. `check_vulnerabilidades.py` no lee `composer.lock` ni `cpanfile`: lo cubre el revisor a mano.
+- PHP con MySQL (`--php`): `programador-php`, `rules/php.md`, `php-seguridad.md`, `php-mysql.md`. Reglas escritas desde práctica general (PDO preparado, `password_hash`, CSRF, migraciones), sin contrastar con el manual en esta sesión: que las revise quien programe PHP.

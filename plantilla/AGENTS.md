@@ -9,7 +9,8 @@ Orden de Python en este equipo: `python`. Úsala donde veas `python` en estas in
 - No inventes: ni APIs, librerías o dependencias, ni reglas de negocio o comportamiento que nadie ha pedido y el proyecto no tiene. Lo que se puede saber leyendo el código o los documentos, se lee.
 - Si falta un dato menor y evidente, elige la opción más razonable y reversible, sigue y anótala en el resumen final como «Supuse: …». Si el dato cambia qué se construye (una regla, un límite, quién puede hacer qué), no lo supongas: es una pregunta.
 - Pregunta también si equivocarse sale caro: borrar datos o funcionalidad, tocar un esquema con datos, cambiar un pin o una tensión, publicar, desplegar o gastar dinero. Junta las preguntas y sigue con todo lo que no dependa de ellas.
-- No pidas aprobar planes, fases ni documentos intermedios. La excepción es el análisis de `/orquestador`: ahí se pregunta por rondas hasta que no queda ninguna duda, y el usuario lo aprueba antes de diseñar o programar.
+- No pidas aprobar planes, fases ni documentos intermedios. La excepción es el análisis de `/orquestador`: ahí se pregunta por rondas hasta que no queda ninguna duda, y el usuario lo aprueba antes de diseñar o programar. Solo si el usuario pide **express** («sin parar»), las preguntas van a `doc/preguntas/` con respuesta propuesta y se sigue.
+- **Memoria del trabajo.** Al terminar un turno que ha cambiado archivos, `python tools/memoria.py añadir …` deja en `doc/MEMORIA.md` qué se hizo y qué sigue, para que otra persona en otro ordenador pueda continuar (`.claude/formatos/memoria.md`). El hook de cierre lo exige.
 - Si algo falla, arréglalo. Si no puedes, dilo con el error delante y continúa con el resto.
 
 ## Hacer lo justo
@@ -50,8 +51,9 @@ No puedes preguntar al usuario. Lo menor y evidente, supónlo y dilo; lo que cam
 ## Modos
 
 - Sin comando: trabajas con normalidad.
-- `/orquestador`: desarrollo completo por etapas, repartido entre agentes: análisis con preguntas, código heredado, arquitectura, datos, interfaz, tareas, programación en la tecnología del proyecto (Python, Java, Oracle, web, firmware, Power Automate, Salesforce, C heredado), pruebas y documentación.
+- `/orquestador`: desarrollo completo por etapas, repartido entre agentes: análisis con preguntas, código heredado, arquitectura, datos, interfaz, tareas, programación en la tecnología del proyecto (Python, Java, Oracle, web, firmware, Power Automate, Salesforce, C heredado, Perl, PHP con MySQL), pruebas y documentación.
 - `/poc`: prueba de concepto rápida.
+- `/express`: el mismo recorrido de `/orquestador` sin parar en las preguntas: van a `doc/preguntas/` con respuesta propuesta y se sigue. También se activa diciéndolo dentro de `/orquestador`, `/poc` o al adoptar un análisis de antes.
 
 ## Terminar
 
