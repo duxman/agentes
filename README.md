@@ -19,7 +19,7 @@ Las pruebas automáticas pasan y la instalación real funciona. **Falta probarlo
 
 **Express (sin parar).** `/express <qué quieres>`, o decir «express» / «sin parar» dentro de `/orquestador`, `/poc` o al adoptar un análisis de antes. Las preguntas no detienen el trabajo: se escriben siempre en `doc/preguntas/<nombre>.md` con una respuesta propuesta y se sigue con ella, pasando por analista, cuestionador, arquitecto, datos, interfaz, fases y TDD. Lo caro de deshacer (borrar datos, migrar, desplegar, producción) y el código heredado sin entender no se suponen: quedan pendientes y bloquean solo sus tareas. El análisis no se da por aprobado hasta que lo confirmes.
 
-**Vulnerabilidades.** Cada revisión consulta siempre OSV, el catálogo de vulnerabilidades explotadas de CISA y EPSS (`python tools/check_vulnerabilidades.py`), y dice cuáles corregir ahora, antes de liberar o planificar. Si no hay red, lo dice: nunca da por limpio lo que no consultó.
+**Vulnerabilidades.** Cada revisión consulta siempre OSV, el catálogo de vulnerabilidades explotadas de CISA y EPSS (`python tools/check_vulnerabilidades.py`), y dice cuáles corregir ahora, antes de liberar o planificar. Si no hay red, lo dice: nunca da por limpio lo que no consultó. `/vulnerabilidades` lo lanza suelto; tanto él como la revisión actualizan `doc/seguridad/vulnerabilidades.md`, la tabla del panel.
 
 **Frontend con Angular o React.** El equipo pregunta qué marco usar (sin marco, Angular o React) y, antes de crear cualquier pieza, usa las que proporciona la empresa, anotadas en `doc/interfaz/componentes.md`. Para cada marco recomienda una skill externa (`angular/skills`, `vercel-labs/agent-skills`) que instalas tú; las reglas del equipo mandan sobre ellas.
 
@@ -175,6 +175,7 @@ Ninguno pregunta. Copia también la carpeta `plantilla/tools/`.
 | `python tools/historial.py` | La conversación entre agentes en formato de chat |
 | `python tools/medir_tokens.py` | Gasto de tokens (solo Claude Code) |
 | `python tools/estado.py` | `doc/ESTADO.md`: dónde está el trabajo |
+| `python tools/panel.py --abrir` | Panel visual en `doc/panel/` (con `--vigilar` se actualiza solo): RF, RNF, UAT, fases, tareas, pruebas, vulnerabilidades, horas y tokens. No gasta tokens. Coste: precios por millón en `.agentes/panel-precios.json` |
 | `python tools/check_*.py` | Validadores de documentos, código (Python, Java, Apex y Oracle), diseño y seguridad |
 | `python tools/tdd.py` | Registra rojo y verde, y comprueba que las pruebas no cambiaron entre medias |
 | `python tools/arnes_pruebas.py` | Base para pruebas funcionales con informe (usa `valores_hostiles.py`) |

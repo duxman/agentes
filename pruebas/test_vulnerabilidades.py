@@ -124,6 +124,30 @@ class VulnerabilidadesTest(unittest.TestCase):
         code, out = self.run_tool("--solo-inventario")
         self.assertEqual(out.count("jinja2"), 1, out)
 
+    def tabla(self):
+        return (self.proyecto / "doc" / "seguridad" / "vulnerabilidades.md").read_text(encoding="utf-8")
+
+    def test_table_is_written_and_keeps_manual_and_discarded_rows(self):
+        self.run_tool("--escribir")
+        ruta = self.proyecto / "doc" / "seguridad" / "vulnerabilidades.md"
+        self.assertEqual(self.tabla().count("| abierta |"), 3)
+        texto = self.tabla().replace("| abierta | ANTES DE LIBERAR | jinja2 |  |", "| descartada | ANTES DE LIBERAR | jinja2 | no se usa |", 1)
+        ruta.write_text(texto + "| CVE-2000-1 | alta | Base de datos | abierta | AHORA |  | enlace |\n", encoding="utf-8")
+        self.run_tool("--escribir")
+        self.assertIn("| descartada | ANTES DE LIBERAR | jinja2 | no se usa |", self.tabla())
+        self.assertIn("CVE-2000-1", self.tabla())
+        (self.proyecto / "requirements.txt").write_text("jinja2==9.0.0\n", encoding="utf-8")
+        self.run_tool("--escribir", osv="http://127.0.0.1:9")
+        self.assertNotIn("| corregida |", self.tabla())
+        self.run_tool("--escribir")
+        self.assertEqual(self.tabla().count("| corregida |"), 2)
+        self.assertIn("| descartada |", self.tabla())
+        self.assertIn("| CVE-2000-1 | alta | Base de datos | abierta |", self.tabla())
+
+    def test_no_table_when_nothing_could_be_consulted(self):
+        self.run_tool("--escribir", osv="http://127.0.0.1:9")
+        self.assertFalse((self.proyecto / "doc" / "seguridad" / "vulnerabilidades.md").exists())
+
     def test_the_reviewer_always_checks_vulnerabilities(self):
         texto = AGENT.read_text(encoding="utf-8")
         for esperado in ("WebFetch", "check_vulnerabilidades.py", "siempre", "no consultado"):
