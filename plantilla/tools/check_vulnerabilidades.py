@@ -3,6 +3,7 @@
 
     python tools/check_vulnerabilidades.py [carpeta]          # por defecto, la actual
     python tools/check_vulnerabilidades.py --json             # la misma información, para otra herramienta
+    python tools/check_vulnerabilidades.py --escribir         # además, actualiza doc/seguridad/vulnerabilidades.md
     python tools/check_vulnerabilidades.py --solo-inventario  # solo lista lo que encuentra, sin consultar la red
 
 Lee las versiones EXACTAS de: requirements*.txt, uv.lock, poetry.lock, package-lock.json, pom.xml y
@@ -29,6 +30,7 @@ import re
 import sys
 import urllib.error
 import urllib.request
+from datetime import datetime
 from pathlib import Path
 
 for _flujo in (sys.stdout, sys.stderr):
@@ -203,6 +205,77 @@ def consultar_epss(cves):
     return puntuacion
 
 
+# ---- tabla del panel --------------------------------------------------------------------------------------------
+
+TABLA = Path("doc") / "seguridad" / "vulnerabilidades.md"
+COLUMNAS = ["ID", "Gravedad", "Descripción", "Estado", "Prioridad", "Paquete", "Nota"]  # el panel lee las 4 primeras
+DESAPARECIDO = "ya no sale en el inventario: comprobar"
+
+
+def celda(valor) -> str:
+    return " ".join(str(valor).replace("|", "/").split())
+
+
+def leer_tabla(ruta: Path) -> list[list[str]]:
+    if not ruta.is_file():
+        return []
+    filas = []
+    for linea in leer(ruta).splitlines():
+        if not linea.strip().startswith("|"):
+            continue
+        c = [x.strip() for x in linea.strip().strip("|").split("|")]
+        if len(c) >= 4 and c[0] != "ID" and not re.fullmatch(r":?-{2,}:?", c[0]):
+            filas.append((c + [""] * len(COLUMNAS))[:len(COLUMNAS)])
+    return filas
+
+
+def escribir_tabla(raiz: Path, hallazgos: list[dict], deps: dict, completo: bool) -> str:
+    """Funde lo encontrado con lo anotado. Respeta las filas a mano y las descartadas; solo da por corregido lo que
+    se consultó entero y cuyo paquete sigue en el inventario sin ese aviso."""
+    ruta = raiz / TABLA
+    anteriores = leer_tabla(ruta)
+    if not ruta.is_file() and not hallazgos and not (completo and deps):
+        return "sin tabla: no hay nada consultado que anotar (una tabla vacía parecería «sin vulnerabilidades»)"
+    nuevas = {}
+    for h in hallazgos:
+        nombre, version = h["paquete"].rsplit(" ", 1)
+        ident = h["cves"][0] if h["cves"] else h["id"]
+        arreglo = ("corrige en " + ", ".join(h["arreglo"][:3])) if h["arreglo"] else "sin corrección publicada"
+        texto = f"{nombre} {version}: {h['resumen'] or h['id']} ({arreglo})"
+        nuevas[(ident, nombre)] = [celda(x) for x in (ident, h["gravedad"], texto, "abierta", h["prioridad"], nombre, "")]
+    presentes = {n for _, n, _ in deps}
+    filas = []
+    for fila in anteriores:
+        clave = (fila[0], fila[5])
+        estado = fila[3].lower()
+        if clave in nuevas:
+            nueva = nuevas.pop(clave)
+            if "descartad" in estado:
+                nueva[3] = fila[3]
+            nueva[6] = "" if fila[6] == DESAPARECIDO else fila[6]
+            filas.append(nueva)
+            continue
+        if completo and fila[5] and estado == "abierta":
+            if fila[5] in presentes:
+                fila[3] = "corregida"
+            else:
+                fila[6] = fila[6] or DESAPARECIDO
+        filas.append(fila)
+    filas.extend(nuevas[c] for c in sorted(nuevas))
+    ruta.parent.mkdir(parents=True, exist_ok=True)
+    aviso = [] if completo else ["", "**Consulta incompleta:** falta alguna fuente; la tabla puede no estar al día."]
+    lineas = ["# Vulnerabilidades", "",
+              f"Última actualización: {datetime.now():%Y-%m-%d %H:%M} · fuentes de la herramienta: OSV, CISA KEV y EPSS.", "",
+              "La actualiza `python tools/check_vulnerabilidades.py --escribir`. Estados: abierta, corregida, descartada "
+              "(con el motivo en Nota). Lo que se añada a mano (framework, base de datos) va con la columna Paquete vacía.",
+              *aviso, "",
+              "| " + " | ".join(COLUMNAS) + " |", "|" + "---|" * len(COLUMNAS),
+              *("| " + " | ".join(f) + " |" for f in filas), ""]
+    ruta.write_text("\n".join(lineas), encoding="utf-8")
+    abiertas = sum(f[3].lower() == "abierta" for f in filas)
+    return f"{TABLA.as_posix()}: {len(filas)} filas, {abiertas} abiertas"
+
+
 # ---- criterio ---------------------------------------------------------------------------------------------------
 
 def clasificar(hallazgo: dict, kev: dict, epss: dict) -> str:
@@ -265,8 +338,12 @@ def main() -> int:
     filas.sort(key=lambda f: (orden[f["prioridad"]], f["paquete"], f["id"]))
     urgentes = [f for f in filas if f["prioridad"] != "PLANIFICAR"]
 
+    if "--escribir" in sys.argv:
+        print(escribir_tabla(raiz, filas, deps, not no_consultado), file=sys.stderr if como_json else sys.stdout)
+
     if como_json:
-        print(json.dumps({"dependencias": len(deps), "hallazgos": filas, "no_comprobables": [[n, r.as_posix(), m] for n, r, m in sin],
+        print(json.dumps({"consultado": datetime.now().isoformat(timespec="minutes"), "fuentes": ["OSV", "CISA KEV", "EPSS"],
+                          "dependencias": len(deps), "hallazgos": filas, "no_comprobables": [[n, r.as_posix(), m] for n, r, m in sin],
                           "no_consultado": no_consultado}, ensure_ascii=False, indent=2))
     else:
         print(f"{len(deps)} dependencias con versión exacta · {len(filas)} aviso(s) · {len(urgentes)} para corregir ahora o antes de liberar")

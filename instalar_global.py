@@ -99,7 +99,7 @@ def rewrite(text: str, support: str, agents: str) -> str:
     text = re.sub(r"(?<![\w/.-])\.claude/(rules|formatos|ejemplos|hooks)/", lambda m: f"{support}/{m.group(1)}/", text)
     text = re.sub(r"(?<![\w/.-])\.claude/skills/(apex|sf-[\w-]+)/", lambda m: f"{support}/skills/{m.group(1)}/", text)
     skills = agents.rsplit("/", 1)[0] + "/skills"  # las skills viven junto a los agentes
-    text = re.sub(r"(?<![\w/.-])\.claude/skills/(orquestador|poc|tdd|express|pruebas-carga|mcp-gateway-corporativo)/",
+    text = re.sub(r"(?<![\w/.-])\.claude/skills/(orquestador|poc|tdd|express|pruebas-carga|mcp-gateway-corporativo|vulnerabilidades)/",
                   lambda m: f"{skills}/{m.group(1)}/", text)
     text = re.sub(r"(?<![\w/.-])\.claude/agents/", f"{agents}/", text)
     text = re.sub(r"(?<![\w/.-])\.agentes/estilo(?![\w-])", f"{support}/estilo", text)

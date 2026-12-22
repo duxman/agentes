@@ -25,6 +25,10 @@ La herramienta solo lee versiones **exactas** (archivos de bloqueo, `requirement
 
 Es un criterio de este equipo, no de las fuentes. Lo afina quien revisa con lo que la herramienta **no ve**: si el código usa la parte afectada, si el servicio está expuesto fuera de la empresa, si hay una mitigación. Una rebaja o una excepción se escribe con su motivo; nunca se calla un AHORA.
 
+## La tabla del proyecto
+
+`python tools/check_vulnerabilidades.py --escribir` mantiene `doc/seguridad/vulnerabilidades.md` (ID, gravedad, descripción, estado, prioridad, paquete, nota), que es lo que pinta el panel. La rellenan el `revisor` en cada revisión y `/vulnerabilidades`. Estados: `abierta`, `corregida`, `descartada`. La herramienta solo marca `corregida` cuando consultó todas las fuentes y el paquete sigue en el inventario sin el aviso; no toca las filas a mano ni reabre las descartadas.
+
 ## Qué entrega el revisor
 
 Una sección «Vulnerabilidades» al final de su entrega:
